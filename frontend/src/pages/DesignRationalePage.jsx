@@ -121,12 +121,41 @@ export function DesignRationalePage() {
         <p className="text-sm text-[var(--ink)]">
           <strong>Conventional pattern deliberately avoided:</strong> Separating resource distribution (Modules) from student communication (Announcements). In CourseFlow, professors can publish materials and an optional <strong>Connected Prep Pack</strong> announcement in one step, and fact corrections automatically synchronize both surfaces.
         </p>
+        <div className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-muted)] p-3 text-xs text-[var(--muted)]">
+          <strong className="text-[var(--ink)]">Annotated Competitor Screenshots (Applicant Submission Note):</strong>{" "}
+          This repository does not ship captured external Canvas, Moodle, or Blackboard screenshots so no synthetic mockups are fabricated. Before final PDF/link submission, save real annotated captures in{" "}
+          <code className="rounded bg-[var(--surface)] px-1 py-0.5 text-[11px] text-[var(--ink)]">
+            frontend/public/research/
+          </code>{" "}
+          or attach them directly alongside the official guide links above.
+        </div>
       </section>
 
-      {/* 3. Visual Direction, Mobile & Accessibility */}
+      {/* 3. Student & Professor Design Decisions */}
       <section className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3">
         <h2 className="text-[19px] font-semibold tracking-tight text-[var(--ink)]">
-          3. Visual Direction, Mobile &amp; Accessibility
+          3. Student &amp; Professor Key Design Decisions
+        </h2>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 text-sm text-[var(--ink)]">
+          <div className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-muted)]/60 p-3.5 space-y-1.5">
+            <h3 className="font-semibold text-[var(--ink)]">Student Experience</h3>
+            <p className="text-xs leading-relaxed text-[var(--muted)]">
+              Single search bar across titles, filenames, module topics, and announcements; Resource Passport drawer with in-app PDF viewing, errata banners, and previous/next navigation; Connected Prep Packs separating next-class reading checklists from submission deadlines; and a personal Course Changelog + conditional prior-download stale alerts.
+            </p>
+          </div>
+          <div className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-muted)]/60 p-3.5 space-y-1.5">
+            <h3 className="font-semibold text-[var(--ink)]">Professor Experience</h3>
+            <p className="text-xs leading-relaxed text-[var(--muted)]">
+              Contextual per-module and course-wide multi-file upload with external link support, visible progress, simulated failure recovery (retry/exclude/cancel), draft vs published visibility, replace-file versioning, structured Announcement Composer with pre-send 200-student audience review, and atomic Fact Correction impact preview.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. Visual Direction, Mobile & Accessibility */}
+      <section className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3">
+        <h2 className="text-[19px] font-semibold tracking-tight text-[var(--ink)]">
+          4. Visual Direction, Mobile &amp; Accessibility
         </h2>
         <ul className="list-disc pl-5 space-y-1.5 text-sm text-[var(--ink)]">
           <li>
@@ -141,10 +170,10 @@ export function DesignRationalePage() {
         </ul>
       </section>
 
-      {/* 4. Trade-offs, Scalability & Limitations */}
+      {/* 5. Trade-offs, Scalability & Limitations */}
       <section className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3">
         <h2 className="text-[19px] font-semibold tracking-tight text-[var(--ink)]">
-          4. Scope Cuts, Scalability &amp; Honest Limitations
+          5. Scope Cuts, Scalability &amp; Honest Limitations
         </h2>
         <ul className="list-disc pl-5 space-y-1.5 text-sm text-[var(--ink)]">
           <li>

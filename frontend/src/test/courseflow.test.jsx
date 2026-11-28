@@ -269,4 +269,142 @@ describe("End-to-End UI & Freshness Layer Workflows (Phases 2–5)", () => {
     });
     expect(screen.queryByText("Lab 7 — Tree Traversal Handout")).not.toBeInTheDocument();
   });
+
+  it("shows stale-copy warning only after prior download and clears it upon re-downloading", async () => {
+    // Seed state cleanly with NO prior download records so we verify open-only stays quiet
+    window.history.pushState({}, "", "/modules");
+    const firstRender = render(<App />);
+    const baseState = JSON.parse(localStorage.getItem("scholera_courseflow_v1"));
+    baseState.accessRecords = [];
+    localStorage.setItem("scholera_courseflow_v1", JSON.stringify(baseState));
+    firstRender.unmount();
+
+    const { unmount } = render(<App />);
+
+    // Open Lab 7 only (no download yet)
+    fireEvent.click(screen.getByRole("button", { name: "Lab 7 — Tree Traversal Handout" }));
+    const dialogBefore = screen.getByRole("dialog", { name: /Lab 7 — Tree Traversal Handout/i });
+    expect(dialogBefore).toBeInTheDocument();
+    expect(screen.queryByText(/1 correction since your recorded download/i)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Close panel" }));
+
+    // Trigger Professor correction 30 Nov -> 3 Dec WITHOUT any prior download
+    fireEvent.click(screen.getAllByRole("button", { name: "Professor" })[0]);
+    fireEvent.click(screen.getAllByRole("button", { name: /Correct course info/i })[0]);
+    fireEvent.change(screen.getByLabelText("New deadline date"), {
+      target: { value: "2026-12-03" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /Publish correction and announcement/i }));
+    await waitFor(() => {
+      expect(
+        screen.getByText(/Correction and companion announcement published/i)
+      ).toBeInTheDocument();
+    });
+    fireEvent.click(
+      within(screen.getByRole("dialog")).getByRole("button", { name: "View as student" })
+    );
+    await waitFor(() => {
+      expect(screen.getByText(/Due 3 Dec/i)).toBeInTheDocument();
+    });
+
+    // Student who only OPENED (never downloaded) must NOT see stale download alert
+    fireEvent.click(screen.getByRole("button", { name: "Lab 7 — Tree Traversal Handout" }));
+    expect(screen.queryByText(/1 correction since your recorded download/i)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Close panel" }));
+
+    // Now simulate a student with a revision-1 downloadRequested record + bookmarked Saved item
+    const persisted = JSON.parse(localStorage.getItem("scholera_courseflow_v1"));
+    persisted.role = "student";
+    persisted.bookmarkedResourceIds = ["res-lab-7"];
+    persisted.accessRecords.push({
+      studentId: "demo-student",
+      resourceId: "res-lab-7",
+      action: "downloadRequested",
+      factRevisions: { "fact-lab7-deadline": 1 },
+      accessedAt: "2026-11-21T10:00:00.000Z",
+    });
+    localStorage.setItem("scholera_courseflow_v1", JSON.stringify(persisted));
+
+    // Unmount and re-render fresh App from localStorage persistence
+    unmount();
+    window.history.pushState({}, "", "/modules");
+    render(<App />);
+
+    // Saved materials & Recently opened both show Due 3 Dec
+    fireEvent.click(screen.getAllByRole("button", { name: /Saved materials/i })[0]);
+    expect(screen.getAllByText(/Due 3 Dec/i).length).toBeGreaterThanOrEqual(1);
+    fireEvent.click(screen.getAllByRole("button", { name: /Recently opened/i })[0]);
+    expect(screen.getAllByText(/Due 3 Dec/i).length).toBeGreaterThanOrEqual(1);
+
+    // Passport now displays stale-copy warning; clicking Download clears it
+    fireEvent.click(screen.getAllByRole("button", { name: "Lab 7 — Tree Traversal Handout" })[0]);
+    const passportDialog = screen.getByRole("dialog", { name: /Lab 7 — Tree Traversal Handout/i });
+    expect(within(passportDialog).getByText(/1 correction since your recorded download/i)).toBeInTheDocument();
+
+    fireEvent.click(within(passportDialog).getByRole("button", { name: /^Download \(/i }));
+    await waitFor(() => {
+      expect(
+        screen.queryByText(/1 correction since your recorded download/i)
+      ).not.toBeInTheDocument();
+    });
+  }, 15000);
+
+  it("shows honest unsupported-preview fallback for non-PDF uploads and missing-attachment notice on deleted announcement resources", async () => {
+    window.history.pushState({}, "", "/modules");
+    render(<App />);
+
+    // Upload a non-PDF file via UploadWorkspaceModal
+    fireEvent.click(screen.getAllByRole("button", { name: "Professor" })[0]);
+    fireEvent.click(screen.getByRole("button", { name: /Upload materials/i }));
+
+    const fileInput = screen.getByLabelText(/Select files to upload/i);
+    const docxFile = new File(["syllabus text"], "CS201-Syllabus-Notes.docx", {
+      type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    });
+    fireEvent.change(fileInput, { target: { files: [docxFile] } });
+
+    await waitFor(
+      () => {
+        expect(screen.getByRole("button", { name: /Publish 1 item/i })).toBeEnabled();
+      },
+      { timeout: 3000 }
+    );
+    fireEvent.click(screen.getByRole("button", { name: /Publish 1 item/i }));
+    await waitFor(() => {
+      expect(screen.getByText(/1 item\(s\) published to module/i)).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Done" }));
+
+    // Open All resources tab -> click uploaded non-PDF in Passport -> honest unsupported-preview notice
+    fireEvent.click(screen.getByRole("tab", { name: /All resources/i }));
+    fireEvent.click(screen.getByRole("button", { name: "CS201 Syllabus Notes" }));
+    expect(screen.getByText(/Inline preview is not available for/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Close panel" }));
+
+    // Switch back to All modules and delete Lab 7 -> announcement shows honest unavailable notice
+    fireEvent.click(screen.getByRole("tab", { name: /All modules/i }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "More actions for Lab 7 — Tree Traversal Handout" })
+    );
+    fireEvent.click(screen.getByRole("menuitem", { name: /Delete resource/i }));
+    fireEvent.click(screen.getByRole("button", { name: "Delete permanently" }));
+
+    fireEvent.click(screen.getAllByRole("link", { name: /Announcements/i })[0]);
+    expect(
+      screen.getAllByText(/linked material is no longer available/i).length
+    ).toBeGreaterThanOrEqual(2);
+  }, 15000);
+
+  it("renders zero-results empty state on search and resets cleanly", () => {
+    window.history.pushState({}, "", "/modules");
+    render(<App />);
+
+    const searchInput = screen.getByLabelText("Search course materials");
+    fireEvent.change(searchInput, { target: { value: "nonexistent-quantum-topic-xyz" } });
+
+    expect(screen.getByText("No matching resources found")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Clear search & filters/i }));
+    expect(searchInput).toHaveValue("");
+    expect(screen.getByText("Introduction to DSA")).toBeInTheDocument();
+  });
 });

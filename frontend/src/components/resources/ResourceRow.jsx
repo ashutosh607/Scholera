@@ -73,7 +73,7 @@ export function ResourceRow({
             <button
               type="button"
               onClick={() => onOpen(resource)}
-              className="text-left text-[15px] font-semibold leading-snug text-[var(--ink)] hover:text-[var(--primary)] hover:underline cursor-pointer break-words"
+              className="max-w-full text-left text-[15px] font-semibold leading-snug text-[var(--ink)] hover:text-[var(--primary)] hover:underline cursor-pointer break-words [overflow-wrap:anywhere]"
             >
               {resource.title}
             </button>
@@ -111,7 +111,7 @@ export function ResourceRow({
           </div>
 
           <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px] text-[var(--muted)]">
-            <span className="text-xs break-all">{resource.originalFilename}</span>
+            <span className="text-xs [overflow-wrap:anywhere]">{resource.originalFilename}</span>
             <span aria-hidden="true">·</span>
             <span>{getFileTypeLabel(resource.fileType)}</span>
             {resource.size && (

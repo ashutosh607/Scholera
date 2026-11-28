@@ -69,7 +69,13 @@ function ResourcePassportBody({
       ? orderedResources[currentIdx + 1]
       : null;
 
-  const canPreviewPdf = resource.fileType === "pdf" || resource.fileType === "lab";
+  const isPdfFilename =
+    (resource.originalFilename || "").toLowerCase().endsWith(".pdf") ||
+    resource.id === "res-lab-7";
+  const canPreviewPdf =
+    (resource.fileType === "pdf" || resource.fileType === "lab") &&
+    isPdfFilename &&
+    !resource.mediaUnavailable;
   const canPreviewText =
     resource.fileType === "code" ||
     resource.fileType === "slides" ||

@@ -77,6 +77,7 @@ export function ModulesPage() {
 
   const [passportResource, setPassportResource] = useState(null);
   const [prepDrawerOpen, setPrepDrawerOpen] = useState(false);
+  const [selectedPrepPackId, setSelectedPrepPackId] = useState(null);
   const [moduleModalState, setModuleModalState] = useState({
     open: false,
     mode: "create",
@@ -140,6 +141,13 @@ export function ModulesPage() {
     if (!isStudent) return null;
     return state.prepPacks.find((p) => p.courseId === courseId) || null;
   }, [state.prepPacks, courseId, isStudent]);
+
+  const drawerPrepPack = useMemo(() => {
+    if (selectedPrepPackId) {
+      return state.prepPacks.find((p) => p.id === selectedPrepPackId) || activePrepPack;
+    }
+    return activePrepPack;
+  }, [state.prepPacks, selectedPrepPackId, activePrepPack]);
 
   const prepFact = activePrepPack
     ? state.facts.find((f) => f.id === activePrepPack.prepFactId)
@@ -224,6 +232,19 @@ export function ModulesPage() {
     }
     if (sortBy === "updated") {
       return [...preFiltered].sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+    }
+    if (activeTab === "recent") {
+      const latestAccessMap = new Map();
+      state.accessRecords.forEach((acc) => {
+        if (acc.studentId !== "demo-student") return;
+        const ts = new Date(acc.accessedAt).getTime();
+        if (!latestAccessMap.has(acc.resourceId) || ts > latestAccessMap.get(acc.resourceId)) {
+          latestAccessMap.set(acc.resourceId, ts);
+        }
+      });
+      return [...preFiltered].sort(
+        (a, b) => (latestAccessMap.get(b.id) || 0) - (latestAccessMap.get(a.id) || 0)
+      );
     }
     return [...preFiltered].sort((a, b) => {
       const modA = moduleMap.get(a.moduleId)?.number ?? 999;
@@ -562,7 +583,10 @@ export function ModulesPage() {
                   state.completedResourceIds.includes(id)
                 ).length
               }
-              onOpen={() => setPrepDrawerOpen(true)}
+              onOpen={() => {
+                setSelectedPrepPackId(null);
+                setPrepDrawerOpen(true);
+              }}
             />
           )}
 
@@ -670,7 +694,7 @@ export function ModulesPage() {
                       <div
                         role="dialog"
                         aria-label="Filter and sort resources"
-                        className="absolute right-0 top-full z-30 mt-1.5 w-[290px] sm:w-[320px] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] p-4 space-y-3"
+                        className="fixed inset-x-3 top-24 z-40 sm:absolute sm:inset-auto sm:right-0 sm:top-full sm:mt-1.5 sm:w-[320px] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] p-4 space-y-3"
                         style={{ boxShadow: "var(--shadow-overlay)" }}
                       >
                         <div className="flex items-center justify-between">
@@ -828,6 +852,10 @@ export function ModulesPage() {
                       title={
                         activeTab === "saved"
                           ? "No saved materials yet"
+                          : activeTab === "recent"
+                          ? "No recently opened materials"
+                          : activeTab === "whatsNew"
+                          ? "No recent updates yet"
                           : activeTab === "drafts"
                           ? "No draft materials"
                           : "No matching resources found"
@@ -835,6 +863,10 @@ export function ModulesPage() {
                       description={
                         activeTab === "saved"
                           ? "Bookmark readings or labs using the bookmark icon to keep them here for quick review."
+                          : activeTab === "recent"
+                          ? "Open or download any lecture, reading, or lab to build your recent study history."
+                          : activeTab === "whatsNew"
+                          ? "Newly added materials, updated file versions, and corrected deadlines will appear here."
                           : activeTab === "drafts"
                           ? "All course materials are currently published to students."
                           : "Try a different keyword (like 'Lab 7', 'rotations', 'Lecture_17.pdf', 'BFS', or 'Week 8') or reset your filters."
@@ -1052,14 +1084,37 @@ export function ModulesPage() {
                           )}
                         </div>
 
-                        {isExpanded && (
+                        {isExpanded && (() => {
+                          const modulePrepPack = state.prepPacks.find(
+                            (p) => p.courseId === courseId && p.moduleId === mod.id
+                          );
+                          return (
                           <div className="border-t border-[var(--border)] bg-[var(--canvas)]">
-                            {mod.objective && (
-                              <div className="border-b border-[var(--border)] bg-[var(--surface-muted)] px-4 py-2.5 text-xs text-[var(--muted)]">
-                                <span className="font-semibold text-[var(--primary)]">
-                                  Start here:
-                                </span>{" "}
-                                {mod.objective}
+                            {(mod.objective || modulePrepPack) && (
+                              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--surface-muted)] px-4 py-2.5 text-xs text-[var(--muted)]">
+                                {mod.objective ? (
+                                  <div>
+                                    <span className="font-semibold text-[var(--primary)]">
+                                      Start here:
+                                    </span>{" "}
+                                    {mod.objective}
+                                  </div>
+                                ) : (
+                                  <span />
+                                )}
+                                {modulePrepPack && (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setSelectedPrepPackId(modulePrepPack.id);
+                                      setPrepDrawerOpen(true);
+                                    }}
+                                    className="inline-flex items-center gap-1 font-semibold text-[var(--primary)] hover:underline cursor-pointer"
+                                  >
+                                    <span>Prep Pack: {modulePrepPack.title}</span>
+                                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                                  </button>
+                                )}
                               </div>
                             )}
 
@@ -1089,7 +1144,8 @@ export function ModulesPage() {
                               <div>{modResources.map((res) => renderResourceItem(res, false))}</div>
                             )}
                           </div>
-                        )}
+                          );
+                        })()}
                       </section>
                     );
                   })}
@@ -1131,7 +1187,10 @@ export function ModulesPage() {
                           </div>
                           <button
                             type="button"
-                            onClick={() => setPrepDrawerOpen(true)}
+                            onClick={() => {
+                              setSelectedPrepPackId(null);
+                              setPrepDrawerOpen(true);
+                            }}
                             className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[var(--primary)] hover:underline cursor-pointer"
                           >
                             <span>Open checklist</span>
@@ -1233,7 +1292,7 @@ export function ModulesPage() {
       <PrepPackDrawer
         open={prepDrawerOpen}
         onClose={() => setPrepDrawerOpen(false)}
-        prepPack={activePrepPack}
+        prepPack={drawerPrepPack}
         onOpenResource={(r) => {
           recordAccess(r.id, "open");
           setPassportResource(r);

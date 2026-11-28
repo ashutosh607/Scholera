@@ -93,10 +93,10 @@ export function AnnouncementItem({
       </div>
 
       {/* Title & Original Message (immutable wording preserved) */}
-      <h3 className="mt-2 text-[18px] font-semibold leading-snug tracking-tight text-[var(--ink)]">
+      <h3 className="mt-2 text-[18px] font-semibold leading-snug tracking-tight text-[var(--ink)] [overflow-wrap:anywhere]">
         {announcement.title}
       </h3>
-      <p className="mt-1.5 max-w-[68ch] whitespace-pre-line text-[15px] leading-relaxed text-[var(--ink)]">
+      <p className="mt-1.5 max-w-[68ch] whitespace-pre-line text-[15px] leading-relaxed text-[var(--ink)] [overflow-wrap:anywhere]">
         {announcement.message}
       </p>
 

@@ -441,6 +441,7 @@ export function createInitialSeedState() {
         publishedAt: "2026-11-18T10:05:00Z",
         linkedResourceIds: ["res-lab-7", "res-avl-code"],
         linkedFactIds: ["fact-lab7-deadline"],
+        prepPackId: "pack-cs201-w8",
         audienceCount: 200,
       },
       {

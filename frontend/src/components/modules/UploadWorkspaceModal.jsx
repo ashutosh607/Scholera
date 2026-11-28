@@ -137,7 +137,7 @@ function UploadWorkspaceBody({
         progress: 15,
         hasLocalBlob: false,
         error: null,
-        shouldFailInitially: simulateNextFailure && idx === 0,
+        shouldFailInitially: simulateNextFailure && idx % 2 === 0,
       };
     });
 
@@ -197,6 +197,11 @@ function UploadWorkspaceBody({
     processUploadItem(item, false);
   };
 
+  const handleRetryAllFailed = () => {
+    failedItems.forEach((item) => processUploadItem(item, false));
+    setError("");
+  };
+
   const handleRemove = (id) => {
     setQueue((prev) => prev.filter((q) => q.id !== id));
   };
@@ -206,9 +211,9 @@ function UploadWorkspaceBody({
     setError("");
   };
 
-  const readyItems = useMemo(() => queue.filter((q) => q.status === "ready"), [queue]);
-  const failedItems = useMemo(() => queue.filter((q) => q.status === "failed"), [queue]);
-  const uploadingItems = useMemo(() => queue.filter((q) => q.status === "uploading"), [queue]);
+  const readyItems = queue.filter((q) => q.status === "ready");
+  const failedItems = queue.filter((q) => q.status === "failed");
+  const uploadingItems = queue.filter((q) => q.status === "uploading");
 
   const handleConfirm = (e) => {
     e.preventDefault();
@@ -427,6 +432,7 @@ function UploadWorkspaceBody({
           ref={fileInputRef}
           type="file"
           multiple
+          aria-label="Select files to upload"
           className="sr-only"
           onChange={(e) => {
             enqueueFiles(e.target.files);
@@ -483,11 +489,30 @@ function UploadWorkspaceBody({
       {/* 3. Per-file Upload Queue */}
       {queue.length > 0 && (
         <div className="space-y-2" aria-live="polite">
-          <div className="flex items-center justify-between text-xs font-medium text-[var(--muted)]">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-[var(--muted)]">
             <span>
               Upload queue ({readyItems.length} ready
               {failedItems.length > 0 ? `, ${failedItems.length} failed` : ""})
             </span>
+            {failedItems.length > 0 && (
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleRetryAllFailed}
+                  className="font-semibold text-[var(--primary)] hover:underline cursor-pointer"
+                >
+                  Retry failed ({failedItems.length})
+                </button>
+                <span aria-hidden="true">·</span>
+                <button
+                  type="button"
+                  onClick={handleExcludeFailed}
+                  className="font-medium text-[var(--muted)] hover:text-[var(--ink)] hover:underline cursor-pointer"
+                >
+                  Exclude failed
+                </button>
+              </div>
+            )}
           </div>
 
           <div className="divide-y divide-[var(--border)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)]">
