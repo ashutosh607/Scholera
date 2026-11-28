@@ -39,7 +39,7 @@ function ResourceEditForm({ resource, modules, onSave, onClose }) {
       )}
 
       <div>
-        <label htmlFor="res-edit-title" className="block text-xs font-medium text-[var(--ink)]">
+        <label htmlFor="res-edit-title" className="block text-[13px] font-medium text-[var(--ink)]">
           Resource title <span className="text-[var(--error)]">*</span>
         </label>
         <input
@@ -54,7 +54,7 @@ function ResourceEditForm({ resource, modules, onSave, onClose }) {
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div>
-          <label htmlFor="res-edit-module" className="block text-xs font-medium text-[var(--ink)]">
+          <label htmlFor="res-edit-module" className="block text-[13px] font-medium text-[var(--ink)]">
             Module location
           </label>
           <select
@@ -75,7 +75,7 @@ function ResourceEditForm({ resource, modules, onSave, onClose }) {
         </div>
 
         <div>
-          <label htmlFor="res-edit-mins" className="block text-xs font-medium text-[var(--ink)]">
+          <label htmlFor="res-edit-mins" className="block text-[13px] font-medium text-[var(--ink)]">
             Estimated study time (min)
           </label>
           <input
@@ -92,7 +92,7 @@ function ResourceEditForm({ resource, modules, onSave, onClose }) {
       </div>
 
       <div>
-        <label htmlFor="res-edit-why" className="block text-xs font-medium text-[var(--ink)]">
+        <label htmlFor="res-edit-why" className="block text-[13px] font-medium text-[var(--ink)]">
           Why it matters (optional)
         </label>
         <input
@@ -106,7 +106,7 @@ function ResourceEditForm({ resource, modules, onSave, onClose }) {
       </div>
 
       <div>
-        <label htmlFor="res-edit-desc" className="block text-xs font-medium text-[var(--ink)]">
+        <label htmlFor="res-edit-desc" className="block text-[13px] font-medium text-[var(--ink)]">
           Description (optional)
         </label>
         <textarea

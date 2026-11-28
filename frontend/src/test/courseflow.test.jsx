@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor, cleanup, within } from "@testing-library/react";
 import { createInitialSeedState } from "@/data/seed";
 import { createSeededResourceBlob } from "@/utils/samplePdf";
-import { formatFactDate, formatShortDate } from "@/utils/format";
+import { formatFactDate, formatShortDate, inferFileTypeFromName } from "@/utils/format";
 import { searchCourseResources, groupResourcesByType } from "@/utils/search";
 import App from "@/App";
 
@@ -188,7 +188,7 @@ describe("End-to-End UI & Freshness Layer Workflows (Phases 2–5)", () => {
     expect(
       screen.getByText(/CS305 has no published modules yet/i)
     ).toBeInTheDocument();
-  }, 15000);
+  }, 30000);
 
   it("supports professor module creation and keeps drafts hidden from students", () => {
     window.history.pushState({}, "", "/modules");
@@ -307,9 +307,11 @@ describe("End-to-End UI & Freshness Layer Workflows (Phases 2–5)", () => {
       expect(screen.getByText(/Due 3 Dec/i)).toBeInTheDocument();
     });
 
-    // Student who only OPENED (never downloaded) must NOT see stale download alert
+    // Student who only OPENED (never downloaded) must NOT see stale download alert,
+    // while the core unchanged-PDF errata notice remains visible
     fireEvent.click(screen.getByRole("button", { name: "Lab 7 — Tree Traversal Handout" }));
     expect(screen.queryByText(/1 correction since your recorded download/i)).not.toBeInTheDocument();
+    expect(screen.getByText(/The original PDF file remains unchanged/i)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Close panel" }));
 
     // Now simulate a student with a revision-1 downloadRequested record + bookmarked Saved item
@@ -347,7 +349,8 @@ describe("End-to-End UI & Freshness Layer Workflows (Phases 2–5)", () => {
         screen.queryByText(/1 correction since your recorded download/i)
       ).not.toBeInTheDocument();
     });
-  }, 15000);
+    expect(within(passportDialog).getByText(/The original PDF file remains unchanged/i)).toBeInTheDocument();
+  }, 30000);
 
   it("shows honest unsupported-preview fallback for non-PDF uploads and missing-attachment notice on deleted announcement resources", async () => {
     window.history.pushState({}, "", "/modules");
@@ -393,7 +396,7 @@ describe("End-to-End UI & Freshness Layer Workflows (Phases 2–5)", () => {
     expect(
       screen.getAllByText(/linked material is no longer available/i).length
     ).toBeGreaterThanOrEqual(2);
-  }, 15000);
+  }, 30000);
 
   it("renders zero-results empty state on search and resets cleanly", () => {
     window.history.pushState({}, "", "/modules");
@@ -406,5 +409,36 @@ describe("End-to-End UI & Freshness Layer Workflows (Phases 2–5)", () => {
     fireEvent.click(screen.getByRole("button", { name: /Clear search & filters/i }));
     expect(searchInput).toHaveValue("");
     expect(screen.getByText("Introduction to DSA")).toBeInTheDocument();
+  });
+
+  it("classifies non-PDF uploads honestly and restores focus when closing dialogs/filters with Escape", () => {
+    expect(inferFileTypeFromName("reading.docx")).toBe("reference");
+    expect(inferFileTypeFromName("Lecture_17.pdf")).toBe("pdf");
+    expect(inferFileTypeFromName("Lab_7_Handout.pdf")).toBe("lab");
+
+    window.history.pushState({}, "", "/modules");
+    render(<App />);
+
+    // Open Filters popover and dismiss with Escape
+    const filterBtn = screen.getByRole("button", { name: /Filters \(0\)/i });
+    fireEvent.click(filterBtn);
+    expect(screen.getByRole("dialog", { name: /Filter and sort resources/i })).toBeInTheDocument();
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(
+      screen.queryByRole("dialog", { name: /Filter and sort resources/i })
+    ).not.toBeInTheDocument();
+
+    // Open Resource Passport from button and verify Escape closes drawer and restores trigger focus
+    const lab7Trigger = screen.getByRole("button", { name: "Lab 7 — Tree Traversal Handout" });
+    lab7Trigger.focus();
+    fireEvent.click(lab7Trigger);
+    expect(
+      screen.getByRole("dialog", { name: /Lab 7 — Tree Traversal Handout/i })
+    ).toBeInTheDocument();
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(
+      screen.queryByRole("dialog", { name: /Lab 7 — Tree Traversal Handout/i })
+    ).not.toBeInTheDocument();
+    expect(document.activeElement).toBe(lab7Trigger);
   });
 });

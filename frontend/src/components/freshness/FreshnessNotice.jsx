@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { FilePenLine, History, AlertTriangle, ChevronDown, ChevronUp } from "lucide-react";
+import { CheckCircle2, FilePenLine, History, AlertTriangle, ChevronDown, ChevronUp } from "lucide-react";
 import { formatFactDate, formatShortDate, formatTimestamp } from "@/utils/format";
 import { cn } from "@/lib/utils";
 
 /**
- * Reusable Freshness Layer notice component (Academic Blue & Amber Errata).
+ * Reusable Freshness Layer notice component (Soft Academic & Amber Errata).
  * Variants:
  *  - "row": compact inline notice for module rows, search results, and Prep Packs
  *  - "slip": full academic errata slip rendered above PDF preview/download
@@ -18,6 +18,8 @@ export function FreshnessNotice({
   page,
   staleInfo,
   author = "Prof. Sharma",
+  acknowledgedCorrection = null,
+  onAcknowledgeCorrection,
   className,
 }) {
   const [showHistory, setShowHistory] = useState(false);
@@ -31,7 +33,7 @@ export function FreshnessNotice({
       return (
         <span
           className={cn(
-            "inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-muted)] px-2 py-0.5 text-xs font-medium text-[var(--ink)] tabular-nums",
+            "inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-muted)] px-2 py-0.5 text-[13px] font-medium text-[var(--ink)] tabular-nums",
             className
           )}
         >
@@ -43,7 +45,7 @@ export function FreshnessNotice({
     return (
       <span
         className={cn(
-          "inline-flex flex-wrap items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--correction-border)] bg-[var(--correction-bg)] px-2 py-0.5 text-xs font-medium text-[var(--correction)] tabular-nums",
+          "inline-flex flex-wrap items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--correction-border)] bg-[var(--correction-bg)] px-2 py-0.5 text-[13px] font-medium text-[var(--correction)] tabular-nums",
           className
         )}
       >
@@ -76,7 +78,7 @@ export function FreshnessNotice({
             <FilePenLine className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden="true" />
             <span>Current-value notice ({fact.label})</span>
           </div>
-          <span className="text-xs font-medium text-[var(--muted)] tabular-nums">
+          <span className="text-[13px] font-medium text-[var(--muted)] tabular-nums">
             Updated {formatTimestamp(fact.updatedAt)}
           </span>
         </div>
@@ -94,7 +96,28 @@ export function FreshnessNotice({
           </span>
         </div>
         {latestChange.note && (
-          <p className="mt-1 text-xs text-[var(--ink)]">{latestChange.note}</p>
+          <p className="mt-1 text-[13px] text-[var(--ink)]">{latestChange.note}</p>
+        )}
+        {(onAcknowledgeCorrection || acknowledgedCorrection) && (
+          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--correction-border)]/70 pt-2">
+            {acknowledgedCorrection ? (
+              <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[var(--success)] tabular-nums">
+                <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>
+                  Correction acknowledged ({formatTimestamp(acknowledgedCorrection.acknowledgedAt)})
+                </span>
+              </span>
+            ) : (
+              <button
+                type="button"
+                onClick={onAcknowledgeCorrection}
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface)] px-3 py-1.5 text-[13px] font-semibold text-[var(--ink)] hover:bg-[var(--selected)] cursor-pointer"
+              >
+                <CheckCircle2 className="h-3.5 w-3.5 text-[var(--primary)]" aria-hidden="true" />
+                <span>I&apos;ve seen this correction</span>
+              </button>
+            )}
+          </div>
         )}
       </div>
     );
@@ -116,7 +139,7 @@ export function FreshnessNotice({
           </span>
         </div>
         {page && (
-          <p className="mt-1 text-xs text-[var(--muted)]">
+          <p className="mt-1 text-[13px] text-[var(--muted)]">
             Referenced on Page {page} of this document.
           </p>
         )}
@@ -137,14 +160,14 @@ export function FreshnessNotice({
           <FilePenLine className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden="true" />
           <span>Professor&apos;s correction</span>
         </div>
-        <span className="text-xs text-[var(--muted)] tabular-nums">
+        <span className="text-[13px] text-[var(--muted)] tabular-nums">
           Published by {latestChange.actorId || author} · {formatTimestamp(latestChange.publishedAt)}
         </span>
       </div>
 
       <div className="mt-2.5 grid grid-cols-1 gap-2 rounded-[var(--radius-sm)] border border-[var(--correction-border)] bg-[var(--surface)] px-3 py-2.5 sm:grid-cols-2">
         <div>
-          <span className="block text-xs font-medium text-[var(--muted)]">
+          <span className="block text-[13px] font-medium text-[var(--muted)]">
             Previous {fact.kind === "deadline" ? "deadline" : "value"}
           </span>
           <span className="text-sm font-medium text-[var(--ink)] tabular-nums">
@@ -152,7 +175,7 @@ export function FreshnessNotice({
           </span>
         </div>
         <div>
-          <span className="block text-xs font-medium text-[var(--muted)]">
+          <span className="block text-[13px] font-medium text-[var(--muted)]">
             Current {fact.kind === "deadline" ? "deadline" : "value"}
           </span>
           <span className="text-[15px] font-semibold text-[var(--primary)] tabular-nums">
@@ -171,8 +194,13 @@ export function FreshnessNotice({
         </p>
       )}
 
+      <p className="mt-2 text-[13px] font-medium text-[var(--ink)]">
+        The original PDF file remains unchanged; please follow the current{" "}
+        {fact.kind === "deadline" ? "deadline" : "value"} above.
+      </p>
+
       {staleInfo && (
-        <div className="mt-2.5 flex items-start gap-2 rounded-[var(--radius-sm)] border border-[var(--correction-border)] bg-[var(--surface)] px-3 py-2 text-xs text-[var(--ink)]">
+        <div className="mt-2.5 flex items-start gap-2 rounded-[var(--radius-sm)] border border-[var(--correction-border)] bg-[var(--surface)] px-3 py-2 text-[13px] text-[var(--ink)]">
           <AlertTriangle
             className="mt-0.5 h-4 w-4 shrink-0 text-[var(--correction)]"
             strokeWidth={2}
@@ -184,7 +212,7 @@ export function FreshnessNotice({
               {staleInfo.illustrative ? " · seeded demo example" : ""})
             </p>
             <p className="mt-0.5 text-[var(--muted)]">
-              The original PDF file remains unchanged; please follow the current deadline above.
+              Your earlier saved copy on disk may still reflect the previous deadline; download again to refresh your record.
             </p>
           </div>
         </div>
@@ -196,7 +224,7 @@ export function FreshnessNotice({
             type="button"
             onClick={() => setShowHistory((v) => !v)}
             aria-expanded={showHistory}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--correction)] hover:underline cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[var(--correction)] hover:underline cursor-pointer"
           >
             <History className="h-3.5 w-3.5" aria-hidden="true" />
             <span>
@@ -212,7 +240,7 @@ export function FreshnessNotice({
           {showHistory && (
             <ul className="mt-2 space-y-1.5 border-t border-[var(--correction-border)] pt-2">
               {changes.map((chg) => (
-                <li key={chg.id} className="text-xs text-[var(--ink)] tabular-nums">
+                <li key={chg.id} className="text-[13px] text-[var(--ink)] tabular-nums">
                   <span className="font-semibold">Rev {chg.revision}:</span>{" "}
                   {formatFactDate(chg.oldValue)} →{" "}
                   <span className="font-semibold text-[var(--primary)]">
@@ -225,6 +253,28 @@ export function FreshnessNotice({
                 </li>
               ))}
             </ul>
+          )}
+        </div>
+      )}
+
+      {(onAcknowledgeCorrection || acknowledgedCorrection) && (
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--correction-border)] pt-2.5">
+          {acknowledgedCorrection ? (
+            <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[var(--success)] tabular-nums">
+              <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>
+                Correction acknowledged ({formatTimestamp(acknowledgedCorrection.acknowledgedAt)})
+              </span>
+            </span>
+          ) : (
+            <button
+              type="button"
+              onClick={onAcknowledgeCorrection}
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface)] px-3 py-1.5 text-[13px] font-semibold text-[var(--ink)] hover:bg-[var(--selected)] cursor-pointer"
+            >
+              <CheckCircle2 className="h-4 w-4 text-[var(--primary)]" aria-hidden="true" />
+              <span>I&apos;ve seen this correction</span>
+            </button>
           )}
         </div>
       )}

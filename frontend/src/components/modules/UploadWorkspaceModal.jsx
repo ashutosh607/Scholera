@@ -84,7 +84,7 @@ function UploadWorkspaceBody({
                 ...q,
                 status: "failed",
                 progress: 0,
-                error: "Connection interrupted. Your other files are safe.",
+                error: "Demo upload failure. Your other files are safe. Retry to store this file.",
               }
             : q
         )
@@ -249,6 +249,7 @@ function UploadWorkspaceBody({
     setSubmitting(true);
     setError("");
 
+    try {
     const result = addUploadedResources({
       courseId,
       moduleId: destinationModuleId,
@@ -282,6 +283,10 @@ function UploadWorkspaceBody({
     };
     setDoneResult(info);
     onDoneResult?.(info);
+    } catch (err) {
+      setSubmitting(false);
+      setError(err.message || "Publication failed. Your ready files are preserved; retry when storage is available.");
+    }
   };
 
   if (doneResult) {
@@ -299,7 +304,7 @@ function UploadWorkspaceBody({
                 ? `${doneResult.count} item(s) saved as draft`
                 : doneResult.mode === "publishAndAnnounce"
                 ? `${doneResult.count} item(s) published and announced to ${
-                    activeCourse?.enrolledCount || 200
+                    activeCourse?.enrolledCount ?? 200
                   } students with access (demo simulation)`
                 : `${doneResult.count} item(s) published to module`}
             </span>
@@ -351,7 +356,7 @@ function UploadWorkspaceBody({
 
       {/* 1. Destination module */}
       <div>
-        <label htmlFor="upload-dest-mod" className="block text-xs font-medium text-[var(--ink)]">
+        <label htmlFor="upload-dest-mod" className="block text-[13px] font-medium text-[var(--ink)]">
           Destination module
         </label>
         <select
@@ -397,8 +402,8 @@ function UploadWorkspaceBody({
         <p className="mt-2 text-sm font-medium text-[var(--ink)]">
           Drag and drop files here, or browse from your computer
         </p>
-        <p className="mt-0.5 text-xs text-[var(--muted)]">
-          Selected files persist locally in IndexedDB across refreshes
+        <p className="mt-0.5 text-[13px] text-[var(--muted)]">
+          Files are stored on this device. Publish or save a draft to keep them in your course.
         </p>
         <div className="mt-3 flex flex-wrap items-center justify-center gap-2.5">
           <Button
@@ -418,7 +423,7 @@ function UploadWorkspaceBody({
             <LinkIcon className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Add external link</span>
           </Button>
-          <label className="flex items-center gap-1.5 text-xs text-[var(--muted)] cursor-pointer">
+          <label className="flex items-center gap-1.5 text-[13px] text-[var(--muted)] cursor-pointer">
             <input
               type="checkbox"
               checked={simulateNextFailure}
@@ -444,11 +449,11 @@ function UploadWorkspaceBody({
       {/* Optional External Learning Link inline form */}
       {showLinkForm && (
         <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] p-3.5 space-y-2.5">
-          <div className="text-xs font-semibold text-[var(--ink)]">
+          <div className="text-[13px] font-semibold text-[var(--ink)]">
             Add external learning link
           </div>
           {linkError && (
-            <p role="alert" className="text-xs font-medium text-[var(--error)]">
+            <p role="alert" className="text-[13px] font-medium text-[var(--error)]">
               {linkError}
             </p>
           )}
@@ -489,7 +494,7 @@ function UploadWorkspaceBody({
       {/* 3. Per-file Upload Queue */}
       {queue.length > 0 && (
         <div className="space-y-2" aria-live="polite">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-[var(--muted)]">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] font-medium text-[var(--muted)]">
             <span>
               Upload queue ({readyItems.length} ready
               {failedItems.length > 0 ? `, ${failedItems.length} failed` : ""})
@@ -518,7 +523,7 @@ function UploadWorkspaceBody({
           <div className="divide-y divide-[var(--border)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)]">
             {queue.map((item) => (
               <div key={item.id} className="p-3">
-                <div className="flex items-start justify-between gap-3">
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
                   <div className="flex min-w-0 flex-1 items-start gap-2.5">
                     <FileTile type={item.fileType} size="sm" />
                     <div className="min-w-0 flex-1">
@@ -535,7 +540,7 @@ function UploadWorkspaceBody({
                         }
                         className="w-full rounded-[var(--radius-sm)] border border-transparent px-1.5 py-0.5 text-sm font-medium text-[var(--ink)] hover:border-[var(--border)] focus:border-[var(--border-control)] focus:outline-none"
                       />
-                      <div className="mt-0.5 flex flex-wrap items-center gap-2 px-1.5 text-xs text-[var(--muted)]">
+                      <div className="mt-0.5 flex flex-wrap items-center gap-2 px-1.5 text-[13px] text-[var(--muted)]">
                         <span>{item.originalFilename}</span>
                         <span>·</span>
                         <span>{item.size}</span>
@@ -551,7 +556,7 @@ function UploadWorkspaceBody({
                                 )
                               )
                             }
-                            className="rounded bg-[var(--selected)] px-1.5 py-0.5 text-[11px] font-medium text-[var(--primary)] hover:underline cursor-pointer"
+                            className="rounded bg-[var(--selected)] px-1.5 py-0.5 text-[13px] font-medium text-[var(--link)] hover:underline cursor-pointer"
                           >
                             Suggested match from filename: {item.suggestedModule.title}
                           </button>
@@ -561,7 +566,7 @@ function UploadWorkspaceBody({
                   </div>
 
                   <div className="flex items-center gap-1.5 shrink-0">
-                    <label className="flex items-center gap-1 text-xs text-[var(--muted)] cursor-pointer mr-1">
+                    <label className="flex items-center gap-1 text-[13px] text-[var(--muted)] cursor-pointer mr-1">
                       <input
                         type="checkbox"
                         checked={item.required}
@@ -608,13 +613,13 @@ function UploadWorkspaceBody({
                   </div>
                 )}
                 {item.status === "ready" && (
-                  <p className="mt-1.5 flex items-center gap-1 text-xs font-medium text-[var(--success)]">
+                  <p className="mt-1.5 flex items-center gap-1 text-[13px] font-medium text-[var(--success)]">
                     <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Ready (not published until confirmed below)</span>
                   </p>
                 )}
                 {item.status === "failed" && (
-                  <p className="mt-1.5 flex items-center gap-1 text-xs font-medium text-[var(--error)]">
+                  <p className="mt-1.5 flex items-center gap-1 text-[13px] font-medium text-[var(--error)]">
                     <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Failed — {item.error} (no partial bytes saved)</span>
                   </p>
@@ -627,7 +632,7 @@ function UploadWorkspaceBody({
 
       {/* 4. Publication choice */}
       <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface-muted)] p-3.5">
-        <span className="block text-xs font-semibold text-[var(--muted)]">
+        <span className="block text-[13px] font-semibold text-[var(--muted)]">
           Publication method
         </span>
         <div className="mt-2 space-y-2">
@@ -665,14 +670,14 @@ function UploadWorkspaceBody({
 
         {publishMode === "publishAndAnnounce" && (
           <div className="mt-3 space-y-3 border-t border-[var(--border)] pt-3">
-            <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--primary)]">
+            <div className="flex items-center gap-1.5 text-[13px] font-medium text-[var(--primary)]">
               <Users className="h-3.5 w-3.5" aria-hidden="true" />
               <span>
-                Audience review: {activeCourse?.enrolledCount || 200} enrolled demo students
+                Audience review: {activeCourse?.enrolledCount ?? 200} enrolled demo students
               </span>
             </div>
             <div>
-              <label htmlFor="up-ann-title" className="block text-xs font-medium text-[var(--ink)]">
+              <label htmlFor="up-ann-title" className="block text-[13px] font-medium text-[var(--ink)]">
                 Announcement title
               </label>
               <input
@@ -685,7 +690,7 @@ function UploadWorkspaceBody({
               />
             </div>
             <div>
-              <label htmlFor="up-ann-msg" className="block text-xs font-medium text-[var(--ink)]">
+              <label htmlFor="up-ann-msg" className="block text-[13px] font-medium text-[var(--ink)]">
                 Instructions / message
               </label>
               <textarea
@@ -697,7 +702,7 @@ function UploadWorkspaceBody({
                 className="mt-1 w-full rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--ink)]"
               />
             </div>
-            <label className="flex items-center gap-2 text-xs font-medium text-[var(--ink)] cursor-pointer">
+            <label className="flex items-center gap-2 text-[13px] font-medium text-[var(--ink)] cursor-pointer">
               <input
                 type="checkbox"
                 checked={createPrepPack}
@@ -720,7 +725,7 @@ function UploadWorkspaceBody({
                   <div>
                     <label
                       htmlFor="up-prep-date"
-                      className="block text-xs text-[var(--muted)]"
+                      className="block text-[13px] text-[var(--muted)]"
                     >
                       Separate preparation target date (optional)
                     </label>
@@ -735,7 +740,7 @@ function UploadWorkspaceBody({
                   <div>
                     <label
                       htmlFor="up-prep-min"
-                      className="block text-xs text-[var(--muted)]"
+                      className="block text-[13px] text-[var(--muted)]"
                     >
                       Estimated time (minutes)
                     </label>
@@ -752,14 +757,14 @@ function UploadWorkspaceBody({
                 </div>
                 {publishedCourseResources.length > 0 && (
                   <div>
-                    <span className="block text-xs text-[var(--muted)]">
+                    <span className="block text-[13px] text-[var(--muted)]">
                       Also link existing published course resources (by stable ID):
                     </span>
                     <div className="mt-1 max-h-24 overflow-y-auto rounded-[var(--radius-sm)] border border-[var(--border)] p-1.5 space-y-1">
                       {publishedCourseResources.slice(0, 16).map((r) => (
                         <label
                           key={r.id}
-                          className="flex items-center gap-2 text-xs text-[var(--ink)] cursor-pointer"
+                          className="flex items-center gap-2 text-[13px] text-[var(--ink)] cursor-pointer"
                         >
                           <input
                             type="checkbox"
@@ -797,7 +802,7 @@ function UploadWorkspaceBody({
           {publishMode === "draft"
             ? `Save ${readyItems.length || ""} as draft`
             : publishMode === "publishAndAnnounce"
-            ? `Publish & announce (${activeCourse?.enrolledCount || 200} students)`
+            ? `Publish & announce (${activeCourse?.enrolledCount ?? 200} students)`
             : `Publish ${readyItems.length || ""} ${readyItems.length === 1 ? "item" : "items"}`}
         </Button>
       </div>
@@ -819,7 +824,7 @@ export function UploadWorkspaceModal({
       open={open}
       onClose={onClose}
       title="Upload course materials"
-      subtitle={`${activeCourse?.code} · Persist real files locally across refreshes`}
+      subtitle={`${activeCourse?.code} · Upload, review and publish to your course`}
       maxWidth="max-w-2xl"
     >
       <UploadWorkspaceBody

@@ -12,8 +12,8 @@ const FILE_TYPE_META = {
   pdf: {
     label: "PDF",
     Icon: FileText,
-    bg: "#FCE8E5",
-    fg: "#B42318",
+    bg: "#DDEBF7",
+    fg: "#2F3B4B",
   },
   slides: {
     label: "Slides",
@@ -24,8 +24,8 @@ const FILE_TYPE_META = {
   video: {
     label: "Video",
     Icon: Video,
-    bg: "#EAF0FC",
-    fg: "#2455C3",
+    bg: "#DDEBF7",
+    fg: "#2F3B4B",
   },
   code: {
     label: "Code",
@@ -36,13 +36,13 @@ const FILE_TYPE_META = {
   lab: {
     label: "Lab",
     Icon: FlaskConical,
-    bg: "#F0E9E4",
-    fg: "#784C38",
+    bg: "#F4F4F4",
+    fg: "#2F3B4B",
   },
   reference: {
     label: "Reference",
     Icon: LinkIcon,
-    bg: "#F6F8FC",
+    bg: "#F4F4F4",
     fg: "#526176",
   },
 };

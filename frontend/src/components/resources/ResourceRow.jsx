@@ -22,6 +22,7 @@ export function ResourceRow({
   resource,
   moduleName,
   role = "student",
+  nested = false,
   linkedFacts = [],
   isBookmarked = false,
   isCompleted = false,
@@ -37,6 +38,15 @@ export function ResourceRow({
 }) {
   const isDraft = resource.status === "draft";
   const primaryFactItem = linkedFacts[0] || null;
+  const isFactCorrected = Boolean(
+    primaryFactItem?.latestChange && primaryFactItem?.fact?.revision > 1
+  );
+  const hasSecondaryStatus =
+    resource.version > 1 ||
+    isDraft ||
+    resource.mediaUnavailable ||
+    (resource.isNew && role === "student" && !isDraft) ||
+    (role === "student" && isCompleted);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef(null);
 
@@ -61,141 +71,160 @@ export function ResourceRow({
   return (
     <div
       className={cn(
-        "group flex flex-col gap-3 border-b border-[var(--border)] bg-[var(--surface)] px-4 py-3.5 transition-colors duration-120 last:border-b-0 sm:flex-row sm:items-center sm:justify-between",
-        isDraft && "bg-[var(--surface-muted)]/60"
+        "group bg-[var(--surface)] transition-colors duration-[120ms]",
+        nested
+          ? cn(
+              "rounded-[var(--radius-md)] border border-[var(--border)] hover:border-[var(--powder)]",
+              role === "student" ? "px-3.5 py-3 sm:px-4 sm:py-3.5" : "p-3 sm:px-3.5"
+            )
+          : "border-b border-[var(--border)] px-4 py-3.5 last:border-b-0",
+        isDraft && (nested ? "bg-[var(--surface-muted)]/70" : "bg-[var(--surface-muted)]/60")
       )}
     >
-      <div className="flex min-w-0 flex-1 items-start gap-3">
-        <FileTile type={resource.fileType} size="md" className="mt-0.5" />
+      <div
+        className={cn(
+          "flex flex-col gap-3",
+          role === "student"
+            ? "sm:flex-row sm:items-start sm:justify-between"
+            : "min-[900px]:flex-row min-[900px]:items-start min-[900px]:justify-between"
+        )}
+      >
+        <div className="flex min-w-0 flex-1 items-start gap-3">
+          <FileTile type={resource.fileType} size="md" className="mt-0.5 shrink-0" />
 
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+          <div className="min-w-0 flex-1">
             <button
               type="button"
               onClick={() => onOpen(resource)}
-              className="max-w-full text-left text-[15px] font-semibold leading-snug text-[var(--ink)] hover:text-[var(--primary)] hover:underline cursor-pointer break-words [overflow-wrap:anywhere]"
+              className="max-w-full text-left text-[15px] sm:text-[16px] font-semibold leading-snug text-[var(--ink)] hover:text-[var(--link)] hover:underline cursor-pointer break-words [overflow-wrap:anywhere]"
             >
               {resource.title}
             </button>
 
-            {resource.required && (
-              <span className="text-xs font-semibold text-[var(--primary)]">
-                Required
-              </span>
-            )}
-
-            {resource.version > 1 && (
-              <span className="text-xs font-medium text-[var(--success)] tabular-nums">
-                · Updated v{resource.version}
-              </span>
-            )}
-
-            {resource.isNew && role === "student" && !isDraft && (
-              <span className="text-xs font-medium text-[var(--primary)]">
-                · New
-              </span>
-            )}
-
-            {isDraft && (
-              <span className="inline-flex items-center rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--muted)]">
-                Draft · Hidden from students
-              </span>
-            )}
-
-            {role === "student" && isCompleted && (
-              <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--success)]">
-                <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Reviewed</span>
-              </span>
-            )}
-          </div>
-
-          <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px] text-[var(--muted)]">
-            <span className="text-xs [overflow-wrap:anywhere]">{resource.originalFilename}</span>
-            <span aria-hidden="true">·</span>
-            <span>{getFileTypeLabel(resource.fileType)}</span>
-            {resource.size && (
-              <>
-                <span aria-hidden="true">·</span>
-                <span className="tabular-nums">{resource.size}</span>
-              </>
-            )}
-            {moduleName && (
-              <>
-                <span aria-hidden="true">·</span>
-                <span>{moduleName}</span>
-              </>
-            )}
-          </div>
-
-          {primaryFactItem && (
-            <div className="mt-1.5">
-              <FreshnessNotice
-                variant="row"
-                fact={primaryFactItem.fact}
-                latestChange={primaryFactItem.latestChange}
-              />
-            </div>
-          )}
-        </div>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-1.5 sm:shrink-0 sm:justify-end">
-        {role === "student" ? (
-          <>
-            <button
-              type="button"
-              onClick={() => onToggleBookmark?.(resource.id)}
-              aria-label={isBookmarked ? `Remove ${resource.title} from saved` : `Save ${resource.title}`}
-              aria-pressed={isBookmarked}
-              className={cn(
-                "inline-flex h-11 w-11 sm:h-10 sm:w-10 items-center justify-center rounded-[var(--radius-sm)] border transition-colors duration-120 cursor-pointer",
-                isBookmarked
-                  ? "border-[var(--primary)]/30 bg-[var(--selected)] text-[var(--primary)]"
-                  : "border-transparent text-[var(--muted)] hover:bg-[var(--surface-muted)] hover:text-[var(--ink)]"
+            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px] font-normal leading-relaxed text-[var(--muted)]">
+              <span className="[overflow-wrap:anywhere]">{resource.originalFilename}</span>
+              <span aria-hidden="true">·</span>
+              <span>{getFileTypeLabel(resource.fileType)}</span>
+              {resource.size && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span className="tabular-nums">{resource.size}</span>
+                </>
               )}
-            >
-              <Bookmark
-                className="h-4 w-4"
-                fill={isBookmarked ? "currentColor" : "none"}
-                strokeWidth={1.85}
-              />
-            </button>
+              <span aria-hidden="true">·</span>
+              <span className={resource.required ? "font-medium text-[var(--ink)]" : undefined}>
+                {resource.required ? "Required" : "Optional"}
+              </span>
+              {moduleName && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span>{moduleName}</span>
+                </>
+              )}
+            </div>
 
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => onOpen(resource)}
-              className="min-h-10"
-            >
-              <span>{resource.externalUrl ? "Details" : "Open"}</span>
-            </Button>
-
-            {resource.externalUrl ? (
-              <a
-                href={resource.externalUrl}
-                target="_blank"
-                rel="noreferrer"
-                onClick={() => onDownload?.(resource, "open")}
-                className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-1.5 text-sm font-medium text-[var(--ink)] hover:bg-[var(--selected)]"
-              >
-                <ExternalLink className="h-4 w-4" aria-hidden="true" />
-                <span>Visit</span>
-              </a>
-            ) : (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => onDownload?.(resource)}
-                aria-label={`Download ${resource.title} (${resource.size})`}
-                className="min-h-10 text-[var(--primary)] hover:bg-[var(--selected)]"
-              >
-                <Download className="h-4 w-4" aria-hidden="true" />
-                <span>{resource.mediaUnavailable ? "Transcript" : "Download"}</span>
-              </Button>
+            {hasSecondaryStatus && (
+              <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] font-medium leading-relaxed">
+                {resource.version > 1 && (
+                  <span className="text-[var(--success)] tabular-nums">
+                    Updated v{resource.version}
+                  </span>
+                )}
+                {resource.mediaUnavailable && (
+                  <span className="text-[var(--muted)]">Transcript available</span>
+                )}
+                {resource.isNew && role === "student" && !isDraft && (
+                  <span className="text-[var(--primary)]">New</span>
+                )}
+                {role === "student" && isCompleted && (
+                  <span className="inline-flex items-center gap-1 text-[var(--success)]">
+                    <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Completed</span>
+                  </span>
+                )}
+                {isDraft && (
+                  <span className="inline-flex items-center rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface)] px-1.5 py-0.5 text-[12px] font-semibold text-[var(--muted)]">
+                    Draft · Hidden from students
+                  </span>
+                )}
+              </div>
             )}
-          </>
-        ) : (
+
+            {primaryFactItem && !isFactCorrected && (
+              <div className="mt-1.5">
+                <FreshnessNotice
+                  variant="row"
+                  fact={primaryFactItem.fact}
+                  latestChange={primaryFactItem.latestChange}
+                />
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div
+          className={cn(
+            "flex flex-wrap items-center gap-1.5 border-t border-[var(--border)]/60 pt-2.5",
+            role === "student"
+              ? "sm:shrink-0 sm:self-center sm:border-t-0 sm:pt-0 sm:justify-end"
+              : "min-[900px]:shrink-0 min-[900px]:self-center min-[900px]:border-t-0 min-[900px]:pt-0 min-[900px]:justify-end"
+          )}
+        >
+          {role === "student" ? (
+            <>
+              <button
+                type="button"
+                onClick={() => onToggleBookmark?.(resource.id)}
+                aria-label={isBookmarked ? `Remove ${resource.title} from saved` : `Save ${resource.title}`}
+                aria-pressed={isBookmarked}
+                className={cn(
+                  "inline-flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-[var(--radius-sm)] border transition-colors duration-[120ms] cursor-pointer",
+                  isBookmarked
+                    ? "border-[var(--primary)]/30 bg-[var(--selected)] text-[var(--primary)]"
+                    : "border-transparent text-[var(--muted)] hover:bg-[var(--surface-muted)] hover:text-[var(--ink)]"
+                )}
+              >
+                <Bookmark
+                  className="h-4 w-4"
+                  fill={isBookmarked ? "currentColor" : "none"}
+                  strokeWidth={1.85}
+                />
+              </button>
+
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => onOpen(resource)}
+                className="min-h-10 sm:min-h-9 px-3 text-[14px] font-medium"
+              >
+                <span>{resource.externalUrl ? "Details" : "Open"}</span>
+              </Button>
+
+              {resource.externalUrl ? (
+                <a
+                  href={resource.externalUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={() => onDownload?.(resource, "open")}
+                  className="inline-flex min-h-10 sm:min-h-9 items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-1.5 text-[14px] font-medium text-[var(--ink)] hover:bg-[var(--selected)]"
+                >
+                  <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                  <span>Visit</span>
+                </a>
+              ) : (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => onDownload?.(resource)}
+                  aria-label={`Download ${resource.title} (${resource.size})`}
+                  className="min-h-10 sm:min-h-9 px-2.5 text-[14px] font-medium text-[var(--link)] hover:bg-[var(--selected)]"
+                >
+                  <Download className="h-4 w-4" aria-hidden="true" />
+                  <span>{resource.mediaUnavailable ? "Transcript" : "Download"}</span>
+                </Button>
+              )}
+            </>
+          ) : (
           <>
             {primaryFactItem && (
               <Button
@@ -302,6 +331,18 @@ export function ResourceRow({
           </>
         )}
       </div>
+      </div>
+
+      {primaryFactItem && isFactCorrected && (
+        <div className="mt-2.5">
+          <FreshnessNotice
+            variant="row"
+            fact={primaryFactItem.fact}
+            latestChange={primaryFactItem.latestChange}
+            className="w-full px-3 py-2"
+          />
+        </div>
+      )}
     </div>
   );
 }

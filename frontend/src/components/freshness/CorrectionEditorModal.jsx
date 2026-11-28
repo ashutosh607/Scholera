@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AlertCircle, CheckCircle2, Eye } from "lucide-react";
 import { Modal } from "@/components/common/Modal";
 import { Button } from "@/components/ui/button";
@@ -52,6 +52,8 @@ function CorrectionEditorBody({ resource, onClose }) {
   const [previewStamp] = useState(() => new Date().toISOString());
   const [simulateFailure, setSimulateFailure] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const publicationTimer = useRef(null);
+  useEffect(() => () => clearTimeout(publicationTimer.current), []);
   const [error, setError] = useState("");
   const [successInfo, setSuccessInfo] = useState(null);
   const [operationId] = useState(() => `op-corr-${Date.now()}`);
@@ -93,7 +95,7 @@ function CorrectionEditorBody({ resource, onClose }) {
     setError("");
     setSubmitting(true);
 
-    setTimeout(() => {
+    publicationTimer.current = setTimeout(() => {
       if (simulateFailure) {
         setSubmitting(false);
         setError(
@@ -146,6 +148,9 @@ function CorrectionEditorBody({ resource, onClose }) {
             <strong className="text-[var(--primary)]">{formatFactDate(newValue)}</strong> (Revision{" "}
             {successInfo.revision}). All linked module rows, search results, Prep Packs, and historical announcement notices now reflect this update.
           </p>
+          <p className="mt-2 text-[13px] text-[var(--muted)]">
+            Initial correction acknowledgements: 0 of 200 simulated students · Pre-correction file downloads are tracked in Class readiness → Correction acks.
+          </p>
         </div>
 
         <div className="flex flex-wrap items-center justify-end gap-2.5">
@@ -178,12 +183,12 @@ function CorrectionEditorBody({ resource, onClose }) {
       )}
 
       <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface-muted)] p-3.5">
-        <div className="text-xs font-semibold text-[var(--muted)]">Course fact</div>
+        <div className="text-[13px] font-semibold text-[var(--muted)]">Course fact</div>
         <div className="mt-0.5 text-[15px] font-semibold text-[var(--ink)]">{fact.label}</div>
 
         <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
-            <span className="block text-xs font-medium text-[var(--muted)]">
+            <span className="block text-[13px] font-medium text-[var(--muted)]">
               Previous value
             </span>
             <div className="mt-1 flex h-10 items-center rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] px-3 text-sm font-medium text-[var(--ink)] tabular-nums">
@@ -194,7 +199,7 @@ function CorrectionEditorBody({ resource, onClose }) {
           <div>
             <label
               htmlFor="correction-new-date"
-              className="block text-xs font-medium text-[var(--ink)]"
+              className="block text-[13px] font-medium text-[var(--ink)]"
             >
               New deadline date
             </label>
@@ -213,7 +218,7 @@ function CorrectionEditorBody({ resource, onClose }) {
           <div>
             <label
               htmlFor="correction-note"
-              className="block text-xs font-medium text-[var(--ink)]"
+              className="block text-[13px] font-medium text-[var(--ink)]"
             >
               Correction note (shown above PDF)
             </label>
@@ -230,7 +235,7 @@ function CorrectionEditorBody({ resource, onClose }) {
           <div>
             <label
               htmlFor="correction-reason"
-              className="block text-xs font-medium text-[var(--muted)]"
+              className="block text-[13px] font-medium text-[var(--muted)]"
             >
               Reason (optional)
             </label>
@@ -251,10 +256,10 @@ function CorrectionEditorBody({ resource, onClose }) {
       <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] p-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <span className="text-xs font-semibold text-[var(--ink)]">
+            <span className="text-[13px] font-semibold text-[var(--ink)]">
               Drafted from your change
             </span>
-            <p className="text-xs text-[var(--muted)]">
+            <p className="text-[13px] text-[var(--muted)]">
               Template-generated companion announcement (editable before publishing)
             </p>
           </div>
@@ -296,7 +301,7 @@ function CorrectionEditorBody({ resource, onClose }) {
             <div>
               <label
                 htmlFor="corr-ann-title"
-                className="block text-xs font-medium text-[var(--ink)]"
+                className="block text-[13px] font-medium text-[var(--ink)]"
               >
                 Announcement title
               </label>
@@ -311,7 +316,7 @@ function CorrectionEditorBody({ resource, onClose }) {
             <div>
               <label
                 htmlFor="corr-ann-msg"
-                className="block text-xs font-medium text-[var(--ink)]"
+                className="block text-[13px] font-medium text-[var(--ink)]"
               >
                 Explanation
               </label>
@@ -327,7 +332,7 @@ function CorrectionEditorBody({ resource, onClose }) {
         )}
       </div>
 
-      <label className="flex items-center gap-2 text-xs text-[var(--muted)] cursor-pointer">
+      <label className="flex items-center gap-2 text-[13px] text-[var(--muted)] cursor-pointer">
         <input
           type="checkbox"
           checked={simulateFailure}

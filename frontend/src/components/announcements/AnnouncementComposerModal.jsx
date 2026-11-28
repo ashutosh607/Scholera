@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AlertCircle, CheckCircle2, Eye, Users } from "lucide-react";
 import { Modal } from "@/components/common/Modal";
 import { Button } from "@/components/ui/button";
@@ -21,6 +21,8 @@ function AnnouncementComposerBody({ courseId, initialDraft, onClose }) {
   const [previewMode, setPreviewMode] = useState(false);
   const [simulateFailure, setSimulateFailure] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const publicationTimer = useRef(null);
+  useEffect(() => () => clearTimeout(publicationTimer.current), []);
   const [error, setError] = useState("");
   const [publishedSuccess, setPublishedSuccess] = useState(null);
   const [operationId] = useState(() => `op-ann-${Date.now()}`);
@@ -45,7 +47,7 @@ function AnnouncementComposerBody({ courseId, initialDraft, onClose }) {
     setError("");
     setSubmitting(true);
 
-    setTimeout(() => {
+    publicationTimer.current = setTimeout(() => {
       if (status === "published" && simulateFailure) {
         setSubmitting(false);
         setError(
@@ -89,7 +91,7 @@ function AnnouncementComposerBody({ courseId, initialDraft, onClose }) {
               {publishedSuccess.status === "draft"
                 ? "Announcement saved as draft"
                 : `Published to ${activeCourse?.code} · ${
-                    activeCourse?.enrolledCount || 200
+                    activeCourse?.enrolledCount ?? 200
                   } students with access (demo simulation)`}
             </span>
           </div>
@@ -132,10 +134,10 @@ function AnnouncementComposerBody({ courseId, initialDraft, onClose }) {
       )}
 
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--primary)]">
+        <div className="flex items-center gap-1.5 text-[13px] font-medium text-[var(--primary)]">
           <Users className="h-3.5 w-3.5" aria-hidden="true" />
           <span>
-            {activeCourse?.enrolledCount || 200} students with access (demo simulation)
+            {activeCourse?.enrolledCount ?? 200} students with access (demo simulation)
           </span>
         </div>
         <Button
@@ -151,7 +153,7 @@ function AnnouncementComposerBody({ courseId, initialDraft, onClose }) {
 
       {previewMode ? (
         <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface-muted)] p-4">
-          <span className="text-xs font-semibold text-[var(--muted)]">Student preview</span>
+          <span className="text-[13px] font-semibold text-[var(--muted)]">Student preview</span>
           <h3 className="mt-2 text-lg font-semibold tracking-tight text-[var(--ink)]">
             {title || "Untitled announcement"}
           </h3>
@@ -159,7 +161,7 @@ function AnnouncementComposerBody({ courseId, initialDraft, onClose }) {
             {message || "No message entered yet."}
           </p>
           {linkedResourceIds.length > 0 && (
-            <p className="mt-3 text-xs text-[var(--muted)]">
+            <p className="mt-3 text-[13px] text-[var(--muted)]">
               Linked resources: {linkedResourceIds.length} selected
             </p>
           )}
@@ -167,7 +169,7 @@ function AnnouncementComposerBody({ courseId, initialDraft, onClose }) {
       ) : (
         <>
           <div>
-            <label htmlFor="ann-title" className="block text-xs font-medium text-[var(--ink)]">
+            <label htmlFor="ann-title" className="block text-[13px] font-medium text-[var(--ink)]">
               Title <span className="text-[var(--error)]">*</span>
             </label>
             <input
@@ -181,7 +183,7 @@ function AnnouncementComposerBody({ courseId, initialDraft, onClose }) {
           </div>
 
           <div>
-            <label htmlFor="ann-msg" className="block text-xs font-medium text-[var(--ink)]">
+            <label htmlFor="ann-msg" className="block text-[13px] font-medium text-[var(--ink)]">
               Message <span className="text-[var(--error)]">*</span>
             </label>
             <textarea
@@ -196,7 +198,7 @@ function AnnouncementComposerBody({ courseId, initialDraft, onClose }) {
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label htmlFor="ann-cat" className="block text-xs font-medium text-[var(--ink)]">
+              <label htmlFor="ann-cat" className="block text-[13px] font-medium text-[var(--ink)]">
                 Category
               </label>
               <select
@@ -241,14 +243,14 @@ function AnnouncementComposerBody({ courseId, initialDraft, onClose }) {
 
           {publishedResources.length > 0 && (
             <div>
-              <span className="block text-xs font-medium text-[var(--ink)]">
+              <span className="block text-[13px] font-medium text-[var(--ink)]">
                 Link published course resources (optional)
               </span>
               <div className="mt-1.5 max-h-32 overflow-y-auto rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-muted)] p-2 space-y-1">
                 {publishedResources.slice(0, 24).map((res) => (
                   <label
                     key={res.id}
-                    className="flex items-center gap-2 rounded px-1.5 py-1 text-xs text-[var(--ink)] hover:bg-[var(--surface)] cursor-pointer"
+                    className="flex items-center gap-2 rounded px-1.5 py-1 text-[13px] text-[var(--ink)] hover:bg-[var(--surface)] cursor-pointer"
                   >
                     <input
                       type="checkbox"
@@ -263,7 +265,7 @@ function AnnouncementComposerBody({ courseId, initialDraft, onClose }) {
             </div>
           )}
 
-          <label className="flex items-center gap-2 text-xs text-[var(--muted)] cursor-pointer">
+          <label className="flex items-center gap-2 text-[13px] text-[var(--muted)] cursor-pointer">
             <input
               type="checkbox"
               checked={simulateFailure}
@@ -288,8 +290,8 @@ function AnnouncementComposerBody({ courseId, initialDraft, onClose }) {
         </Button>
         <Button onClick={() => handleAction("published")} disabled={submitting}>
           {submitting
-            ? `Publishing to ${activeCourse?.enrolledCount || 200} students...`
-            : `Publish to ${activeCourse?.enrolledCount || 200} students`}
+            ? `Publishing to ${activeCourse?.enrolledCount ?? 200} students...`
+            : `Publish to ${activeCourse?.enrolledCount ?? 200} students`}
         </Button>
       </div>
     </div>
@@ -309,7 +311,7 @@ export function AnnouncementComposerModal({
       open={open}
       onClose={onClose}
       title={initialDraft ? "Edit announcement" : "New announcement"}
-      subtitle={`${activeCourse?.code} · Audience: ${activeCourse?.enrolledCount || 200} enrolled demo students`}
+      subtitle={`${activeCourse?.code} · Audience: ${activeCourse?.enrolledCount ?? 200} enrolled demo students`}
       maxWidth="max-w-2xl"
     >
       <AnnouncementComposerBody

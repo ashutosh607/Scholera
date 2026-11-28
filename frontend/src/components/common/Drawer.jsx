@@ -1,4 +1,5 @@
-import { useEffect, useRef } from "react";
+import { useId, useRef } from "react";
+import { useDialogFocus } from "./useDialogFocus";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -14,39 +15,17 @@ export function Drawer({
   className,
 }) {
   const panelRef = useRef(null);
-  const previousFocusRef = useRef(null);
-
-  useEffect(() => {
-    if (!open) return;
-    previousFocusRef.current = document.activeElement;
-    const timer = setTimeout(() => {
-      panelRef.current?.focus();
-    }, 10);
-
-    const handleKeyDown = (event) => {
-      if (event.key === "Escape") {
-        onClose();
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    document.body.style.overflow = "hidden";
-
-    return () => {
-      clearTimeout(timer);
-      window.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = "";
-      previousFocusRef.current?.focus?.();
-    };
-  }, [open, onClose]);
+  const titleId = useId();
+  useDialogFocus(open, panelRef, onClose);
 
   if (!open) return null;
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-[#172B4D]/35"
+      className="fixed inset-0 z-50 flex justify-end bg-[#2F3B4B]/35"
       role="dialog"
       aria-modal="true"
-      aria-labelledby="drawer-title"
+      aria-labelledby={titleId}
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -55,7 +34,7 @@ export function Drawer({
         ref={panelRef}
         tabIndex={-1}
         className={cn(
-          "flex h-full w-full flex-col border-l border-[var(--border)] bg-[var(--surface)] outline-none transition-transform duration-200",
+          "overlay-panel flex h-dvh w-full flex-col border-l border-[var(--border)] bg-[var(--surface)] outline-none transition-transform duration-200",
           widthClass,
           className
         )}
@@ -65,7 +44,7 @@ export function Drawer({
           <div className="min-w-0">
             {headerBadge && <div className="mb-1.5">{headerBadge}</div>}
             <h2
-              id="drawer-title"
+              id={titleId}
               className="text-[21px] font-semibold leading-snug tracking-tight text-[var(--ink)] break-words"
             >
               {title}
@@ -86,7 +65,7 @@ export function Drawer({
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-5 py-5">{children}</div>
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-5">{children}</div>
 
         {footer && (
           <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-[var(--border)] bg-[var(--surface-muted)] px-5 py-3.5">

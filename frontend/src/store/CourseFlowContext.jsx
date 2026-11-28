@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createInitialSeedState } from "@/data/seed";
 import { clearAllFileBlobs, deleteFileBlob } from "@/services/fileStorage";
 import { CourseFlowContext } from "./useCourseFlow";
@@ -33,6 +33,33 @@ function migrateV1ToV2(v1State) {
   };
 }
 
+function migrateV2ToV3(v2State) {
+  const freshSeed = createInitialSeedState();
+  const completedMeta = { ...(v2State.completedResourceMeta || {}) };
+  for (const resId of v2State.completedResourceIds || []) {
+    if (!completedMeta[resId]) {
+      const res = (v2State.resources || []).find((r) => r.id === resId);
+      completedMeta[resId] = {
+        completedAt: "2026-11-27T18:00:00Z",
+        completedVersion: res?.version || 1,
+      };
+    }
+  }
+
+  return {
+    ...v2State,
+    version: 3,
+    completedResourceMeta: completedMeta,
+    announcementOpens: Array.from(
+      new Set([...(v2State.announcementOpens || []), ...(v2State.readAnnouncementIds || [])])
+    ),
+    acknowledgedCorrections: v2State.acknowledgedCorrections || {},
+    simulatedStudents: v2State.simulatedStudents?.length
+      ? v2State.simulatedStudents
+      : freshSeed.simulatedStudents,
+  };
+}
+
 function loadPersistedState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -43,40 +70,52 @@ function loadPersistedState() {
     if (!parsed || !Array.isArray(parsed.courses) || !Array.isArray(parsed.modules)) {
       return {
         initial: createInitialSeedState(),
-        warning: "Stored local state was unrecognized and restored to demo defaults.",
+        warning: "Stored local state was unrecognized and left untouched. Demo data is shown for recovery; saving is disabled.",
       };
     }
     if (parsed.version === 1) {
-      return { initial: migrateV1ToV2(parsed), warning: "" };
+      return { initial: migrateV2ToV3(migrateV1ToV2(parsed)), warning: "" };
+    }
+    if (parsed.version === 2) {
+      return { initial: migrateV2ToV3(parsed), warning: "" };
     }
     return { initial: parsed, warning: "" };
   } catch {
     return {
       initial: createInitialSeedState(),
-      warning: "Unable to read local browser storage; loaded default demo state.",
+      warning: "Unable to read local browser storage; stored data has not been overwritten. Saving is disabled until recovery.",
     };
   }
 }
 
 export function CourseFlowProvider({ children }) {
   const [{ initial, warning }] = useState(loadPersistedState);
-  const [state, setState] = useState(initial);
+  const [state, setReactState] = useState(initial);
+  const stateRef = useRef(initial);
+  const persistenceBlocked = useRef(Boolean(warning));
+  const setState = useCallback((update) => {
+    if (persistenceBlocked.current) throw new Error("Existing browser data could not be read. Export or recover it before saving changes.");
+    const next = typeof update === "function" ? update(stateRef.current) : update;
+    if (next === stateRef.current) return;
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); }
+    catch { throw new Error("Unable to save changes. Browser storage may be full or restricted. Your published data is unchanged; retry after freeing space."); }
+    stateRef.current = next;
+    setReactState(next);
+  }, []);
+  const commitOperation = useCallback((operationId, update) => {
+    setState(prev => {
+      if (operationId && prev.operationIds?.includes(operationId)) return prev;
+      const next = update(prev);
+      return operationId ? { ...next, operationIds: [...(prev.operationIds || []), operationId] } : next;
+    });
+  }, [setState]);
   const [storageWarning, setStorageWarning] = useState(warning);
-  const [moduleFilterPreset, setModuleFilterPreset] = useState("byModule");
-  const [lastOperationIds, setLastOperationIds] = useState(() => new Set());
-
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch {
-      queueMicrotask(() => {
-        setStorageWarning(
-          "Unable to save changes to browser localStorage (storage may be full or restricted)."
-        );
-      });
-    }
-  }, [state]);
-
+    if (warning || stateRef.current !== initial) return;
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(initial)); }
+    catch { queueMicrotask(() => setStorageWarning("Browser storage is unavailable. Changes cannot be saved on this device.")); }
+  }, [initial, warning]);
+  const [moduleFilterPreset, setModuleFilterPreset] = useState("byModule");
   const activeCourse = useMemo(
     () => state.courses.find((c) => c.id === state.activeCourseId) || state.courses[0],
     [state.courses, state.activeCourseId]
@@ -89,12 +128,12 @@ export function CourseFlowProvider({ children }) {
       if (role === "professor" && (prev === "saved" || prev === "recent")) return "byModule";
       return prev;
     });
-  }, []);
+  }, [setState]);
 
   const setActiveCourseId = useCallback((courseId) => {
     setState((prev) => ({ ...prev, activeCourseId: courseId }));
     setModuleFilterPreset("byModule");
-  }, []);
+  }, [setState]);
 
   const resetDemoData = useCallback(async () => {
     try {
@@ -103,11 +142,12 @@ export function CourseFlowProvider({ children }) {
       // Ignore if IndexedDB unavailable
     }
     const fresh = createInitialSeedState();
+    persistenceBlocked.current = false;
     setState(fresh);
     setStorageWarning("");
     setModuleFilterPreset("byModule");
-    setLastOperationIds(new Set());
-  }, []);
+
+  }, [setState]);
 
   const getLinkedFactsForEntity = useCallback(
     (entityType, entityId) => {
@@ -203,7 +243,7 @@ export function CourseFlowProvider({ children }) {
         moduleCount: moduleIds.length,
         prepPackCount: prepPackIds.length,
         announcementCount: announcementIds.length,
-        audienceCount: course?.enrolledCount || 200,
+        audienceCount: course?.enrolledCount ?? 200,
         resourceIds,
         moduleIds,
         prepPackIds,
@@ -223,19 +263,34 @@ export function CourseFlowProvider({ children }) {
           : [...prev.bookmarkedResourceIds, resourceId],
       };
     });
-  }, []);
+  }, [setState]);
 
-  const toggleComplete = useCallback((resourceId) => {
+  const toggleComplete = useCallback((resourceId, explicitCompleted = null) => {
     setState((prev) => {
       const exists = prev.completedResourceIds.includes(resourceId);
+      const shouldComplete = explicitCompleted !== null ? explicitCompleted : !exists;
+      const resource = prev.resources.find((r) => r.id === resourceId);
+      const nextMeta = { ...(prev.completedResourceMeta || {}) };
+      if (shouldComplete) {
+        nextMeta[resourceId] = {
+          completedAt: new Date().toISOString(),
+          completedVersion: resource?.version || 1,
+        };
+      } else {
+        delete nextMeta[resourceId];
+      }
+      const nextIds = shouldComplete
+        ? exists
+          ? prev.completedResourceIds
+          : [...prev.completedResourceIds, resourceId]
+        : prev.completedResourceIds.filter((id) => id !== resourceId);
       return {
         ...prev,
-        completedResourceIds: exists
-          ? prev.completedResourceIds.filter((id) => id !== resourceId)
-          : [...prev.completedResourceIds, resourceId],
+        completedResourceIds: nextIds,
+        completedResourceMeta: nextMeta,
       };
     });
-  }, []);
+  }, [setState]);
 
   const recordAccess = useCallback((resourceId, action = "open") => {
     setState((prev) => {
@@ -266,21 +321,37 @@ export function CourseFlowProvider({ children }) {
         accessRecords: [newRecord, ...prev.accessRecords],
       };
     });
-  }, []);
+  }, [setState]);
+
+  const recordAnnouncementOpen = useCallback((announcementId) => {
+    setState((prev) => {
+      if ((prev.announcementOpens || []).includes(announcementId)) return prev;
+      return {
+        ...prev,
+        announcementOpens: [...(prev.announcementOpens || []), announcementId],
+      };
+    });
+  }, [setState]);
 
   const markAnnouncementRead = useCallback((announcementId, isRead = true) => {
     setState((prev) => {
       const exists = prev.readAnnouncementIds.includes(announcementId);
-      if (isRead && exists) return prev;
+      const nextOpens = (prev.announcementOpens || []).includes(announcementId)
+        ? prev.announcementOpens || []
+        : [...(prev.announcementOpens || []), announcementId];
+      if (isRead && exists) {
+        return nextOpens === prev.announcementOpens ? prev : { ...prev, announcementOpens: nextOpens };
+      }
       if (!isRead && !exists) return prev;
       return {
         ...prev,
+        announcementOpens: isRead ? nextOpens : (prev.announcementOpens || []),
         readAnnouncementIds: isRead
           ? [...prev.readAnnouncementIds, announcementId]
           : prev.readAnnouncementIds.filter((id) => id !== announcementId),
       };
     });
-  }, []);
+  }, [setState]);
 
   const toggleAnnouncementAcknowledge = useCallback((announcementId) => {
     setState((prev) => {
@@ -288,15 +359,34 @@ export function CourseFlowProvider({ children }) {
       const readIds = prev.readAnnouncementIds.includes(announcementId)
         ? prev.readAnnouncementIds
         : [...prev.readAnnouncementIds, announcementId];
+      const opens = (prev.announcementOpens || []).includes(announcementId)
+        ? prev.announcementOpens || []
+        : [...(prev.announcementOpens || []), announcementId];
       return {
         ...prev,
         readAnnouncementIds: readIds,
+        announcementOpens: opens,
         acknowledgedAnnouncementIds: exists
           ? prev.acknowledgedAnnouncementIds.filter((id) => id !== announcementId)
           : [...prev.acknowledgedAnnouncementIds, announcementId],
       };
     });
-  }, []);
+  }, [setState]);
+
+  const acknowledgeCorrection = useCallback((changeId, factId, revision) => {
+    if (!changeId) return;
+    setState((prev) => ({
+      ...prev,
+      acknowledgedCorrections: {
+        ...(prev.acknowledgedCorrections || {}),
+        [changeId]: {
+          factId,
+          revision,
+          acknowledgedAt: new Date().toISOString(),
+        },
+      },
+    }));
+  }, [setState]);
 
   const dismissChangelogItem = useCallback((itemId) => {
     setState((prev) => {
@@ -306,7 +396,7 @@ export function CourseFlowProvider({ children }) {
         dismissedChangelogIds: [...prev.dismissedChangelogIds, itemId],
       };
     });
-  }, []);
+  }, [setState]);
 
   const createModule = useCallback((courseId, payload) => {
     const newId = `mod-${courseId}-${Date.now()}`;
@@ -331,14 +421,14 @@ export function CourseFlowProvider({ children }) {
       };
     });
     return newId;
-  }, []);
+  }, [setState]);
 
   const updateModule = useCallback((moduleId, updates) => {
     setState((prev) => ({
       ...prev,
       modules: prev.modules.map((m) => (m.id === moduleId ? { ...m, ...updates } : m)),
     }));
-  }, []);
+  }, [setState]);
 
   const reorderModule = useCallback((moduleId, direction) => {
     setState((prev) => {
@@ -364,7 +454,7 @@ export function CourseFlowProvider({ children }) {
         }),
       };
     });
-  }, []);
+  }, [setState]);
 
   const deleteModule = useCallback((moduleId) => {
     setState((prev) => {
@@ -386,22 +476,19 @@ export function CourseFlowProvider({ children }) {
         ),
       };
     });
-  }, []);
+  }, [setState]);
 
   const addUploadedResources = useCallback(
     ({ courseId, moduleId, items, publishMode, announcementPayload, prepPackPayload, operationId }) => {
-      if (operationId && lastOperationIds.has(operationId)) {
+      if (operationId && stateRef.current.operationIds?.includes(operationId)) {
         return { duplicate: true };
-      }
-      if (operationId) {
-        setLastOperationIds((prev) => new Set(prev).add(operationId));
       }
 
       const now = new Date().toISOString();
       const status = publishMode === "draft" ? "draft" : "published";
       const createdIds = [];
 
-      setState((prev) => {
+      commitOperation(operationId, (prev) => {
         const currentCourseRes = prev.resources.filter((r) => r.moduleId === moduleId);
         let maxOrder = currentCourseRes.reduce((max, r) => Math.max(max, r.order || 0), 0);
 
@@ -428,6 +515,7 @@ export function CourseFlowProvider({ children }) {
             hasLocalBlob: Boolean(item.hasLocalBlob),
             updatedAt: now,
             isNew: status === "published",
+            addedAfterSeed: status === "published" && Boolean(item.required),
           };
         });
 
@@ -520,7 +608,7 @@ export function CourseFlowProvider({ children }) {
               publishedAt: now,
               linkedResourceIds: allLinkedIds,
               prepPackId: newPackId,
-              audienceCount: course?.enrolledCount || 200,
+              audienceCount: course?.enrolledCount ?? 200,
             },
             ...prev.announcements,
           ];
@@ -538,17 +626,29 @@ export function CourseFlowProvider({ children }) {
 
       return { createdIds };
     },
-    [lastOperationIds]
+    [commitOperation]
   );
 
   const updateResource = useCallback((resourceId, updates) => {
     setState((prev) => ({
       ...prev,
-      resources: prev.resources.map((r) =>
-        r.id === resourceId ? { ...r, ...updates, updatedAt: new Date().toISOString() } : r
-      ),
+      resources: prev.resources.map((r) => {
+        if (r.id !== resourceId) return r;
+        const nextReq = updates.required !== undefined ? updates.required : r.required;
+        const nextStatus = updates.status !== undefined ? updates.status : r.status;
+        const becameNewReq =
+          nextStatus === "published" &&
+          nextReq &&
+          (!r.required || r.status !== "published");
+        return {
+          ...r,
+          ...updates,
+          addedAfterSeed: r.addedAfterSeed || becameNewReq,
+          updatedAt: new Date().toISOString(),
+        };
+      }),
     }));
-  }, []);
+  }, [setState]);
 
   const replaceResourceFile = useCallback(
     (resourceId, { originalFilename, size, sizeBytes, versionNote, hasLocalBlob, notifyStudents }) => {
@@ -593,7 +693,7 @@ export function CourseFlowProvider({ children }) {
               author: course?.instructor || "Prof. Sharma",
               publishedAt: now,
               linkedResourceIds: [resourceId],
-              audienceCount: course?.enrolledCount || 200,
+              audienceCount: course?.enrolledCount ?? 200,
             },
             ...prev.announcements,
           ];
@@ -606,7 +706,7 @@ export function CourseFlowProvider({ children }) {
         };
       });
     },
-    []
+    [setState]
   );
 
   const deleteResource = useCallback((resourceId) => {
@@ -620,21 +720,18 @@ export function CourseFlowProvider({ children }) {
         (l) => !(l.entityType === "resource" && l.entityId === resourceId)
       ),
     }));
-  }, []);
+  }, [setState]);
 
   const saveOrPublishAnnouncement = useCallback(
     (payload, operationId) => {
-      if (operationId && lastOperationIds.has(operationId)) {
+      if (operationId && stateRef.current.operationIds?.includes(operationId)) {
         return { duplicate: true };
-      }
-      if (operationId) {
-        setLastOperationIds((prev) => new Set(prev).add(operationId));
       }
 
       const now = new Date().toISOString();
       const id = payload.id || `ann-${payload.courseId}-${Date.now()}`;
 
-      setState((prev) => {
+      commitOperation(operationId, (prev) => {
         const course = prev.courses.find((c) => c.id === payload.courseId);
         const existing = prev.announcements.find((a) => a.id === id);
         const record = {
@@ -650,7 +747,7 @@ export function CourseFlowProvider({ children }) {
           author: course?.instructor || "Prof. Sharma",
           publishedAt: now,
           linkedResourceIds: payload.linkedResourceIds || [],
-          audienceCount: course?.enrolledCount || 200,
+          audienceCount: course?.enrolledCount ?? 200,
         };
 
         return {
@@ -663,7 +760,7 @@ export function CourseFlowProvider({ children }) {
 
       return { id };
     },
-    [lastOperationIds]
+    [commitOperation]
   );
 
   const publishFactCorrection = useCallback(
@@ -676,28 +773,25 @@ export function CourseFlowProvider({ children }) {
       announcementMessage,
       operationId,
     }) => {
-      if (operationId && lastOperationIds.has(operationId)) {
+      if (operationId && stateRef.current.operationIds?.includes(operationId)) {
         return { duplicate: true };
       }
 
-      const targetFact = state.facts.find((f) => f.id === factId);
+      const targetFact = stateRef.current.facts.find((f) => f.id === factId);
       if (!targetFact) {
         throw new Error("Course fact not found.");
       }
-      if (!newValue || newValue === targetFact.value) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(newValue) || Number.isNaN(Date.parse(newValue)) || new Date(newValue).toISOString().slice(0, 10) !== newValue || newValue === targetFact.value) {
         throw new Error("New value must differ from the current value.");
       }
 
-      if (operationId) {
-        setLastOperationIds((prev) => new Set(prev).add(operationId));
-      }
 
       const now = new Date().toISOString();
       const nextRevision = targetFact.revision + 1;
       const announcementId = `ann-corr-${Date.now()}`;
       const changeId = `chg-${Date.now()}`;
 
-      setState((prev) => {
+      commitOperation(operationId, (prev) => {
         const fact = prev.facts.find((f) => f.id === factId);
         if (!fact) return prev;
         const course = prev.courses.find((c) => c.id === fact.courseId);
@@ -748,11 +842,12 @@ export function CourseFlowProvider({ children }) {
           prepPackId: linkedPrepPack?.entityId,
           factChangeId: changeId,
           factId,
-          audienceCount: course?.enrolledCount || 200,
+          audienceCount: course?.enrolledCount ?? 200,
         };
 
         return {
           ...prev,
+          factLinks: [...prev.factLinks, { factId, entityType: "announcement", entityId: announcementId }],
           facts: updatedFacts,
           factChanges: [newChange, ...prev.factChanges],
           announcements: [companionAnnouncement, ...prev.announcements],
@@ -761,7 +856,7 @@ export function CourseFlowProvider({ children }) {
 
       return { changeId, announcementId, revision: nextRevision };
     },
-    [lastOperationIds, state.facts]
+    [commitOperation]
   );
 
   const value = {
@@ -780,8 +875,10 @@ export function CourseFlowProvider({ children }) {
     toggleBookmark,
     toggleComplete,
     recordAccess,
+    recordAnnouncementOpen,
     markAnnouncementRead,
     toggleAnnouncementAcknowledge,
+    acknowledgeCorrection,
     dismissChangelogItem,
     createModule,
     updateModule,

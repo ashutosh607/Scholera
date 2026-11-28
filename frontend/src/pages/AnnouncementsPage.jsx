@@ -8,7 +8,13 @@ import { AnnouncementItem } from "@/components/announcements/AnnouncementItem";
 import { AnnouncementComposerModal } from "@/components/announcements/AnnouncementComposerModal";
 import { ResourcePassport } from "@/components/resources/ResourcePassport";
 import { PrepPackDrawer } from "@/components/modules/PrepPackDrawer";
+import { ClassReadinessDrawer } from "@/components/progress/ClassReadinessDrawer";
 import { useCourseFlow } from "@/store/useCourseFlow";
+import {
+  getAnnouncementStats,
+  getCorrectionAckStats,
+  getCourseStudents,
+} from "@/utils/progress";
 
 export function AnnouncementsPage() {
   const {
@@ -16,7 +22,9 @@ export function AnnouncementsPage() {
     activeCourse,
     getLinkedFactsForEntity,
     markAnnouncementRead,
+    recordAnnouncementOpen,
     toggleAnnouncementAcknowledge,
+    acknowledgeCorrection,
     recordAccess,
   } = useCourseFlow();
 
@@ -29,6 +37,15 @@ export function AnnouncementsPage() {
   const [editingDraft, setEditingDraft] = useState(null);
   const [passportResource, setPassportResource] = useState(null);
   const [activePrepPack, setActivePrepPack] = useState(null);
+  const [correctionDrawerState, setCorrectionDrawerState] = useState({
+    open: false,
+    correctionId: "",
+  });
+
+  const courseStudents = useMemo(
+    () => getCourseStudents(state, courseId),
+    [state, courseId]
+  );
 
   const courseAnnouncements = useMemo(() => {
     return state.announcements
@@ -144,16 +161,16 @@ export function AnnouncementsPage() {
     <div className="space-y-5">
       {/* Compact Header matching ModulesPage */}
       <div className="space-y-2">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-1.5 text-xs text-[var(--muted)]">
-            <span>My courses</span>
-            <span aria-hidden="true">/</span>
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-1.5 text-[13px] text-[var(--muted)]">
+            <span className="hidden sm:inline">My courses</span>
+            <span className="hidden sm:inline" aria-hidden="true">/</span>
             <span className="font-medium text-[var(--ink)]">{activeCourse?.code}</span>
             <span aria-hidden="true">/</span>
-            <span>Announcements</span>
+            <span className="truncate">Announcements</span>
           </div>
 
-          <span className="inline-flex items-center rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-muted)] px-2.5 py-1 text-xs font-medium text-[var(--muted)]">
+          <span className="inline-flex shrink-0 items-center rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-muted)] px-2.5 py-1 text-[13px] font-medium text-[var(--muted)]">
             Week 14 of 15
           </span>
         </div>
@@ -167,7 +184,7 @@ export function AnnouncementsPage() {
               {activeCourse?.title} ·{" "}
               {isStudent
                 ? "Official updates, class preparations, and deadline corrections"
-                : `Communicate with ${activeCourse?.enrolledCount || 200} enrolled demo students`}
+                : `Communicate with ${activeCourse?.enrolledCount ?? 200} enrolled demo students`}
             </p>
           </div>
 
@@ -248,7 +265,7 @@ export function AnnouncementsPage() {
             const linkedResources = allLinkedIds
               .map((id) =>
                 state.resources.find(
-                  (r) => r.id === id && (!isStudent || r.status === "published")
+                  (r) => r.id === id && r.courseId === courseId && (!isStudent || (r.status === "published" && state.modules.some(m => m.id === r.moduleId && m.status === "published")))
                 )
               )
               .filter(Boolean);
@@ -262,6 +279,32 @@ export function AnnouncementsPage() {
               : null;
 
             const linkedFacts = getLinkedFactsForEntity("announcement", ann.id);
+            const annStats = !isStudent ? getAnnouncementStats(ann, courseStudents, state) : null;
+            let correctionInfo = null;
+            if (!isStudent) {
+              const targetChange =
+                (ann.factChangeId
+                  ? state.factChanges.find((c) => c.id === ann.factChangeId)
+                  : null) ||
+                linkedFacts.find((item) => item.latestChange && item.fact.revision > 1)
+                  ?.latestChange ||
+                null;
+              if (targetChange) {
+                const targetFact = state.facts.find((f) => f.id === targetChange.factId) || null;
+                const linkedFactResIds = state.factLinks
+                  .filter((l) => l.factId === targetChange.factId && l.entityType === "resource")
+                  .map((l) => l.entityId);
+                correctionInfo = {
+                  change: targetChange,
+                  stats: getCorrectionAckStats(
+                    targetChange,
+                    targetFact,
+                    linkedFactResIds,
+                    courseStudents
+                  ),
+                };
+              }
+            }
 
             return (
               <AnnouncementItem
@@ -274,13 +317,26 @@ export function AnnouncementsPage() {
                 unavailableResourceCount={unavailableResourceCount}
                 linkedFacts={linkedFacts}
                 prepPack={prepPack}
+                stats={annStats}
+                correctionInfo={correctionInfo}
+                acknowledgedCorrections={state.acknowledgedCorrections}
                 onToggleRead={markAnnouncementRead}
                 onToggleAcknowledge={toggleAnnouncementAcknowledge}
+                onAcknowledgeCorrection={acknowledgeCorrection}
+                onOpenCorrectionStats={(changeId) =>
+                  setCorrectionDrawerState({ open: true, correctionId: changeId })
+                }
                 onOpenResource={(res) => {
-                  if (isStudent) recordAccess(res.id, "open");
+                  if (isStudent) {
+                    recordAnnouncementOpen(ann.id);
+                    recordAccess(res.id, "open");
+                  }
                   setPassportResource(res);
                 }}
-                onOpenPrepPack={(pack) => setActivePrepPack(pack)}
+                onOpenPrepPack={(pack) => {
+                  if (isStudent) recordAnnouncementOpen(ann.id);
+                  setActivePrepPack(pack);
+                }}
                 onEditDraft={(draft) => {
                   setEditingDraft(draft);
                   setComposerOpen(true);
@@ -323,10 +379,30 @@ export function AnnouncementsPage() {
         onClose={() => setActivePrepPack(null)}
         prepPack={activePrepPack}
         onOpenResource={(r) => {
-          recordAccess(r.id, "open");
+          if (isStudent) recordAccess(r.id, "open");
           setPassportResource(r);
         }}
       />
+
+      {/* Professor Correction Acknowledgement & Class Readiness Drawer */}
+      {!isStudent && (
+        <ClassReadinessDrawer
+          open={correctionDrawerState.open}
+          onClose={() => setCorrectionDrawerState({ open: false, correctionId: "" })}
+          initialTab="corrections"
+          initialCorrectionId={correctionDrawerState.correctionId}
+          course={activeCourse}
+          students={courseStudents}
+          modules={state.modules.filter((m) => m.courseId === courseId && m.status === "published")}
+          resources={state.resources.filter((r) => r.courseId === courseId)}
+          prepPacks={state.prepPacks.filter((p) => p.courseId === courseId)}
+          facts={state.facts}
+          factLinks={state.factLinks}
+          factChanges={state.factChanges}
+          announcements={courseAnnouncements.filter((a) => a.status === "published")}
+          onOpenResource={(r) => setPassportResource(r)}
+        />
+      )}
     </div>
   );
 }

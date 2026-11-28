@@ -1,9 +1,11 @@
 # PHASE_STATUS.md — Scholera CourseFlow
 
-**Active Visual Specification:** `DESIGN (1).md` (Revision 3 — Academic Blue / White-First)  
+**Historical baseline log.** Note: Visual design authority was superseded on 29 Nov 2026 by **`DESIGN.md` (Revision 4 — Soft Academic)**. See [`UI_REFINEMENT_STATUS.md`](./UI_REFINEMENT_STATUS.md) for current refinement status, before/after verification, and updated acceptance results.
+
+**Original Phase 0–7 Specification:** `DESIGN (1).md` (Revision 3 — superseded)  
 **Product Specification:** `Scholera_CourseFlow_Master_Blueprint_v2_Freshness.md`  
 **Sequencing:** `IMPLEMENTATION_PHASES.md`  
-**Completed Phases:** Phase 0 through Phase 7
+**Completed Phases:** Phase 0 through Phase 7 (followed by Revision 4 Soft Academic refinement A–H)
 
 ---
 

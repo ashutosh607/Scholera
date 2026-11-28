@@ -46,7 +46,7 @@ function ModuleFormBody({ mode, initialModule, suggestedNumber, onSubmit, onClos
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
         <div className="sm:col-span-1">
-          <label htmlFor="mod-number" className="block text-xs font-medium text-[var(--ink)]">
+          <label htmlFor="mod-number" className="block text-[13px] font-medium text-[var(--ink)]">
             Week / #
           </label>
           <input
@@ -59,7 +59,7 @@ function ModuleFormBody({ mode, initialModule, suggestedNumber, onSubmit, onClos
           />
         </div>
         <div className="sm:col-span-3">
-          <label htmlFor="mod-title" className="block text-xs font-medium text-[var(--ink)]">
+          <label htmlFor="mod-title" className="block text-[13px] font-medium text-[var(--ink)]">
             Module title <span className="text-[var(--error)]">*</span>
           </label>
           <input
@@ -75,7 +75,7 @@ function ModuleFormBody({ mode, initialModule, suggestedNumber, onSubmit, onClos
       </div>
 
       <div>
-        <label htmlFor="mod-objective" className="block text-xs font-medium text-[var(--ink)]">
+        <label htmlFor="mod-objective" className="block text-[13px] font-medium text-[var(--ink)]">
           Learning objective (optional)
         </label>
         <input
@@ -89,7 +89,7 @@ function ModuleFormBody({ mode, initialModule, suggestedNumber, onSubmit, onClos
       </div>
 
       <div>
-        <label htmlFor="mod-desc" className="block text-xs font-medium text-[var(--ink)]">
+        <label htmlFor="mod-desc" className="block text-[13px] font-medium text-[var(--ink)]">
           Description (optional)
         </label>
         <textarea
@@ -103,7 +103,7 @@ function ModuleFormBody({ mode, initialModule, suggestedNumber, onSubmit, onClos
       </div>
 
       <div>
-        <span className="block text-xs font-medium text-[var(--ink)]">Visibility</span>
+        <span className="block text-[13px] font-medium text-[var(--ink)]">Visibility</span>
         <div className="mt-1.5 flex flex-wrap gap-3">
           <label className="flex items-center gap-2 text-sm text-[var(--ink)] cursor-pointer">
             <input

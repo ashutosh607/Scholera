@@ -86,7 +86,7 @@ export function AppShell({ children }) {
       </a>
 
       {/* Mobile Top Header */}
-      <header className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--sidebar)] px-3.5 py-2.5 md:hidden">
+      <header className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--sidebar)] px-3.5 py-2.5 lg:hidden">
         <div className="flex min-w-0 flex-1 items-center gap-2">
           <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] bg-[var(--primary)] text-[var(--on-primary)]">
             <GraduationCap className="h-4 w-4" aria-hidden="true" />
@@ -102,10 +102,10 @@ export function AppShell({ children }) {
               id="mobile-course-select"
               value={activeCourse?.id || ""}
               onChange={(e) => setActiveCourseId(e.target.value)}
-              className="mt-0.5 w-full max-w-full truncate bg-transparent text-xs font-medium text-[var(--muted)] focus:outline-none"
+              className="mt-0.5 w-full max-w-full truncate bg-transparent text-[13px] font-medium text-[var(--ink)] focus:outline-none"
             >
               {state.courses.map((c) => (
-                <option key={c.id} value={c.id}>
+                <option key={c.id} value={c.id} className="bg-[var(--surface)] text-[var(--ink)]">
                   {c.code} · {c.title}
                 </option>
               ))}
@@ -116,17 +116,17 @@ export function AppShell({ children }) {
         <div
           role="group"
           aria-label="Demo role switch"
-          className="inline-flex rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface)] p-0.5 text-xs"
+          className="inline-flex rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface)] p-0.5 text-[13px]"
         >
           <button
             type="button"
             onClick={() => setRole("student")}
             aria-pressed={isStudent}
             className={cn(
-              "min-h-8 rounded-[3px] px-2.5 font-medium cursor-pointer transition-colors duration-120",
+              "min-h-11 rounded-[3px] px-2.5 font-medium cursor-pointer transition-colors duration-120",
               isStudent
                 ? "bg-[var(--primary)] text-[var(--on-primary)]"
-                : "text-[var(--muted)]"
+                : "text-[var(--ink)]"
             )}
           >
             Student
@@ -136,10 +136,10 @@ export function AppShell({ children }) {
             onClick={() => setRole("professor")}
             aria-pressed={!isStudent}
             className={cn(
-              "min-h-8 rounded-[3px] px-2.5 font-medium cursor-pointer transition-colors duration-120",
+              "min-h-11 rounded-[3px] px-2.5 font-medium cursor-pointer transition-colors duration-120",
               !isStudent
                 ? "bg-[var(--primary)] text-[var(--on-primary)]"
-                : "text-[var(--muted)]"
+                : "text-[var(--ink)]"
             )}
           >
             Prof
@@ -147,11 +147,11 @@ export function AppShell({ children }) {
         </div>
       </header>
 
-      <div className="mx-auto flex max-w-[1440px]">
+      <div className="app-frame flex w-full">
         {/* Desktop Sidebar */}
         <aside
           aria-label="Course navigation"
-          className="hidden md:flex md:w-[236px] md:shrink-0 md:flex-col md:justify-between md:border-r md:border-[var(--border)] md:bg-[var(--sidebar)] md:min-h-dvh md:sticky md:top-0 md:max-h-dvh md:overflow-y-auto"
+          className="hidden lg:flex lg:w-[240px] course-sidebar lg:shrink-0 lg:flex-col lg:justify-between lg:border-r lg:border-[var(--border)] lg:bg-[var(--sidebar)] lg:min-h-dvh lg:sticky lg:top-0 lg:max-h-dvh lg:overflow-y-auto"
         >
           <div className="p-4">
             {/* Brand */}
@@ -163,7 +163,7 @@ export function AppShell({ children }) {
                 <div className="text-[15px] font-semibold leading-tight tracking-tight text-[var(--ink)]">
                   Scholera
                 </div>
-                <div className="text-[11px] font-medium text-[var(--muted)]">
+                <div className="text-[13px] font-medium text-[var(--ink)]">
                   Course workspace
                 </div>
               </div>
@@ -173,18 +173,18 @@ export function AppShell({ children }) {
             <div className="mt-4">
               <div className="relative rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] p-3 transition-colors duration-120 hover:border-[var(--border-control)] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--focus)]">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-[var(--primary)]">
+                  <span className="text-[13px] font-semibold text-[var(--primary)]">
                     {activeCourse?.code}
                   </span>
                   <ChevronDown
-                    className="h-3.5 w-3.5 shrink-0 text-[var(--muted)]"
+                    className="h-3.5 w-3.5 shrink-0 text-[var(--ink)]"
                     aria-hidden="true"
                   />
                 </div>
                 <div className="mt-0.5 text-[13px] font-semibold leading-snug text-[var(--ink)]">
                   {activeCourse?.title}
                 </div>
-                <div className="mt-0.5 text-[11px] text-[var(--muted)]">
+                <div className="mt-0.5 text-[13px] text-[var(--ink)]">
                   {semesterShort}
                 </div>
 
@@ -208,7 +208,7 @@ export function AppShell({ children }) {
 
             {/* Course Navigation */}
             <div className="mt-6">
-              <div className="px-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)]">
+              <div className="px-2 text-[13px] font-semibold uppercase tracking-wider text-[var(--ink)]">
                 Course
               </div>
               <nav className="mt-1.5 space-y-1" aria-label="Main sections">
@@ -230,8 +230,8 @@ export function AppShell({ children }) {
                         moduleFilterPreset !== "saved" &&
                         moduleFilterPreset !== "recent" &&
                         moduleFilterPreset !== "drafts"
-                        ? "bg-[var(--selected)] text-[var(--primary)] font-semibold"
-                        : "text-[var(--ink)] hover:bg-[var(--surface)]"
+                        ? "bg-[var(--surface)] text-[var(--primary)] font-semibold"
+                        : "text-[var(--sidebar-text)] hover:bg-[var(--mist)]/80"
                     )
                   }
                 >
@@ -260,8 +260,8 @@ export function AppShell({ children }) {
                     cn(
                       "relative flex min-h-10 items-center justify-between rounded-[6px] px-3 py-2 text-[14px] font-medium transition-colors duration-120",
                       isActive
-                        ? "bg-[var(--selected)] text-[var(--primary)] font-semibold"
-                        : "text-[var(--ink)] hover:bg-[var(--surface)]"
+                        ? "bg-[var(--surface)] text-[var(--primary)] font-semibold"
+                        : "text-[var(--sidebar-text)] hover:bg-[var(--mist)]/80"
                     )
                   }
                 >
@@ -278,7 +278,7 @@ export function AppShell({ children }) {
                         <span>Announcements</span>
                       </span>
                       {isStudent && unreadCount > 0 && (
-                        <span className="rounded-full bg-[var(--border)]/80 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-[var(--ink)]">
+                        <span className="rounded-full bg-[var(--border)]/80 px-2 py-0.5 text-[13px] font-semibold tabular-nums text-[var(--ink)]">
                           {unreadCount}
                         </span>
                       )}
@@ -290,7 +290,7 @@ export function AppShell({ children }) {
 
             {/* Role-specific Quick Links */}
             <div className="mt-6">
-              <div className="px-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)]">
+              <div className="px-2 text-[13px] font-semibold uppercase tracking-wider text-[var(--ink)]">
                 {isStudent ? "Your library" : "Publishing tools"}
               </div>
               <div className="mt-1.5 space-y-1">
@@ -302,8 +302,8 @@ export function AppShell({ children }) {
                       className={cn(
                         "flex min-h-10 w-full items-center justify-between rounded-[6px] px-3 py-2 text-[14px] font-medium transition-colors duration-120 cursor-pointer",
                         location.pathname === "/modules" && moduleFilterPreset === "saved"
-                          ? "bg-[var(--selected)] text-[var(--primary)] font-semibold"
-                          : "text-[var(--ink)] hover:bg-[var(--surface)]"
+                          ? "bg-[var(--surface)] text-[var(--primary)] font-semibold"
+                          : "text-[var(--sidebar-text)] hover:bg-[var(--mist)]/80"
                       )}
                     >
                       <span className="flex items-center gap-2.5">
@@ -311,7 +311,7 @@ export function AppShell({ children }) {
                         <span>Saved materials</span>
                       </span>
                       {savedCount > 0 && (
-                        <span className="text-xs tabular-nums text-[var(--muted)]">
+                        <span className="text-[13px] tabular-nums text-[var(--ink)]">
                           {savedCount}
                         </span>
                       )}
@@ -322,8 +322,8 @@ export function AppShell({ children }) {
                       className={cn(
                         "flex min-h-10 w-full items-center justify-between rounded-[6px] px-3 py-2 text-[14px] font-medium transition-colors duration-120 cursor-pointer",
                         location.pathname === "/modules" && moduleFilterPreset === "recent"
-                          ? "bg-[var(--selected)] text-[var(--primary)] font-semibold"
-                          : "text-[var(--ink)] hover:bg-[var(--surface)]"
+                          ? "bg-[var(--surface)] text-[var(--primary)] font-semibold"
+                          : "text-[var(--sidebar-text)] hover:bg-[var(--mist)]/80"
                       )}
                     >
                       <span className="flex items-center gap-2.5">
@@ -340,8 +340,8 @@ export function AppShell({ children }) {
                       className={cn(
                         "flex min-h-10 w-full items-center justify-between rounded-[6px] px-3 py-2 text-[14px] font-medium transition-colors duration-120 cursor-pointer",
                         location.pathname === "/modules" && moduleFilterPreset === "drafts"
-                          ? "bg-[var(--selected)] text-[var(--primary)] font-semibold"
-                          : "text-[var(--ink)] hover:bg-[var(--surface)]"
+                          ? "bg-[var(--surface)] text-[var(--primary)] font-semibold"
+                          : "text-[var(--sidebar-text)] hover:bg-[var(--mist)]/80"
                       )}
                     >
                       <span className="flex items-center gap-2.5">
@@ -349,7 +349,7 @@ export function AppShell({ children }) {
                         <span>Drafts</span>
                       </span>
                       {draftResourceCount > 0 && (
-                        <span className="rounded-full bg-[var(--surface)] border border-[var(--border)] px-2 py-0.5 text-[11px] font-semibold tabular-nums text-[var(--muted)]">
+                        <span className="rounded-full bg-[var(--surface)] border border-[var(--border)] px-2 py-0.5 text-[13px] font-semibold tabular-nums text-[var(--ink)]">
                           {draftResourceCount}
                         </span>
                       )}
@@ -357,7 +357,7 @@ export function AppShell({ children }) {
                     <button
                       type="button"
                       onClick={() => setRole("student")}
-                      className="flex min-h-10 w-full items-center gap-2.5 rounded-[6px] px-3 py-2 text-[14px] font-medium text-[var(--primary)] hover:bg-[var(--selected)] cursor-pointer transition-colors duration-120"
+                      className="flex min-h-10 w-full items-center gap-2.5 rounded-[6px] px-3 py-2 text-[14px] font-medium text-[var(--sidebar-text)] hover:bg-[var(--mist)]/80 cursor-pointer transition-colors duration-120"
                     >
                       <Eye className="h-[17px] w-[17px]" strokeWidth={1.85} aria-hidden="true" />
                       <span>Preview as student</span>
@@ -369,11 +369,11 @@ export function AppShell({ children }) {
           </div>
 
           {/* Sidebar Footer: Avatar + Demo Role Switch + Design Rationale */}
-          <div className="border-t border-[var(--border)] p-4 space-y-3">
+          <div className="border-t border-[var(--border-control)]/35 p-4 space-y-3">
             <div className="flex items-center gap-2.5">
               <span
                 aria-hidden="true"
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--selected)] text-xs font-semibold text-[var(--primary)] border border-[var(--border)]"
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--selected)] text-[13px] font-semibold text-[var(--primary)] border border-[var(--border)]"
               >
                 {isStudent ? "AS" : "PS"}
               </span>
@@ -381,21 +381,21 @@ export function AppShell({ children }) {
                 <div className="text-[13px] font-semibold leading-tight text-[var(--ink)]">
                   {isStudent ? "Student view" : "Professor view"}
                 </div>
-                <div className="text-[11px] text-[var(--muted)]">Demo role switch</div>
+                <div className="text-[13px] text-[var(--ink)]">Demo role switch</div>
               </div>
             </div>
 
             <div
               role="group"
               aria-label="Switch between student and professor views"
-              className="grid grid-cols-2 rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface)] p-0.5 text-xs"
+              className="grid grid-cols-2 rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface)] p-0.5 text-[13px]"
             >
               <button
                 type="button"
                 onClick={() => setRole("student")}
                 aria-pressed={isStudent}
                 className={cn(
-                  "min-h-8 rounded-[3px] font-medium transition-colors duration-120 cursor-pointer",
+                  "min-h-11 rounded-[3px] font-medium transition-colors duration-120 cursor-pointer",
                   isStudent
                     ? "bg-[var(--primary)] text-[var(--on-primary)]"
                     : "text-[var(--ink)] hover:bg-[var(--surface-muted)]"
@@ -408,7 +408,7 @@ export function AppShell({ children }) {
                 onClick={() => setRole("professor")}
                 aria-pressed={!isStudent}
                 className={cn(
-                  "min-h-8 rounded-[3px] font-medium transition-colors duration-120 cursor-pointer",
+                  "min-h-11 rounded-[3px] font-medium transition-colors duration-120 cursor-pointer",
                   !isStudent
                     ? "bg-[var(--primary)] text-[var(--on-primary)]"
                     : "text-[var(--ink)] hover:bg-[var(--surface-muted)]"
@@ -418,13 +418,13 @@ export function AppShell({ children }) {
               </button>
             </div>
 
-            <div className="flex items-center justify-between pt-1 text-xs">
+            <div className="flex items-center justify-between pt-1 text-[13px]">
               <NavLink
                 to="/design-rationale"
                 className={({ isActive }) =>
                   cn(
                     "inline-flex items-center gap-1 font-medium hover:underline",
-                    isActive ? "text-[var(--primary)]" : "text-[var(--muted)]"
+                    isActive ? "text-[var(--primary)]" : "text-[var(--ink)]"
                   )
                 }
               >
@@ -435,7 +435,7 @@ export function AppShell({ children }) {
                 type="button"
                 onClick={handleReset}
                 title="Reset demo data to initial seeded state"
-                className="inline-flex items-center gap-1 text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer"
+                className="inline-flex items-center gap-1 text-[var(--ink)] hover:text-[var(--ink)] cursor-pointer"
               >
                 <RotateCcw className="h-3 w-3" aria-hidden="true" />
                 <span>Reset</span>
@@ -447,9 +447,9 @@ export function AppShell({ children }) {
         {/* Main Content */}
         <main
           id="main-content"
-          className="min-w-0 flex-1 bg-[var(--canvas)] px-4 py-5 pb-24 sm:px-6 md:px-8 md:py-7 md:pb-10"
+          className="workspace min-w-0 flex-1 bg-[var(--surface)] px-4 py-5 pb-24 sm:px-6 lg:px-8 lg:py-7 lg:pb-10"
         >
-          <div className="mx-auto max-w-[1120px]">
+          <div className="mx-auto max-w-[1500px]">
             {storageWarning && (
               <div
                 role="alert"
@@ -477,7 +477,7 @@ export function AppShell({ children }) {
       {/* Mobile Bottom Navigation */}
       <nav
         aria-label="Mobile navigation"
-        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-3 border-t border-[var(--border)] bg-[var(--surface)] pb-[env(safe-area-inset-bottom)] md:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-3 border-t border-[var(--border)] bg-[var(--surface)] pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
         <NavLink
           to="/modules"
@@ -488,12 +488,12 @@ export function AppShell({ children }) {
           }}
           className={({ isActive }) =>
             cn(
-              "flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs font-medium",
+              "flex min-h-14 flex-col items-center justify-center gap-0.5 text-[13px] font-medium",
               isActive &&
                 moduleFilterPreset !== "saved" &&
                 moduleFilterPreset !== "drafts"
                 ? "text-[var(--primary)]"
-                : "text-[var(--muted)]"
+                : "text-[var(--ink)]"
             )
           }
         >
@@ -505,18 +505,20 @@ export function AppShell({ children }) {
           to="/announcements"
           className={({ isActive }) =>
             cn(
-              "relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs font-medium",
-              isActive ? "text-[var(--primary)]" : "text-[var(--muted)]"
+              "relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-[13px] font-medium",
+              isActive ? "text-[var(--primary)]" : "text-[var(--ink)]"
             )
           }
         >
           <Megaphone className="h-5 w-5" aria-hidden="true" />
-          <span>Updates</span>
-          {isStudent && unreadCount > 0 && (
-            <span className="absolute right-1/4 top-1.5 rounded-full bg-[var(--primary)] px-1.5 text-[10px] font-semibold text-[var(--on-primary)]">
-              {unreadCount}
-            </span>
-          )}
+          <span className="inline-flex items-center gap-1">
+            <span>Updates</span>
+            {isStudent && unreadCount > 0 && (
+              <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--primary)] px-1 text-[11px] font-semibold leading-none text-[var(--on-primary)] tabular-nums">
+                {unreadCount}
+              </span>
+            )}
+          </span>
         </NavLink>
 
         {isStudent ? (
@@ -524,10 +526,10 @@ export function AppShell({ children }) {
             type="button"
             onClick={() => handleQuickFilter("saved")}
             className={cn(
-              "flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs font-medium cursor-pointer",
+              "flex min-h-14 flex-col items-center justify-center gap-0.5 text-[13px] font-medium cursor-pointer",
               location.pathname === "/modules" && moduleFilterPreset === "saved"
                 ? "text-[var(--primary)]"
-                : "text-[var(--muted)]"
+                : "text-[var(--ink)]"
             )}
           >
             <Bookmark className="h-5 w-5" aria-hidden="true" />
@@ -538,10 +540,10 @@ export function AppShell({ children }) {
             type="button"
             onClick={() => handleQuickFilter("drafts")}
             className={cn(
-              "flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs font-medium cursor-pointer",
+              "flex min-h-14 flex-col items-center justify-center gap-0.5 text-[13px] font-medium cursor-pointer",
               location.pathname === "/modules" && moduleFilterPreset === "drafts"
                 ? "text-[var(--primary)]"
-                : "text-[var(--muted)]"
+                : "text-[var(--ink)]"
             )}
           >
             <FileEdit className="h-5 w-5" aria-hidden="true" />

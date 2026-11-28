@@ -52,7 +52,7 @@ function ReplaceFileBody({ resource, onConfirmReplace, onClose }) {
       )}
 
       <div>
-        <label htmlFor="replace-file-input" className="block text-xs font-medium text-[var(--ink)]">
+        <label htmlFor="replace-file-input" className="block text-[13px] font-medium text-[var(--ink)]">
           Select corrected file
         </label>
         <label
@@ -75,7 +75,7 @@ function ReplaceFileBody({ resource, onConfirmReplace, onClose }) {
       </div>
 
       <div>
-        <label htmlFor="replace-note" className="block text-xs font-medium text-[var(--ink)]">
+        <label htmlFor="replace-note" className="block text-[13px] font-medium text-[var(--ink)]">
           What changed? (optional)
         </label>
         <input

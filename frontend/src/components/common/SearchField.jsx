@@ -70,7 +70,7 @@ export function SearchField({
         ) : enableSlashShortcut ? (
           <kbd
             aria-hidden="true"
-            className="hidden sm:inline-flex h-6 min-w-6 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-muted)] px-1.5 text-xs font-medium text-[var(--muted)]"
+            className="hidden sm:inline-flex h-6 min-w-6 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-muted)] px-1.5 text-[13px] font-medium text-[var(--muted)]"
           >
             /
           </kbd>

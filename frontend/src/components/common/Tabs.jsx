@@ -28,7 +28,7 @@ export function Tabs({ tabs, activeTab, onChange, ariaLabel = "View options", cl
       role="tablist"
       aria-label={ariaLabel}
       className={cn(
-        "flex items-center gap-2 overflow-x-auto border-b border-[var(--border)]",
+        "flex flex-wrap items-center gap-x-1 gap-y-0 border-b border-[var(--border)]",
         className
       )}
     >
@@ -47,7 +47,7 @@ export function Tabs({ tabs, activeTab, onChange, ariaLabel = "View options", cl
             onClick={() => onChange(tab.id)}
             onKeyDown={(e) => handleKeyDown(e, index)}
             className={cn(
-              "relative inline-flex min-h-11 shrink-0 items-center gap-1.5 px-3 py-2 text-[14px] font-medium transition-colors duration-120 cursor-pointer",
+              "relative inline-flex min-h-11 shrink-0 items-center gap-1 px-2 py-2 text-[13.5px] sm:gap-1.5 sm:px-2.5 sm:text-[14px] font-medium transition-colors duration-120 cursor-pointer",
               isActive
                 ? "font-semibold text-[var(--primary)]"
                 : "text-[var(--muted)] hover:text-[var(--ink)]"

@@ -19,6 +19,7 @@ import { useCourseFlow } from "@/store/useCourseFlow";
 import { getFileBlob } from "@/services/fileStorage";
 import { createSeededResourceBlob } from "@/utils/samplePdf";
 import { formatTimestamp, getFileTypeLabel } from "@/utils/format";
+import { getCourseStudents, getResourceStudyState } from "@/utils/progress";
 
 function ResourcePassportBody({
   resource,
@@ -34,12 +35,14 @@ function ResourcePassportBody({
     toggleBookmark,
     toggleComplete,
     recordAccess,
+    acknowledgeCorrection,
   } = useCourseFlow();
 
   const [previewUrl, setPreviewUrl] = useState(null);
   const [previewText, setPreviewText] = useState(null);
   const [previewLoaded, setPreviewLoaded] = useState(false);
   const [loadingPreview, setLoadingPreview] = useState(false);
+  const [fileError, setFileError] = useState("");
   const [readingMode, setReadingMode] = useState(false);
 
   useEffect(() => {
@@ -54,6 +57,8 @@ function ResourcePassportBody({
 
   const isBookmarked = state.bookmarkedResourceIds.includes(resource.id);
   const isCompleted = state.completedResourceIds.includes(resource.id);
+  const demoStudent = getCourseStudents(state, resource.courseId)[0];
+  const studyState = getResourceStudyState(resource, demoStudent);
 
   const relatedAnnouncement = state.announcements.find(
     (a) =>
@@ -78,19 +83,21 @@ function ResourcePassportBody({
     !resource.mediaUnavailable;
   const canPreviewText =
     resource.fileType === "code" ||
-    resource.fileType === "slides" ||
+    (resource.fileType === "slides" && !resource.hasLocalBlob) ||
     Boolean(resource.mediaUnavailable);
 
   const resolveBlob = async () => {
     if (resource.hasLocalBlob) {
       const stored = await getFileBlob(resource.id);
       if (stored) return stored;
+      throw new Error("This file is unavailable in this browser. Ask your professor to replace it, or open it on the device where it was uploaded.");
     }
     return createSeededResourceBlob(resource);
   };
 
   const handleLoadPreview = async () => {
     setLoadingPreview(true);
+    setFileError("");
     try {
       const blob = await resolveBlob();
       if (canPreviewText) {
@@ -102,14 +109,18 @@ function ResourcePassportBody({
       }
       setPreviewLoaded(true);
       recordAccess(resource.id, "open");
+    } catch (err) {
+      setFileError(err.message || "Unable to open this file. Please retry.");
     } finally {
       setLoadingPreview(false);
     }
   };
 
   const handleDownload = async () => {
-    recordAccess(resource.id, "downloadRequested");
+    setFileError("");
+    try {
     const blob = await resolveBlob();
+    recordAccess(resource.id, "downloadRequested");
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -120,6 +131,7 @@ function ResourcePassportBody({
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1500);
+    } catch (err) { setFileError(err.message || "Unable to download this file. Please retry."); }
   };
 
   return (
@@ -136,14 +148,14 @@ function ResourcePassportBody({
       headerBadge={
         <div className="flex flex-wrap items-center gap-2">
           <FileTile type={resource.fileType} size="sm" />
-          <span className="text-xs text-[var(--muted)] break-all">
+          <span className="text-[13px] text-[var(--muted)] break-all">
             {resource.originalFilename}
           </span>
-          <span className="rounded-[var(--radius-sm)] bg-[var(--surface)] border border-[var(--border)] px-2 py-0.5 text-xs font-medium text-[var(--ink)] tabular-nums">
+          <span className="rounded-[var(--radius-sm)] bg-[var(--surface)] border border-[var(--border)] px-2 py-0.5 text-[13px] font-medium text-[var(--ink)] tabular-nums">
             {getFileTypeLabel(resource.fileType)} · {resource.size}
           </span>
           {resource.required && (
-            <span className="rounded-[var(--radius-sm)] bg-[var(--selected)] px-2 py-0.5 text-xs font-semibold text-[var(--primary)]">
+            <span className="rounded-[var(--radius-sm)] bg-[var(--selected)] px-2 py-0.5 text-[13px] font-semibold text-[var(--primary)]">
               Required
             </span>
           )}
@@ -173,6 +185,16 @@ function ResourcePassportBody({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            {studyState.updatedSinceCompletion && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => toggleComplete(resource.id, true)}
+              >
+                <CheckCircle2 className="h-4 w-4 text-[var(--success)]" aria-hidden="true" />
+                <span>Mark v{resource.version} reviewed</span>
+              </Button>
+            )}
             <Button
               variant={isCompleted ? "success" : "outline"}
               size="sm"
@@ -180,7 +202,7 @@ function ResourcePassportBody({
               aria-pressed={isCompleted}
             >
               <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-              <span>{isCompleted ? "Marked complete" : "Mark complete"}</span>
+              <span>{isCompleted ? "Mark incomplete" : "Mark complete"}</span>
             </Button>
             <Button
               variant={isBookmarked ? "secondary" : "outline"}
@@ -200,9 +222,40 @@ function ResourcePassportBody({
       }
     >
       <div className="space-y-4">
+        {/* Study progress status indicator (Student) */}
+        {state.role === "student" && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-muted)] px-3.5 py-2 text-[13px]">
+            <div className="flex flex-wrap items-center gap-2">
+              <span
+                className={
+                  isCompleted
+                    ? "font-semibold text-[var(--success)]"
+                    : studyState.status === "opened"
+                    ? "font-medium text-[var(--ink)]"
+                    : "text-[var(--muted)]"
+                }
+              >
+                {studyState.label}
+              </span>
+              {studyState.completedAt && isCompleted && (
+                <span className="text-[var(--muted)] tabular-nums">
+                  · {formatTimestamp(studyState.completedAt)}
+                </span>
+              )}
+            </div>
+            {studyState.updatedSinceCompletion && (
+              <span className="font-medium text-[var(--correction)]">
+                Updated since you completed this material (v{studyState.completedVersion} → v{resource.version})
+              </span>
+            )}
+          </div>
+        )}
+
         {/* 1. Freshness Layer Correction Slip ALWAYS above preview and download */}
         {linkedFacts.map((item) => {
           const staleForFact = staleFacts.find((s) => s.fact.id === item.fact.id) || null;
+          const changeId = item.latestChange?.id;
+          const corrAck = changeId ? state.acknowledgedCorrections?.[changeId] || null : null;
           return (
             <FreshnessNotice
               key={item.fact.id}
@@ -212,6 +265,12 @@ function ResourcePassportBody({
               changes={item.changes}
               page={item.link.page}
               staleInfo={staleForFact}
+              acknowledgedCorrection={corrAck}
+              onAcknowledgeCorrection={
+                state.role === "student" && changeId
+                  ? () => acknowledgeCorrection(changeId, item.fact.id, item.latestChange.revision)
+                  : undefined
+              }
             />
           );
         })}
@@ -224,7 +283,7 @@ function ResourcePassportBody({
                 <History className="h-4 w-4" aria-hidden="true" />
                 <span>Updated file · Version {resource.version}</span>
               </span>
-              <span className="text-xs font-normal text-[var(--muted)] tabular-nums">
+              <span className="text-[13px] font-normal text-[var(--muted)] tabular-nums">
                 {formatTimestamp(resource.updatedAt)}
               </span>
             </div>
@@ -232,7 +291,7 @@ function ResourcePassportBody({
               <p className="mt-1 text-sm text-[var(--ink)]">{resource.versionNote}</p>
             )}
             {staleFileVersion && (
-              <p className="mt-1.5 text-xs font-medium text-[var(--correction)]">
+              <p className="mt-1.5 text-[13px] font-medium text-[var(--correction)]">
                 You previously opened Version {staleFileVersion.previousVersion}. Please use Version{" "}
                 {staleFileVersion.currentVersion} below.
               </p>
@@ -240,6 +299,7 @@ function ResourcePassportBody({
           </div>
         )}
 
+        {fileError && <p role="alert" className="rounded-md bg-[var(--error-bg)] p-4 text-sm text-[var(--error)]">{fileError}</p>}
         {/* Primary Open / Download Actions */}
         <div className="flex flex-wrap items-center gap-2.5">
           {resource.externalUrl ? (
@@ -319,13 +379,13 @@ function ResourcePassportBody({
         {/* On-demand preview area */}
         {previewLoaded && previewUrl && (
           <div className="overflow-hidden rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface-muted)]">
-            <div className="flex items-center justify-between border-b border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-xs text-[var(--muted)]">
+            <div className="flex items-center justify-between border-b border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-[13px] text-[var(--muted)]">
               <span>Original PDF preview (unchanged · Version {resource.version})</span>
               <a
                 href={previewUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="font-medium text-[var(--primary)] hover:underline"
+                className="font-medium text-[var(--link)] hover:underline"
               >
                 Open in new tab
               </a>
@@ -333,7 +393,7 @@ function ResourcePassportBody({
             <object
               data={previewUrl}
               type="application/pdf"
-              className="h-[440px] w-full"
+              className="h-[320px] sm:h-[440px] w-full"
               aria-label={`Preview of ${resource.title}`}
             >
               <div className="p-6 text-center text-sm text-[var(--muted)]">
@@ -341,7 +401,7 @@ function ResourcePassportBody({
                 <button
                   type="button"
                   onClick={handleDownload}
-                  className="font-semibold text-[var(--primary)] underline cursor-pointer"
+                  className="font-semibold text-[var(--link)] underline cursor-pointer"
                 >
                   Download {resource.originalFilename}
                 </button>
@@ -352,10 +412,10 @@ function ResourcePassportBody({
 
         {previewLoaded && previewText !== null && (
           <div className="overflow-hidden rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface-muted)]">
-            <div className="border-b border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--muted)]">
+            <div className="border-b border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-[13px] font-medium text-[var(--muted)]">
               {resource.originalFilename}
             </div>
-            <pre className="max-h-[360px] overflow-auto p-4 text-xs leading-relaxed text-[var(--ink)] whitespace-pre-wrap">
+            <pre className="max-h-[360px] overflow-auto p-4 text-[13px] leading-relaxed text-[var(--ink)] whitespace-pre-wrap">
               {previewText}
             </pre>
           </div>
@@ -368,41 +428,41 @@ function ResourcePassportBody({
               {getFileTypeLabel(resource.fileType)}
             </span>{" "}
             files in the browser. Use <strong>Download</strong> above to open{" "}
-            <span className="text-xs font-medium">{resource.originalFilename}</span> locally.
+            <span className="text-[13px] font-medium">{resource.originalFilename}</span> locally.
           </div>
         )}
 
         {!readingMode && (
-          <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface-muted)] p-4">
+          <div className="border-t border-[var(--border)] bg-[var(--surface)] py-4">
             <h3 className="text-sm font-semibold text-[var(--ink)]">Resource Passport</h3>
             <dl className="mt-3 grid grid-cols-1 gap-x-4 gap-y-2.5 text-sm sm:grid-cols-2">
               <div>
-                <dt className="text-xs text-[var(--muted)]">Original filename</dt>
-                <dd className="text-xs font-medium text-[var(--ink)] break-all">
+                <dt className="text-[13px] text-[var(--muted)]">Original filename</dt>
+                <dd className="text-[13px] font-medium text-[var(--ink)] break-all">
                   {resource.originalFilename}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-[var(--muted)]">Estimated time</dt>
+                <dt className="text-[13px] text-[var(--muted)]">Estimated time</dt>
                 <dd className="text-[var(--ink)]">
                   {resource.estimatedMinutes ? `${resource.estimatedMinutes} minutes` : "Not specified"}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-[var(--muted)]">Importance</dt>
+                <dt className="text-[13px] text-[var(--muted)]">Importance</dt>
                 <dd className="text-[var(--ink)]">
                   {resource.required ? "Required reading" : "Optional / supplementary"}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-[var(--muted)]">Current version</dt>
+                <dt className="text-[13px] text-[var(--muted)]">Current version</dt>
                 <dd className="text-[var(--ink)] tabular-nums">Version {resource.version}</dd>
               </div>
             </dl>
 
             {resource.whyItMatters && (
               <div className="mt-3 border-t border-[var(--border)] pt-3">
-                <span className="block text-xs font-medium text-[var(--muted)]">
+                <span className="block text-[13px] font-medium text-[var(--muted)]">
                   Why it matters
                 </span>
                 <p className="mt-0.5 text-sm text-[var(--ink)]">{resource.whyItMatters}</p>
@@ -411,21 +471,21 @@ function ResourcePassportBody({
 
             {resource.description && (
               <div className="mt-3 border-t border-[var(--border)] pt-3">
-                <span className="block text-xs font-medium text-[var(--muted)]">Description</span>
+                <span className="block text-[13px] font-medium text-[var(--muted)]">Description</span>
                 <p className="mt-0.5 text-sm text-[var(--ink)]">{resource.description}</p>
               </div>
             )}
 
             {resource.accessibleFormats?.length > 0 && (
               <div className="mt-3 border-t border-[var(--border)] pt-3">
-                <span className="block text-xs font-medium text-[var(--muted)]">
+                <span className="block text-[13px] font-medium text-[var(--muted)]">
                   Available accessible formats
                 </span>
                 <div className="mt-1.5 flex flex-wrap gap-1.5">
                   {resource.accessibleFormats.map((fmt) => (
                     <span
                       key={fmt}
-                      className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] px-2 py-0.5 text-xs text-[var(--ink)]"
+                      className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] px-2 py-0.5 text-[13px] text-[var(--ink)]"
                     >
                       {fmt}
                     </span>
@@ -436,7 +496,7 @@ function ResourcePassportBody({
 
             {relatedAnnouncement && onOpenAnnouncement && (
               <div className="mt-3 border-t border-[var(--border)] pt-3">
-                <span className="block text-xs font-medium text-[var(--muted)]">
+                <span className="block text-[13px] font-medium text-[var(--muted)]">
                   Related announcement
                 </span>
                 <button
@@ -445,7 +505,7 @@ function ResourcePassportBody({
                     onClose();
                     onOpenAnnouncement(relatedAnnouncement.id);
                   }}
-                  className="mt-0.5 text-left text-sm font-medium text-[var(--primary)] hover:underline cursor-pointer"
+                  className="mt-0.5 text-left text-sm font-medium text-[var(--link)] hover:underline cursor-pointer"
                 >
                   {relatedAnnouncement.title} →
                 </button>

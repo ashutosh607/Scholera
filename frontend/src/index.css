@@ -2,6 +2,14 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+@font-face {
+  font-family: Manrope;
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2') format('woff2');
+}
+
 @theme inline {
   --font-sans: var(--font-ui);
   --font-heading: var(--font-ui);
@@ -42,21 +50,26 @@
 
 :root {
   color-scheme: light;
-  --primary: #2455C3;
-  --primary-hover: #1B439F;
+  --powder: #B3CCE0;
+  --mist: #DDEBF7;
+  --link: #365D7C;
+  --primary: #2F3B4B;
+  --primary-hover: #24303E;
   --on-primary: #FFFFFF;
-  --canvas: #FFFFFF;
+  --canvas: #F4F4F4;
   --surface: #FFFFFF;
-  --sidebar: #F6F8FC;
-  --surface-muted: #F6F8FC;
-  --selected: #EAF0FC;
-  --blue-mid: #8CA9E7;
-  --blue-light: #C5D5F8;
-  --ink: #172B4D;
+  --surface-expanded: #F6F9FC;
+  --sidebar: #B3CCE0;
+  --surface-muted: #F4F4F4;
+  --selected: #DDEBF7;
+  --blue-mid: #B3CCE0;
+  --blue-light: #DDEBF7;
+  --ink: #2F3B4B;
   --muted: #526176;
-  --border: #DFE5EF;
-  --border-control: #7B8BA4;
-  --focus: #2455C3;
+  --sidebar-text: #2F3B4B;
+  --border: #DFE4E9;
+  --border-control: #718397;
+  --focus: #2F3B4B;
   --correction: #87591B;
   --correction-bg: #FFF2D9;
   --correction-border: #E2C68C;
@@ -66,18 +79,18 @@
   --error-bg: #FCE8E5;
   --ochre: #D9B66F;
 
-  --font-ui: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-ui: Manrope, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
-  --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-feature: 12px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-feature: 14px;
 
   --shadow-feature: 0 2px 8px rgba(23, 43, 77, 0.06), 0 1px 2px rgba(23, 43, 77, 0.05);
   --shadow-overlay: 0 12px 32px rgba(23, 43, 77, 0.14), 0 2px 8px rgba(23, 43, 77, 0.06);
 
   --duration-fast: 120ms;
   --duration-normal: 180ms;
-  --duration-panel: 240ms;
+  --duration-panel: 220ms;
 }
 
 @layer base {
@@ -100,8 +113,8 @@
     background-color: var(--canvas);
     color: var(--ink);
     font-family: var(--font-ui);
-    font-size: 15px;
-    line-height: 1.5;
+    font-size: 1rem;
+    line-height: 1.55;
   }
 
   :focus-visible {
@@ -135,4 +148,30 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Shared reading and responsive contracts. No page-wide overflow clipping. */
+@media (min-width: 1024px) {
+  .app-frame { min-height: 100dvh; }
+  .workspace { margin: 12px 12px 0 0; border-radius: 20px 20px 0 0; }
+  .course-sidebar { border-right: 0; }
+}
+.course-sidebar { background: var(--powder); }
+.course-sidebar nav a, .course-sidebar button { transition: background-color 180ms, color 180ms; }
+.context-rail { align-self: start; }
+.overlay-panel { animation: panel-enter 180ms ease-out; }
+.module-body-enter { animation: module-expand-enter 180ms cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes module-expand-enter { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+.overlay-panel > :last-child { padding-bottom: max(14px, env(safe-area-inset-bottom)); }
+.overlay-panel input:not([type=checkbox]):not([type=radio]), .overlay-panel select { min-height: 44px; }
+.overlay-panel textarea { line-height: 1.55; }
+button, a, input, select, textarea { scroll-margin: 88px 0; }
+@keyframes panel-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 767px) {
+  input:not([type=checkbox]):not([type=radio]), select, textarea { font-size: 16px !important; }
+  button[data-slot=button] { min-height: 44px; }
+  button[data-slot=button]:has(> svg:only-child) { min-width: 44px; }
+  .overlay-panel { border-radius: 0; }
+  .overlay-panel > div { padding-left: 16px; padding-right: 16px; }
+  .context-rail { border-top: 1px solid var(--border); }
 }

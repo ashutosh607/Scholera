@@ -23,11 +23,11 @@ export function ImpactPreview({ impact, className = "" }) {
 
       <p className="mt-1.5 font-medium text-[var(--ink)]">{summaryParts.join(" · ")}</p>
 
-      <p className="mt-1 text-xs text-[var(--muted)]">
+      <p className="mt-1 text-[13px] text-[var(--muted)]">
         Current facts also update automatically in Search, Saved materials, Resource Passport preview, and What&apos;s new. Original PDFs and historical wording stay intact.
       </p>
 
-      <div className="mt-2.5 flex items-center gap-1.5 text-xs font-medium text-[var(--primary)]">
+      <div className="mt-2.5 flex items-center gap-1.5 text-[13px] font-medium text-[var(--primary)]">
         <Users className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
         <span>Audience: {impact.audienceCount} enrolled demo students (simulated)</span>
       </div>

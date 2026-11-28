@@ -81,10 +81,10 @@ export function inferFileTypeFromName(filename) {
   if (lower.includes("lab")) {
     return "lab";
   }
-  if (lower.endsWith(".url") || lower.endsWith(".html")) {
-    return "reference";
+  if (lower.endsWith(".pdf")) {
+    return "pdf";
   }
-  return "pdf";
+  return "reference";
 }
 
 export function cleanTitleFromFilename(filename) {

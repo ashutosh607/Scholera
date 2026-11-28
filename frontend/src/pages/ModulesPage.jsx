@@ -4,8 +4,10 @@ import {
   ArrowDown,
   ArrowRight,
   ArrowUp,
+  BookOpen,
   ChevronDown,
-  ChevronRight,
+  ChevronUp,
+  Compass,
   Edit3,
   Eye,
   EyeOff,
@@ -17,6 +19,8 @@ import {
   Upload,
   X,
 } from "lucide-react";
+import { ActionDisclosure } from "@/components/common/ActionDisclosure";
+import { HorizontalProgressBar } from "@/components/common/HorizontalProgressBar";
 import { SearchField } from "@/components/common/SearchField";
 import { Tabs } from "@/components/common/Tabs";
 import { EmptyState } from "@/components/common/EmptyState";
@@ -26,6 +30,10 @@ import { ResourceRow } from "@/components/resources/ResourceRow";
 import { ResourcePassport } from "@/components/resources/ResourcePassport";
 import { PrepPackPanel } from "@/components/modules/PrepPackPanel";
 import { PrepPackDrawer } from "@/components/modules/PrepPackDrawer";
+import { LearningProgressCard } from "@/components/progress/LearningProgressCard";
+import { StudentProgressDrawer } from "@/components/progress/StudentProgressDrawer";
+import { ClassReadinessCard } from "@/components/progress/ClassReadinessCard";
+import { ClassReadinessDrawer } from "@/components/progress/ClassReadinessDrawer";
 import { ModuleFormModal } from "@/components/modules/ModuleFormModal";
 import { UploadWorkspaceModal } from "@/components/modules/UploadWorkspaceModal";
 import { ReplaceFileModal } from "@/components/modules/ReplaceFileModal";
@@ -35,6 +43,14 @@ import { useCourseFlow } from "@/store/useCourseFlow";
 import { getFileBlob } from "@/services/fileStorage";
 import { createSeededResourceBlob } from "@/utils/samplePdf";
 import { formatShortDate, formatTimestamp, getFileTypeLabel } from "@/utils/format";
+import {
+  getClassReadinessSummary,
+  getCorrectionAckStats,
+  getCourseProgressSummary,
+  getCourseStudents,
+  getModuleProgressSummary,
+  getPrepPackProgressSummary,
+} from "@/utils/progress";
 import { groupResourcesByType, searchCourseResources } from "@/utils/search";
 import { cn } from "@/lib/utils";
 
@@ -61,6 +77,7 @@ export function ModulesPage() {
   const isStudent = state.role === "student";
   const courseId = activeCourse?.id;
 
+  const [fileError, setFileError] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [fileTypeFilter, setFileTypeFilter] = useState("all");
   const [moduleFilter, setModuleFilter] = useState("all");
@@ -91,6 +108,14 @@ export function ModulesPage() {
   const [replaceResource, setReplaceResource] = useState(null);
   const [correctionResource, setCorrectionResource] = useState(null);
   const [deleteConfirm, setDeleteConfirm] = useState(null);
+  const [studentProgressOpen, setStudentProgressOpen] = useState(false);
+  const [selectedReadinessTargetKey, setSelectedReadinessTargetKey] = useState("");
+  const [readinessDrawerState, setReadinessDrawerState] = useState({
+    open: false,
+    initialTab: "overview",
+    initialTargetKey: "",
+    initialCorrectionId: "",
+  });
 
   useEffect(() => {
     if (!filtersOpen) return;
@@ -160,6 +185,98 @@ export function ModulesPage() {
         .filter((c) => c.factId === submissionFact.id)
         .sort((a, b) => b.revision - a.revision)[0] || null
     : null;
+
+  const courseStudents = useMemo(
+    () => getCourseStudents(state, courseId),
+    [state, courseId]
+  );
+  const demoStudentRecord = courseStudents[0] || null;
+
+  const courseProgressSummary = useMemo(
+    () => getCourseProgressSummary(state, courseId, demoStudentRecord),
+    [state, courseId, demoStudentRecord]
+  );
+
+  const activePrepProgress = useMemo(
+    () => (activePrepPack ? getPrepPackProgressSummary(state, activePrepPack, demoStudentRecord) : null),
+    [state, activePrepPack, demoStudentRecord]
+  );
+
+  const studentModuleRows = useMemo(() => {
+    const publishedMods = courseModules.filter((m) => m.status === "published");
+    return publishedMods.map((mod) => ({
+      module: mod,
+      progress: getModuleProgressSummary(state, courseId, mod.id, demoStudentRecord),
+    }));
+  }, [courseModules, state, courseId, demoStudentRecord]);
+
+  const moduleProgressMap = useMemo(() => {
+    const map = new Map();
+    studentModuleRows.forEach((row) => map.set(row.module.id, row.progress));
+    return map;
+  }, [studentModuleRows]);
+
+  const nextStudyResource =
+    activePrepProgress?.nextUnfinishedResource ||
+    courseProgressSummary?.unfinishedResources?.[0] ||
+    null;
+
+  const readinessTargets = useMemo(() => {
+    const publishedResources = courseResources.filter((r) => r.status === "published");
+    const resourceById = new Map(publishedResources.map((r) => [r.id, r]));
+    const coursePacks = (state.prepPacks || []).filter((p) => p.courseId === courseId);
+    const packTargets = coursePacks.map((pack) => {
+      const shortTitle = pack.title.split("—")[0].trim();
+      return {
+        key: `pack:${pack.id}`,
+        label: `Prep Pack · ${shortTitle}`,
+        targetResources: (pack.requiredResourceIds || [])
+          .map((id) => resourceById.get(id))
+          .filter(Boolean),
+      };
+    });
+    const modTargets = courseModules
+      .filter((m) => m.status === "published")
+      .map((mod) => ({
+        key: `mod:${mod.id}`,
+        label: `Week ${String(mod.number).padStart(2, "0")} · ${mod.title}`,
+        targetResources: publishedResources.filter((r) => r.moduleId === mod.id),
+      }));
+    return [...packTargets, ...modTargets];
+  }, [state.prepPacks, courseId, courseModules, courseResources]);
+
+  const activeReadinessTargetKey = readinessTargets.some(
+    (t) => t.key === selectedReadinessTargetKey
+  )
+    ? selectedReadinessTargetKey
+    : readinessTargets[0]?.key || "";
+
+  const selectedReadiness = useMemo(() => {
+    if (isStudent) return null;
+    const chosen = readinessTargets.find((t) => t.key === activeReadinessTargetKey);
+    return getClassReadinessSummary({
+      students: courseStudents,
+      targetResources: chosen?.targetResources || [],
+      courseId,
+    });
+  }, [isStudent, readinessTargets, activeReadinessTargetKey, courseStudents, courseId]);
+
+  const courseCorrectionSummaries = useMemo(() => {
+    const courseFactIds = new Set(
+      (state.facts || []).filter((f) => f.courseId === courseId).map((f) => f.id)
+    );
+    return (state.factChanges || [])
+      .filter((ch) => courseFactIds.has(ch.factId))
+      .sort((a, b) => new Date(b.publishedAt) - new Date(a.publishedAt))
+      .map((chg) => {
+        const fact = (state.facts || []).find((f) => f.id === chg.factId);
+        const linkedIds = (state.factLinks || [])
+          .filter((l) => l.factId === chg.factId && l.entityType === "resource")
+          .map((l) => l.entityId);
+        const stats = getCorrectionAckStats(chg, fact, linkedIds, courseStudents);
+        return { change: chg, fact, stats };
+      });
+  }, [state.facts, state.factChanges, state.factLinks, courseId, courseStudents]);
 
   const isSearching = searchQuery.trim().length > 0;
   const activeTab =
@@ -340,11 +457,14 @@ export function ModulesPage() {
     (sortBy !== "order" ? 1 : 0);
 
   const handleDownloadResource = async (resource, actionType = "downloadRequested") => {
-    recordAccess(resource.id, actionType);
-    if (resource.externalUrl) return;
+    setFileError("");
+    if (resource.externalUrl) { recordAccess(resource.id, actionType); return; }
+    try {
     const blob = resource.hasLocalBlob
-      ? (await getFileBlob(resource.id)) || createSeededResourceBlob(resource)
+      ? await getFileBlob(resource.id)
       : createSeededResourceBlob(resource);
+    if (!blob) throw new Error("This uploaded file is unavailable in this browser. Ask your professor to replace it.");
+    recordAccess(resource.id, actionType);
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -355,6 +475,7 @@ export function ModulesPage() {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1500);
+    } catch (err) { setFileError(err.message || "Unable to download this file. Retry or open its details."); }
   };
 
   const toggleModuleExpand = (id) => {
@@ -374,20 +495,43 @@ export function ModulesPage() {
     setExpandedModuleIds(new Set());
   };
 
-  const jumpToCurrentWeek = () => {
-    const week14 =
-      courseModules.find((m) => m.number === 14) || courseModules[courseModules.length - 1];
-    if (!week14) return;
-    setExpandedModuleIds((prev) => new Set(prev).add(week14.id));
+  const collapseModuleFromBottom = (modId) => {
+    const el = moduleRefs.current[modId];
+    const topBefore = el?.getBoundingClientRect().top ?? 0;
+    toggleModuleExpand(modId);
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (topBefore < 72 && el) {
+      setTimeout(() => {
+        el.scrollIntoView({
+          behavior: prefersReduced ? "auto" : "smooth",
+          block: "nearest",
+        });
+      }, 25);
+    }
+  };
+
+  const jumpToModuleById = (modId) => {
+    if (!modId) return;
+    setModuleFilterPreset("byModule");
+    setExpandedModuleIds((prev) => new Set(prev).add(modId));
     const prefersReduced =
       typeof window !== "undefined" &&
       window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     setTimeout(() => {
-      moduleRefs.current[week14.id]?.scrollIntoView({
+      moduleRefs.current[modId]?.scrollIntoView({
         behavior: prefersReduced ? "auto" : "smooth",
         block: "start",
       });
-    }, 40);
+    }, 60);
+  };
+
+  const jumpToCurrentWeek = () => {
+    const week14 =
+      courseModules.find((m) => m.number === 14) || courseModules[courseModules.length - 1];
+    if (!week14) return;
+    jumpToModuleById(week14.id);
   };
 
   const clearAllFilters = () => {
@@ -422,12 +566,13 @@ export function ModulesPage() {
   const showListInsteadOfAccordions =
     activeTab !== "byModule" || hasFilterCriteria;
 
-  const renderResourceItem = (res, showModuleContext = false) => {
+  const renderResourceItem = (res, showModuleContext = false, nested = false) => {
     const mod = moduleMap.get(res.moduleId);
     return (
       <ResourceRow
         key={res.id}
         resource={res}
+        nested={nested}
         moduleName={
           showModuleContext && mod
             ? `Week ${String(mod.number).padStart(2, "0")} · ${mod.title}`
@@ -476,16 +621,16 @@ export function ModulesPage() {
     <div className="space-y-5">
       {/* Compact Course Breadcrumb + Title Header */}
       <div className="space-y-2">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-1.5 text-xs text-[var(--muted)]">
-            <span>My courses</span>
-            <span aria-hidden="true">/</span>
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-1.5 text-[13px] text-[var(--muted)]">
+            <span className="hidden sm:inline">My courses</span>
+            <span className="hidden sm:inline" aria-hidden="true">/</span>
             <span className="font-medium text-[var(--ink)]">{activeCourse?.code}</span>
             <span aria-hidden="true">/</span>
-            <span>{isStudent ? "Modules" : "Publishing studio"}</span>
+            <span className="truncate">{isStudent ? "Modules" : "Publishing studio"}</span>
           </div>
 
-          <span className="inline-flex items-center rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-muted)] px-2.5 py-1 text-xs font-medium text-[var(--muted)]">
+          <span className="inline-flex shrink-0 items-center rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-muted)] px-2.5 py-1 text-[13px] font-medium text-[var(--muted)]">
             Week 14 of 15
           </span>
         </div>
@@ -499,7 +644,7 @@ export function ModulesPage() {
               {activeCourse?.instructor} · {semesterShort} · {courseModules.length}{" "}
               {courseModules.length === 1 ? "module" : "modules"} · {courseResources.length}{" "}
               {courseResources.length === 1 ? "material" : "materials"}
-              {!isStudent ? ` · ${activeCourse?.enrolledCount || 200} demo students` : ""}
+              {!isStudent ? ` · ${activeCourse?.enrolledCount ?? 200} demo students` : ""}
             </p>
           </div>
 
@@ -539,6 +684,7 @@ export function ModulesPage() {
         }
       />
 
+      {fileError && <p role="alert" className="rounded-md bg-[var(--error-bg)] p-4 text-sm text-[var(--error)]">{fileError}</p>}
       {/* Empty Course State (e.g., CS305) */}
       {courseModules.length === 0 ? (
         <EmptyState
@@ -577,15 +723,14 @@ export function ModulesPage() {
               prepFact={prepFact}
               submissionFact={submissionFact}
               submissionChange={submissionLatestChange}
-              totalRequired={activePrepPack.requiredResourceIds?.length || 0}
-              completedCount={
-                (activePrepPack.requiredResourceIds || []).filter((id) =>
-                  state.completedResourceIds.includes(id)
-                ).length
-              }
+              progress={activePrepProgress}
               onOpen={() => {
                 setSelectedPrepPackId(null);
                 setPrepDrawerOpen(true);
+              }}
+              onContinueResource={(res) => {
+                recordAccess(res.id, "open");
+                setPassportResource(res);
               }}
             />
           )}
@@ -598,18 +743,79 @@ export function ModulesPage() {
             ariaLabel="Resource views"
           />
 
-          {/* Main Grid: Content + Contextual Right Rail on xl (hidden while searching) */}
+          {/* Main Grid: Content + Contextual Right Rail on wide desktop (hidden while searching) */}
           <div
             className={cn(
               "grid grid-cols-1 gap-6",
-              isStudent && !isSearching && "xl:grid-cols-[minmax(0,1fr)_276px]"
+              !isSearching && "min-[1320px]:grid-cols-[minmax(0,1fr)_268px]"
             )}
           >
             <div className="min-w-0 space-y-3">
+              {/* Compact Mobile/Tablet Collapsible Progress / Readiness Strip (< 1320px) */}
+              {!isSearching && isStudent && (
+                <div className="min-[1320px]:hidden">
+                  <LearningProgressCard
+                    compactMobile
+                    summary={courseProgressSummary}
+                    nextStudyResource={nextStudyResource}
+                    onContinueStudying={(res) => {
+                      recordAccess(res.id, "open");
+                      setPassportResource(res);
+                    }}
+                    onOpenDetails={() => setStudentProgressOpen(true)}
+                  />
+                </div>
+              )}
+
+              {!isSearching && !isStudent && selectedReadiness && (
+                <div className="min-[1320px]:hidden space-y-2.5">
+                  <ClassReadinessCard
+                    compactCollapsible
+                    targets={readinessTargets}
+                    selectedTargetKey={activeReadinessTargetKey}
+                    onSelectTargetKey={setSelectedReadinessTargetKey}
+                    readiness={selectedReadiness}
+                    onOpenRoster={(tab) =>
+                      setReadinessDrawerState({
+                        open: true,
+                        initialTab: tab || "overview",
+                        initialTargetKey: activeReadinessTargetKey,
+                        initialCorrectionId: "",
+                      })
+                    }
+                  />
+                  {courseCorrectionSummaries.length > 0 && (
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 text-[13px]">
+                      <span className="text-[var(--muted)] tabular-nums">
+                        <strong className="font-semibold text-[var(--ink)]">
+                          {courseCorrectionSummaries[0].stats.acknowledgedCount} of{" "}
+                          {courseCorrectionSummaries[0].stats.totalStudents}
+                        </strong>{" "}
+                        acknowledged latest deadline correction
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setReadinessDrawerState({
+                            open: true,
+                            initialTab: "corrections",
+                            initialTargetKey: activeReadinessTargetKey,
+                            initialCorrectionId: courseCorrectionSummaries[0].change.id,
+                          })
+                        }
+                        className="font-semibold text-[var(--link)] hover:underline cursor-pointer"
+                      >
+                        View details →
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+
               {/* Unified Section Toolbar & Accessible Filters Popover */}
               <div className="flex flex-wrap items-center justify-between gap-2.5">
                 <div className="flex items-center gap-2">
-                  <h2 className="text-[16px] font-semibold text-[var(--ink)]">
+                  <h2 className="text-[20px] font-semibold leading-snug tracking-tight text-[var(--ink)]">
                     {isSearching
                       ? "Search results"
                       : activeTab === "saved"
@@ -625,7 +831,7 @@ export function ModulesPage() {
                       : "Course content"}
                   </h2>
                   {showListInsteadOfAccordions && (
-                    <span className="text-xs font-medium text-[var(--muted)] tabular-nums">
+                    <span className="text-[13px] font-medium text-[var(--muted)] tabular-nums">
                       · {filteredResources.length}{" "}
                       {filteredResources.length === 1 ? "result" : "results"}
                     </span>
@@ -639,7 +845,7 @@ export function ModulesPage() {
                         <button
                           type="button"
                           onClick={jumpToCurrentWeek}
-                          className="text-xs font-semibold text-[var(--primary)] hover:underline cursor-pointer"
+                          className="text-[13px] font-semibold text-[var(--link)] hover:underline cursor-pointer"
                         >
                           Jump to Week 14
                         </button>
@@ -651,7 +857,7 @@ export function ModulesPage() {
                             ? collapseAllModules
                             : expandAllModules
                         }
-                        className="text-xs font-medium text-[var(--muted)] hover:text-[var(--ink)] hover:underline cursor-pointer"
+                        className="text-[13px] font-medium text-[var(--muted)] hover:text-[var(--ink)] hover:underline cursor-pointer"
                       >
                         {expandedModuleIds.size === courseModules.length
                           ? "Collapse all"
@@ -661,7 +867,7 @@ export function ModulesPage() {
                   )}
 
                   {isSearching && (
-                    <label className="inline-flex items-center gap-1.5 text-xs text-[var(--ink)] cursor-pointer">
+                    <label className="inline-flex items-center gap-1.5 text-[13px] text-[var(--ink)] cursor-pointer">
                       <input
                         type="checkbox"
                         checked={groupSearchByType}
@@ -694,7 +900,7 @@ export function ModulesPage() {
                       <div
                         role="dialog"
                         aria-label="Filter and sort resources"
-                        className="fixed inset-x-3 top-24 z-40 sm:absolute sm:inset-auto sm:right-0 sm:top-full sm:mt-1.5 sm:w-[320px] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] p-4 space-y-3"
+                        className="fixed inset-x-3 top-20 z-40 sm:absolute sm:inset-auto sm:right-0 sm:top-full sm:mt-1.5 sm:w-[320px] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] p-4 space-y-3"
                         style={{ boxShadow: "var(--shadow-overlay)" }}
                       >
                         <div className="flex items-center justify-between">
@@ -705,7 +911,7 @@ export function ModulesPage() {
                             <button
                               type="button"
                               onClick={clearAllFilters}
-                              className="text-xs font-medium text-[var(--primary)] hover:underline cursor-pointer"
+                              className="text-[13px] font-medium text-[var(--link)] hover:underline cursor-pointer"
                             >
                               Reset filters
                             </button>
@@ -715,7 +921,7 @@ export function ModulesPage() {
                         <div>
                           <label
                             htmlFor="filter-type"
-                            className="block text-xs font-medium text-[var(--ink)]"
+                            className="block text-[13px] font-medium text-[var(--ink)]"
                           >
                             File type
                           </label>
@@ -738,7 +944,7 @@ export function ModulesPage() {
                         <div>
                           <label
                             htmlFor="filter-mod"
-                            className="block text-xs font-medium text-[var(--ink)]"
+                            className="block text-[13px] font-medium text-[var(--ink)]"
                           >
                             Module
                           </label>
@@ -760,7 +966,7 @@ export function ModulesPage() {
                         <div>
                           <label
                             htmlFor="sort-order"
-                            className="block text-xs font-medium text-[var(--ink)]"
+                            className="block text-[13px] font-medium text-[var(--ink)]"
                           >
                             Sort order
                           </label>
@@ -801,7 +1007,7 @@ export function ModulesPage() {
 
               {/* Active filter summary strip */}
               {hasFilterCriteria && (
-                <div className="flex flex-wrap items-center gap-2 text-xs">
+                <div className="flex flex-wrap items-center gap-2 text-[13px]">
                   {fileTypeFilter !== "all" && (
                     <button
                       type="button"
@@ -837,7 +1043,7 @@ export function ModulesPage() {
                   <button
                     type="button"
                     onClick={clearAllFilters}
-                    className="font-medium text-[var(--primary)] hover:underline cursor-pointer"
+                    className="font-medium text-[var(--link)] hover:underline cursor-pointer"
                   >
                     Reset filters
                   </button>
@@ -883,7 +1089,7 @@ export function ModulesPage() {
                     <div className="space-y-4">
                       {groupedSearchResults.map((group) => (
                         <section key={group.type} className="space-y-1.5">
-                          <h3 className="text-xs font-semibold text-[var(--muted)] tabular-nums">
+                          <h3 className="text-[13px] font-semibold text-[var(--muted)] tabular-nums">
                             {group.label} ({group.items.length})
                           </h3>
                           <div className="overflow-hidden rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)]">
@@ -900,7 +1106,7 @@ export function ModulesPage() {
 
                   {isSearching && matchingAnnouncements.length > 0 && (
                     <section className="space-y-2 pt-2">
-                      <h3 className="text-xs font-semibold text-[var(--muted)] tabular-nums">
+                      <h3 className="text-[13px] font-semibold text-[var(--muted)] tabular-nums">
                         Matching announcements ({matchingAnnouncements.length})
                       </h3>
                       <div className="divide-y divide-[var(--border)] overflow-hidden rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)]">
@@ -919,7 +1125,7 @@ export function ModulesPage() {
                                   {ann.title}
                                 </span>
                               </div>
-                              <p className="mt-0.5 text-xs text-[var(--muted)] line-clamp-2">
+                              <p className="mt-0.5 text-[13px] text-[var(--muted)] line-clamp-2">
                                 {ann.message}
                               </p>
                             </div>
@@ -937,14 +1143,20 @@ export function ModulesPage() {
                   )}
                 </div>
               ) : (
-                <div className="overflow-hidden rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] divide-y divide-[var(--border)]">
+                <div className="space-y-3 sm:space-y-3.5">
                   {courseModules.map((mod, idx) => {
                     const isExpanded = expandedModuleIds.has(mod.id);
                     const modResources = courseResources
                       .filter((r) => r.moduleId === mod.id)
                       .sort((a, b) => (a.order || 0) - (b.order || 0));
+                    const modProgress = moduleProgressMap.get(mod.id);
+                    const modRequiredCount = modResources.filter(
+                      (r) => r.required && r.status === "published"
+                    ).length;
                     const modFacts = getLinkedFactsForEntity("module", mod.id);
                     const correctionCount = modFacts.filter((f) => f.fact.revision > 1).length;
+                    const triggerId = `module-trigger-${mod.id}`;
+                    const panelId = `module-panel-${mod.id}`;
 
                     return (
                       <section
@@ -952,63 +1164,141 @@ export function ModulesPage() {
                         ref={(el) => {
                           moduleRefs.current[mod.id] = el;
                         }}
+                        className={cn(
+                          "scroll-mt-20 rounded-[12px] border bg-[var(--surface)] transition-colors duration-[180ms]",
+                          isExpanded
+                            ? "border-[var(--powder)] shadow-[0_1px_4px_rgba(47,59,75,0.05)]"
+                            : "border-[var(--border)]"
+                        )}
                       >
-                        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 transition-colors duration-120 hover:bg-[var(--surface-muted)]/60">
+                        <div
+                          className={cn(
+                            "flex flex-col gap-2.5 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:py-4 transition-colors duration-[180ms]",
+                            isExpanded
+                              ? "rounded-t-[11px] border-b border-[var(--powder)]/80 bg-[var(--mist)]"
+                              : "rounded-[11px] hover:bg-[var(--surface-expanded)]"
+                          )}
+                        >
                           <button
                             type="button"
+                            id={triggerId}
                             aria-expanded={isExpanded}
+                            aria-controls={panelId}
                             onClick={() => toggleModuleExpand(mod.id)}
-                            className="flex min-w-0 flex-1 items-center gap-3 text-left cursor-pointer min-h-[44px]"
+                            className="flex w-full min-w-0 items-center justify-between gap-3.5 text-left cursor-pointer min-h-[44px] sm:w-auto sm:flex-1"
                           >
-                            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[6px] border border-[var(--border)] bg-[var(--surface-muted)] text-xs font-semibold tabular-nums text-[var(--primary)]">
-                              {String(mod.number).padStart(2, "0")}
-                            </span>
-                            <div className="min-w-0 flex-1">
-                              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                                <span className="text-[15px] font-semibold text-[var(--ink)]">
-                                  {mod.title}
-                                </span>
-                                {mod.status === "draft" && (
-                                  <span className="rounded-[var(--radius-sm)] border border-[var(--border-control)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--muted)]">
-                                    Draft
-                                  </span>
+                            <div className="flex min-w-0 flex-1 items-center gap-3.5">
+                              <span
+                                className={cn(
+                                  "inline-flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-[8px] border text-[13px] sm:text-[14px] font-semibold tabular-nums transition-colors duration-[180ms]",
+                                  isExpanded
+                                    ? "border-[var(--primary)] bg-[var(--primary)] text-[var(--on-primary)]"
+                                    : "border-[var(--border)] bg-[var(--surface-muted)] text-[var(--primary)]"
                                 )}
-                              </div>
-                              <div className="text-xs text-[var(--muted)] tabular-nums">
-                                {modResources.length}{" "}
-                                {modResources.length === 1 ? "material" : "materials"}
+                              >
+                                {String(mod.number).padStart(2, "0")}
+                              </span>
+
+                              <div className="min-w-0 flex-1">
+                                <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                                  <span className="text-[16px] sm:text-[17px] font-semibold leading-snug text-[var(--ink)]">
+                                    {mod.title}
+                                  </span>
+                                  {mod.status === "draft" && (
+                                    <span className="rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface)] px-1.5 py-0.5 text-[12px] font-semibold text-[var(--muted)]">
+                                      Draft
+                                    </span>
+                                  )}
+                                </div>
+                                <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px] sm:text-[14px] leading-snug text-[var(--muted)] tabular-nums">
+                                  <span>
+                                    {modResources.length}{" "}
+                                    {modResources.length === 1 ? "material" : "materials"}
+                                  </span>
+                                  {isStudent && modProgress && !modProgress.emptyDenominator && (
+                                    <>
+                                      <span aria-hidden="true">·</span>
+                                      <span
+                                        className={cn(
+                                          modProgress.completedCount === modProgress.totalRequired &&
+                                            "font-medium text-[var(--success)]"
+                                        )}
+                                      >
+                                        {modProgress.completedCount} of {modProgress.totalRequired} required materials complete
+                                      </span>
+                                    </>
+                                  )}
+                                  {!isStudent && modRequiredCount > 0 && (
+                                    <>
+                                      <span aria-hidden="true">·</span>
+                                      <span>{modRequiredCount} required</span>
+                                    </>
+                                  )}
+                                  {correctionCount > 0 && (
+                                    <>
+                                      <span className="sm:hidden" aria-hidden="true">·</span>
+                                      <span className="font-medium text-[var(--correction)] sm:hidden">
+                                        {correctionCount}{" "}
+                                        {correctionCount === 1 ? "correction" : "corrections"}
+                                      </span>
+                                    </>
+                                  )}
+                                  {mod.number === 14 && (
+                                    <>
+                                      <span className="sm:hidden" aria-hidden="true">·</span>
+                                      <span className="font-semibold text-[var(--primary)] sm:hidden">
+                                        Current week
+                                      </span>
+                                    </>
+                                  )}
+                                </div>
+                                {isStudent && modProgress && !modProgress.emptyDenominator && (
+                                  <HorizontalProgressBar
+                                    value={modProgress.completedCount}
+                                    max={modProgress.totalRequired}
+                                    label={`${mod.title} required completion`}
+                                    color={
+                                      modProgress.completedCount === modProgress.totalRequired
+                                        ? "var(--success)"
+                                        : "var(--primary)"
+                                    }
+                                    heightClass="mt-1.5 h-1 max-w-[180px]"
+                                    className={isExpanded ? "bg-[var(--powder)]/55" : undefined}
+                                  />
+                                )}
                               </div>
                             </div>
 
-                            {/* Contextual Right Status + Chevron */}
-                            <div className="flex shrink-0 items-center gap-3">
+                            {/* Contextual Right Status (sm+) + Chevron */}
+                            <div className="flex shrink-0 items-center gap-2.5 sm:gap-3">
                               {correctionCount > 0 && (
-                                <span className="text-xs font-medium text-[var(--correction)] tabular-nums">
+                                <span className="hidden sm:inline text-[13px] font-medium text-[var(--correction)] tabular-nums">
                                   {correctionCount}{" "}
                                   {correctionCount === 1 ? "correction" : "corrections"}
                                 </span>
                               )}
                               {mod.number === 14 && (
-                                <span className="text-xs font-semibold text-[var(--primary)]">
+                                <span className="hidden sm:inline text-[13px] font-semibold text-[var(--primary)]">
                                   Current week
                                 </span>
                               )}
-                              {isExpanded ? (
-                                <ChevronDown
-                                  className="h-4 w-4 text-[var(--muted)]"
-                                  aria-hidden="true"
-                                />
-                              ) : (
-                                <ChevronRight
-                                  className="h-4 w-4 text-[var(--muted)]"
-                                  aria-hidden="true"
-                                />
-                              )}
+                              <ChevronDown
+                                className={cn(
+                                  "h-4 w-4 text-[var(--ink)] transition-transform duration-[180ms]",
+                                  isExpanded && "rotate-180"
+                                )}
+                                aria-hidden="true"
+                              />
                             </div>
                           </button>
 
                           {!isStudent && (
-                            <div className="flex flex-wrap items-center gap-1 pl-2">
+                            <div
+                              className={cn(
+                                "flex w-full flex-wrap items-center justify-end gap-1.5 border-t pt-2 sm:w-auto sm:shrink-0 sm:border-t-0 sm:pt-0 sm:pl-2",
+                                isExpanded ? "border-[var(--powder)]/70" : "border-[var(--border)]/60"
+                              )}
+                            >
                               <Button
                                 variant="outline"
                                 size="xs"
@@ -1019,138 +1309,192 @@ export function ModulesPage() {
                                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                                 <span>Add file</span>
                               </Button>
-                              <Button
-                                variant="ghost"
-                                size="icon-sm"
-                                disabled={idx === 0}
-                                onClick={() => reorderModule(mod.id, "up")}
-                                aria-label={`Move ${mod.title} up`}
-                                title="Move module up"
-                              >
-                                <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
-                              </Button>
-                              <Button
-                                variant="ghost"
-                                size="icon-sm"
-                                disabled={idx === courseModules.length - 1}
-                                onClick={() => reorderModule(mod.id, "down")}
-                                aria-label={`Move ${mod.title} down`}
-                                title="Move module down"
-                              >
-                                <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
-                              </Button>
-                              <Button
-                                variant="ghost"
-                                size="icon-sm"
-                                onClick={() =>
-                                  setModuleModalState({ open: true, mode: "edit", module: mod })
-                                }
-                                aria-label={`Edit ${mod.title}`}
-                                title="Edit module"
-                              >
-                                <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
-                              </Button>
-                              <Button
-                                variant="ghost"
-                                size="icon-sm"
-                                onClick={() =>
-                                  updateModule(mod.id, {
-                                    status: mod.status === "draft" ? "published" : "draft",
-                                  })
-                                }
-                                aria-label={
-                                  mod.status === "draft"
-                                    ? `Publish ${mod.title}`
-                                    : `Unpublish ${mod.title}`
-                                }
-                                title={mod.status === "draft" ? "Publish module" : "Set to draft"}
-                              >
-                                {mod.status === "draft" ? (
-                                  <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-                                ) : (
-                                  <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
-                                )}
-                              </Button>
-                              <Button
-                                variant="ghost"
-                                size="icon-sm"
-                                onClick={() => setDeleteConfirm({ type: "module", item: mod })}
-                                aria-label={`Delete ${mod.title}`}
-                                className="text-[var(--error)] hover:bg-[var(--error-bg)]"
-                              >
-                                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                              </Button>
+                              <ActionDisclosure label={`More actions for ${mod.title}`}>
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  disabled={idx === 0}
+                                  onClick={() => reorderModule(mod.id, "up")}
+                                  aria-label={`Move ${mod.title} up`}
+                                  title="Move module up"
+                                  className="w-full justify-start"
+                                >
+                                  <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
+                                  <span>Move up</span>
+                                </Button>
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  disabled={idx === courseModules.length - 1}
+                                  onClick={() => reorderModule(mod.id, "down")}
+                                  aria-label={`Move ${mod.title} down`}
+                                  title="Move module down"
+                                  className="w-full justify-start"
+                                >
+                                  <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
+                                  <span>Move down</span>
+                                </Button>
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() =>
+                                    setModuleModalState({ open: true, mode: "edit", module: mod })
+                                  }
+                                  aria-label={`Edit ${mod.title}`}
+                                  title="Edit module"
+                                  className="w-full justify-start"
+                                >
+                                  <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
+                                  <span>Edit module</span>
+                                </Button>
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() =>
+                                    updateModule(mod.id, {
+                                      status: mod.status === "draft" ? "published" : "draft",
+                                    })
+                                  }
+                                  aria-label={
+                                    mod.status === "draft"
+                                      ? `Publish ${mod.title}`
+                                      : `Unpublish ${mod.title}`
+                                  }
+                                  title={mod.status === "draft" ? "Publish module" : "Set to draft"}
+                                  className="w-full justify-start"
+                                >
+                                  <span>{mod.status === "draft" ? "Publish module" : "Set to draft"}</span>
+                                  {mod.status === "draft" ? (
+                                    <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                                  ) : (
+                                    <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
+                                  )}
+                                </Button>
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => setDeleteConfirm({ type: "module", item: mod })}
+                                  aria-label={`Delete ${mod.title}`}
+                                  className="w-full justify-start text-[var(--error)] hover:bg-[var(--error-bg)]"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                                  <span>Delete module</span>
+                                </Button>
+                              </ActionDisclosure>
                             </div>
                           )}
                         </div>
 
-                        {isExpanded && (() => {
-                          const modulePrepPack = state.prepPacks.find(
-                            (p) => p.courseId === courseId && p.moduleId === mod.id
-                          );
-                          return (
-                          <div className="border-t border-[var(--border)] bg-[var(--canvas)]">
-                            {(mod.objective || modulePrepPack) && (
-                              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--surface-muted)] px-4 py-2.5 text-xs text-[var(--muted)]">
-                                {mod.objective ? (
-                                  <div>
-                                    <span className="font-semibold text-[var(--primary)]">
-                                      Start here:
-                                    </span>{" "}
-                                    {mod.objective}
+                        {isExpanded &&
+                          (() => {
+                            const modulePrepPack = state.prepPacks.find(
+                              (p) => p.courseId === courseId && p.moduleId === mod.id
+                            );
+                            return (
+                              <div
+                                id={panelId}
+                                role="region"
+                                aria-labelledby={triggerId}
+                                className="module-body-enter rounded-b-[11px] bg-[var(--surface-expanded)] p-3 sm:p-4 lg:p-5 space-y-4"
+                              >
+                                {/* Start Here Academic Guidance Card */}
+                                {(mod.objective || modulePrepPack) && (
+                                  <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:p-4">
+                                    <div className="flex items-center gap-2 text-[14px] font-semibold text-[var(--ink)]">
+                                      <Compass
+                                        className="h-4 w-4 shrink-0 text-[var(--primary)]"
+                                        aria-hidden="true"
+                                      />
+                                      <span>Start here</span>
+                                    </div>
+                                    {mod.objective && (
+                                      <p className="mt-1.5 text-[14px] leading-relaxed text-[var(--muted)]">
+                                        {mod.objective}
+                                      </p>
+                                    )}
+                                    {modulePrepPack && (
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          setSelectedPrepPackId(modulePrepPack.id);
+                                          setPrepDrawerOpen(true);
+                                        }}
+                                        className="mt-2.5 inline-flex min-h-8 items-center gap-1.5 text-[13px] sm:text-[14px] font-semibold text-[var(--link)] hover:underline cursor-pointer"
+                                      >
+                                        <BookOpen
+                                          className="h-4 w-4 shrink-0 text-[var(--primary)]"
+                                          aria-hidden="true"
+                                        />
+                                        <span>View {mod.title} Prep Pack</span>
+                                        <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                                      </button>
+                                    )}
                                   </div>
-                                ) : (
-                                  <span />
                                 )}
-                                {modulePrepPack && (
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      setSelectedPrepPackId(modulePrepPack.id);
-                                      setPrepDrawerOpen(true);
-                                    }}
-                                    className="inline-flex items-center gap-1 font-semibold text-[var(--primary)] hover:underline cursor-pointer"
-                                  >
-                                    <span>Prep Pack: {modulePrepPack.title}</span>
-                                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                                  </button>
-                                )}
-                              </div>
-                            )}
 
-                            {modResources.length === 0 ? (
-                              <div className="p-5 text-center text-sm text-[var(--muted)]">
-                                {isStudent ? (
-                                  "No materials have been published in this module yet."
-                                ) : (
-                                  <div className="flex flex-col items-center gap-2">
-                                    <span>This module has no materials yet.</span>
-                                    <Button
-                                      variant="outline"
-                                      size="sm"
-                                      onClick={() =>
-                                        setUploadModalState({
-                                          open: true,
-                                          defaultModuleId: mod.id,
-                                        })
-                                      }
+                                {/* Learning Materials Section */}
+                                <div className="space-y-2.5">
+                                  <div className="flex items-center justify-between gap-2 px-0.5">
+                                    <h3 className="text-[14px] font-semibold text-[var(--ink)]">
+                                      Learning materials
+                                    </h3>
+                                    <span className="text-[13px] font-medium text-[var(--muted)] tabular-nums">
+                                      {modResources.length}{" "}
+                                      {modResources.length === 1 ? "resource" : "resources"}
+                                    </span>
+                                  </div>
+
+                                  {modResources.length === 0 ? (
+                                    <div className="sm:ml-1.5 sm:border-l-2 sm:border-[var(--powder)] sm:pl-4">
+                                      <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] p-5 text-center text-sm text-[var(--muted)]">
+                                        {isStudent ? (
+                                          "No materials have been published in this module yet."
+                                        ) : (
+                                          <div className="flex flex-col items-center gap-2">
+                                            <span>This module has no materials yet.</span>
+                                            <Button
+                                              variant="outline"
+                                              size="sm"
+                                              onClick={() =>
+                                                setUploadModalState({
+                                                  open: true,
+                                                  defaultModuleId: mod.id,
+                                                })
+                                              }
+                                            >
+                                              Upload first file
+                                            </Button>
+                                          </div>
+                                        )}
+                                      </div>
+                                    </div>
+                                  ) : (
+                                    <div className="space-y-2.5 sm:ml-1.5 sm:border-l-2 sm:border-[var(--powder)] sm:pl-4">
+                                      {modResources.map((res) => renderResourceItem(res, false, true))}
+                                    </div>
+                                  )}
+                                </div>
+
+                                {modResources.length >= 3 && (
+                                  <div className="flex items-center justify-end pt-1">
+                                    <button
+                                      type="button"
+                                      onClick={() => collapseModuleFromBottom(mod.id)}
+                                      className="inline-flex min-h-9 items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-[13px] font-medium text-[var(--muted)] transition-colors hover:border-[var(--border-control)] hover:text-[var(--ink)] cursor-pointer"
                                     >
-                                      Upload first file
-                                    </Button>
+                                      <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+                                      <span>Collapse module</span>
+                                    </button>
                                   </div>
                                 )}
                               </div>
-                            ) : (
-                              <div>{modResources.map((res) => renderResourceItem(res, false))}</div>
-                            )}
-                          </div>
-                          );
-                        })()}
+                            );
+                          })()}
                       </section>
                     );
                   })}
 
-                  <div className="bg-[var(--surface-muted)]/60 px-4 py-2.5 text-xs text-[var(--muted)] tabular-nums">
+                  <div className="px-1 pt-1 text-[13px] text-[var(--muted)] tabular-nums">
                     {courseModules.length} {courseModules.length === 1 ? "module" : "modules"}{" "}
                     available · Expand any week to view materials
                   </div>
@@ -1158,40 +1502,93 @@ export function ModulesPage() {
               )}
             </div>
 
-            {/* Contextual Student Right Rail (xl screens; collapses below on narrower screens; hidden during search) */}
+            {/* Contextual Student Right Rail (wide screens; collapses below on narrower screens; hidden during search) */}
             {isStudent && !isSearching && (
-              <aside aria-label="Course progress and recent changes" className="space-y-4">
-                {activePrepPack && (
+              <aside aria-label="Course progress and recent changes" className="context-rail space-y-4">
+                <div className="hidden min-[1320px]:block">
+                  <LearningProgressCard
+                    summary={courseProgressSummary}
+                    nextStudyResource={nextStudyResource}
+                    onContinueStudying={(res) => {
+                      recordAccess(res.id, "open");
+                      setPassportResource(res);
+                    }}
+                    onOpenDetails={() => setStudentProgressOpen(true)}
+                  />
+                </div>
+
+                {activePrepPack && activePrepProgress && (
                   <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] p-4">
-                    <h3 className="text-sm font-semibold text-[var(--ink)]">Your preparation</h3>
+                    <h3 className="text-[17px] font-semibold leading-snug text-[var(--ink)]">
+                      Your preparation
+                    </h3>
                     {(() => {
-                      const reqIds = activePrepPack.requiredResourceIds || [];
-                      const doneCount = reqIds.filter((id) =>
-                        state.completedResourceIds.includes(id)
-                      ).length;
-                      const pct =
-                        reqIds.length > 0 ? Math.round((doneCount / reqIds.length) * 100) : 0;
+                      const reqResources = activePrepProgress.requiredResources || [];
+                      const doneCount = activePrepProgress.completedCount;
+                      const totalReq = activePrepProgress.totalRequired;
                       return (
                         <div className="mt-2">
                           <div className="flex items-baseline gap-2">
                             <span className="text-[22px] font-semibold tracking-tight text-[var(--ink)] tabular-nums">
-                              {doneCount} of {reqIds.length}
+                              {doneCount} of {totalReq}
                             </span>
-                            <span className="text-xs text-[var(--muted)]">readings complete</span>
+                            <span className="text-[13px] text-[var(--muted)]">
+                              required complete
+                            </span>
                           </div>
-                          <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-[var(--surface-muted)]">
-                            <div
-                              className="h-full bg-[var(--primary)] transition-all duration-200"
-                              style={{ width: `${pct}%` }}
-                            />
-                          </div>
+                          <HorizontalProgressBar
+                            value={doneCount}
+                            max={totalReq}
+                            label="Next class preparation completion"
+                            color={
+                              activePrepProgress.allRequiredComplete
+                                ? "var(--success)"
+                                : "var(--primary)"
+                            }
+                            heightClass="mt-2.5 h-1.5"
+                          />
+                          {activePrepProgress.allRequiredComplete ? (
+                            <p className="mt-2 text-[13px] font-medium text-[var(--success)]">
+                              All required preparation marked complete.
+                            </p>
+                          ) : (
+                            <p className="mt-2 text-[13px] text-[var(--muted)] tabular-nums">
+                              {activePrepProgress.remainingMinutes} min remaining
+                            </p>
+                          )}
+                          {reqResources.length > 0 && (
+                            <ul className="mt-3 space-y-1.5 border-t border-[var(--border)] pt-2.5">
+                              {reqResources.map((r) => {
+                                const done = state.completedResourceIds.includes(r.id);
+                                return (
+                                  <li key={r.id} className="flex items-center justify-between gap-2 text-[13px]">
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        recordAccess(r.id, "open");
+                                        setPassportResource(r);
+                                      }}
+                                      className="min-w-0 truncate text-left font-medium text-[var(--link)] hover:underline cursor-pointer"
+                                    >
+                                      {r.title}
+                                    </button>
+                                    {done && (
+                                      <span className="shrink-0 font-medium text-[var(--success)]">
+                                        Done
+                                      </span>
+                                    )}
+                                  </li>
+                                );
+                              })}
+                            </ul>
+                          )}
                           <button
                             type="button"
                             onClick={() => {
                               setSelectedPrepPackId(null);
                               setPrepDrawerOpen(true);
                             }}
-                            className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[var(--primary)] hover:underline cursor-pointer"
+                            className="mt-3 inline-flex items-center gap-1 text-[13px] font-semibold text-[var(--link)] hover:underline cursor-pointer"
                           >
                             <span>Open checklist</span>
                             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1203,10 +1600,12 @@ export function ModulesPage() {
                 )}
 
                 <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] p-4">
-                  <h3 className="text-sm font-semibold text-[var(--ink)]">Recent changes</h3>
+                  <h3 className="text-[17px] font-semibold leading-snug text-[var(--ink)]">
+                    Recent changes
+                  </h3>
 
                   {changelogItems.length === 0 ? (
-                    <p className="mt-2 text-xs text-[var(--muted)]">
+                    <p className="mt-2 text-[13px] text-[var(--muted)]">
                       You are caught up on recent updates.
                     </p>
                   ) : (
@@ -1215,7 +1614,7 @@ export function ModulesPage() {
                         <li
                           key={item.id}
                           className={cn(
-                            "text-xs",
+                            "text-[13px]",
                             item.kind === "correction" &&
                               "rounded-[var(--radius-sm)] border border-[var(--correction-border)] bg-[var(--correction-bg)] p-2.5"
                           )}
@@ -1233,7 +1632,7 @@ export function ModulesPage() {
                                 "text-left font-semibold hover:underline cursor-pointer",
                                 item.kind === "correction"
                                   ? "text-[var(--correction)]"
-                                  : "text-[var(--ink)] hover:text-[var(--primary)]"
+                                  : "text-[var(--ink)] hover:text-[var(--link)]"
                               )}
                             >
                               {item.title}
@@ -1242,7 +1641,7 @@ export function ModulesPage() {
                               type="button"
                               onClick={() => dismissChangelogItem(item.id)}
                               aria-label={`Dismiss ${item.title} from changelog`}
-                              className="shrink-0 text-[11px] text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer"
+                              className="shrink-0 text-[13px] text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer"
                             >
                               Dismiss
                             </button>
@@ -1259,12 +1658,86 @@ export function ModulesPage() {
                   <button
                     type="button"
                     onClick={() => setModuleFilterPreset("whatsNew")}
-                    className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[var(--primary)] hover:underline cursor-pointer"
+                    className="mt-3 inline-flex items-center gap-1 text-[13px] font-semibold text-[var(--link)] hover:underline cursor-pointer"
                   >
                     <span>View all changes</span>
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
                 </div>
+              </aside>
+            )}
+
+            {/* Contextual Professor Right Rail (wide screens; compact collapsible sits above modules on narrower screens) */}
+            {!isStudent && !isSearching && selectedReadiness && (
+              <aside
+                aria-label="Class readiness and correction statistics"
+                className="context-rail hidden min-[1320px]:block space-y-4"
+              >
+                <ClassReadinessCard
+                  targets={readinessTargets}
+                  selectedTargetKey={activeReadinessTargetKey}
+                  onSelectTargetKey={setSelectedReadinessTargetKey}
+                  readiness={selectedReadiness}
+                  onOpenRoster={(tab) =>
+                    setReadinessDrawerState({
+                      open: true,
+                      initialTab: tab || "overview",
+                      initialTargetKey: activeReadinessTargetKey,
+                      initialCorrectionId: "",
+                    })
+                  }
+                />
+
+                {courseCorrectionSummaries.length > 0 && (
+                  <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] p-4 space-y-2.5">
+                    <h3 className="text-[17px] font-semibold leading-snug text-[var(--ink)]">
+                      Correction notices
+                    </h3>
+                    {(() => {
+                      const latest = courseCorrectionSummaries[0];
+                      return (
+                        <div className="space-y-2 text-[13px]">
+                          <div className="rounded-[var(--radius-sm)] border border-[var(--correction-border)] bg-[var(--correction-bg)] px-2.5 py-2 text-[var(--correction)]">
+                            <div className="font-semibold">{latest.fact?.label || "Course fact"}</div>
+                            <div className="tabular-nums">
+                              {formatShortDate(latest.change.oldValue)} →{" "}
+                              {formatShortDate(latest.change.newValue)}
+                            </div>
+                          </div>
+                          <div className="space-y-1 text-[var(--muted)] tabular-nums">
+                            <div>
+                              <strong className="font-semibold text-[var(--ink)]">
+                                {latest.stats.acknowledgedCount} of {latest.stats.totalStudents}
+                              </strong>{" "}
+                              students acknowledged
+                            </div>
+                            <div>
+                              <strong className="font-semibold text-[var(--ink)]">
+                                {latest.stats.priorDownloadCount}
+                              </strong>{" "}
+                              downloaded before correction
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setReadinessDrawerState({
+                                open: true,
+                                initialTab: "corrections",
+                                initialTargetKey: activeReadinessTargetKey,
+                                initialCorrectionId: latest.change.id,
+                              })
+                            }
+                            className="inline-flex items-center gap-1 font-semibold text-[var(--link)] hover:underline cursor-pointer"
+                          >
+                            <span>View acknowledgements</span>
+                            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
+                        </div>
+                      );
+                    })()}
+                  </div>
+                )}
               </aside>
             )}
           </div>
@@ -1294,9 +1767,45 @@ export function ModulesPage() {
         onClose={() => setPrepDrawerOpen(false)}
         prepPack={drawerPrepPack}
         onOpenResource={(r) => {
+          if (isStudent) recordAccess(r.id, "open");
+          setPassportResource(r);
+        }}
+      />
+
+      {/* Student Full Course Progress Breakdown Drawer */}
+      <StudentProgressDrawer
+        open={studentProgressOpen}
+        onClose={() => setStudentProgressOpen(false)}
+        course={activeCourse}
+        summary={courseProgressSummary}
+        moduleRows={studentModuleRows}
+        completedMeta={state.completedResourceMeta}
+        onJumpToModule={jumpToModuleById}
+        onOpenResource={(r) => {
           recordAccess(r.id, "open");
           setPassportResource(r);
         }}
+      />
+
+      {/* Professor Class Readiness, Roster, & Correction Ack Drawer */}
+      <ClassReadinessDrawer
+        open={readinessDrawerState.open}
+        onClose={() =>
+          setReadinessDrawerState((prev) => ({ ...prev, open: false }))
+        }
+        initialTab={readinessDrawerState.initialTab}
+        initialTargetKey={readinessDrawerState.initialTargetKey || activeReadinessTargetKey}
+        initialCorrectionId={readinessDrawerState.initialCorrectionId}
+        course={activeCourse}
+        students={courseStudents}
+        modules={courseModules.filter((m) => m.status === "published")}
+        resources={courseResources}
+        prepPacks={(state.prepPacks || []).filter((p) => p.courseId === courseId)}
+        facts={state.facts}
+        factLinks={state.factLinks}
+        factChanges={state.factChanges}
+        announcements={publishedCourseAnnouncements}
+        onOpenResource={(r) => setPassportResource(r)}
       />
 
       {/* Professor Create/Edit Module Modal */}
@@ -1389,7 +1898,7 @@ export function ModulesPage() {
               : "Deleting this resource will permanently remove it from Modules, Search, and Saved views."}
           </p>
           {deleteImpactCount > 0 && (
-            <p className="rounded-[var(--radius-sm)] border border-[var(--correction-border)] bg-[var(--correction-bg)] p-2.5 text-xs font-medium text-[var(--correction)]">
+            <p className="rounded-[var(--radius-sm)] border border-[var(--correction-border)] bg-[var(--correction-bg)] p-2.5 text-[13px] font-medium text-[var(--correction)]">
               Impact notice: {deleteImpactCount}{" "}
               {deleteImpactCount === 1 ? "announcement references" : "announcements reference"} this
               material and will display an unavailable-material notice instead of a broken link.

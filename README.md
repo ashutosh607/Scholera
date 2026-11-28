@@ -1,7 +1,7 @@
 # Scholera CourseFlow
 
 **Publish once. Find instantly. Stay correct.**  
-A connected **Modules** and **Announcements** prototype for university students and professors, designed in the **Academic Blue** (white-first, light-only) visual system with the **Freshness Layer** as its flagship innovation.
+A connected **Modules** and **Announcements** prototype for university students and professors, designed in the **Soft Academic** (powder-blue `#B3CCE0`, slate navy `#2F3B4B`, mist blue `#DDEBF7`, soft neutral `#F4F4F4`, white reading surface `#FFFFFF`, light-only) visual system (`DESIGN.md`, Revision 4) with the **Freshness Layer** as its flagship innovation.
 
 ---
 
@@ -57,8 +57,10 @@ An Express + Mongoose + Cloudinary + Multer starter exists in `backend/` (`npm r
 
 - **Routes**: `/modules`, `/announcements`, and `/design-rationale` (`/` redirects to `/modules`).
 - **Persistence**:
-  - `localStorage` (`scholera_courseflow_v1`, schema `version: 2` with `v1 → v2` migration): courses, modules, resources, announcements, Prep Packs, and Freshness Layer records.
+  - `localStorage` (`scholera_courseflow_v1`, schema `version: 3` with safe additive `v1 → v2 → v3` migration): courses, modules, resources, announcements, Prep Packs, Freshness Layer records, student completions with version metadata (`completedResourceMeta`), announcement unique opens (`announcementOpens`), revision-specific correction acknowledgements (`acknowledgedCorrections`), and course-scoped simulated peer rosters (`simulatedStudents`).
   - `IndexedDB` (`scholera_courseflow_files`, store `blobs`): actual uploaded file bytes survive page refreshes.
+- **Progress & Class Readiness Selectors (`frontend/src/utils/progress.js`)**:
+  - Pure derived selectors for course completion, module bars, Prep Pack readiness & estimated remaining minutes, 200-student cohort readiness (`complete + partial + none = 200`), announcement opens/acknowledgements, and Freshness Layer revision acknowledgements + pre-correction downloads.
 - **Freshness Layer Schema**:
   - `CourseFact` (`fact-lab7-deadline`, independent `fact-prep-week14`, `fact-prep-week8`)
   - `FactLink` (deduplicated links to `resource`, `module`, `prepPack`, `announcement`)
@@ -81,5 +83,5 @@ See the in-app **`/design-rationale`** page (`frontend/src/pages/DesignRationale
 
 - **Local-only prototype**: Persistence is device-local (`localStorage` + `IndexedDB`). The 200-student audience, demo role switch, upload failure toggle, and seeded prior-download record are explicit demo simulations — no real authentication, concurrent editing, or email delivery exists.
 - **Static media & PDFs**: Seeded PDFs and code files generate genuine downloadable blobs; video items display an explicit unavailability notice with transcript text rather than fake playback. External downloaded copies cannot be modified remotely.
-- **Visual & Accessibility checks**:Automated Vitest integration tests, `oxlint`, and Vite production build pass. Automated live-browser screenshot inspection was unavailable in this environment (Chrome DevTools remote debugging `DevToolsActivePort` not active); manual visual inspection at `1440px`, `390px`, and `320px` is recommended before submission.
+- **Visual & Accessibility checks**: `oxlint`, Vite production build, Vitest automated integration & durability tests (`courseflow.test.jsx` + `persistence.test.jsx`), and headless Chrome CDP inspection across desktop (`1440px`, `1366px`, `1920px`), tablet (`768px`, `820px`, `1024px`, `1280px`), and phone (`320px`, `360px`, `390px`, `430px`, `844x390` landscape) pass with zero console errors or horizontal overflow; full manual screen-reader/compliance certification remains outside local prototype scope. Note: official Canvas/Moodle/Blackboard guide links are included on `/design-rationale`, while external annotated screenshots must be supplied separately by the applicant (`frontend/public/research/`).
 - **Deployment**: Not deployed to a public URL in this session (no hosting CLI/credentials configured). To deploy to Vercel or Netlify, build `frontend/` (`npm run build`) and deploy `frontend/dist` with SPA fallback routing to `index.html`.

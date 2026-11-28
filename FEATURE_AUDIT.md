@@ -81,3 +81,13 @@
 - **Removed announcement attachment notice:** Deleting `res-lab-7` updates referencing announcements cleanly to `"1 linked material is no longer available"` without runtime errors or broken links (`vitest` passed).
 - **Empty `Saved` / `Recently opened` / `What's new` tabs:** Dedicated contextual `EmptyState` titles & guidance for each tab.
 - **Extreme word/filename wrapping at `320px`:** `[overflow-wrap:anywhere]` verified on resource titles, filenames, and announcement cards.
+
+---
+
+## 5. Learning Progress, Class Readiness & Correction Acknowledgement Extension (29 Nov 2026)
+
+| Capability | Components / Modules | Verified Status | Evidence |
+| --- | --- | --- | --- |
+| **8. Learning Progress (Student)** (`Your learning progress` card, donut breakdown, module progress bars, `StudentProgressDrawer`, `Updated since completion` banner, connected Prep Pack remaining-time tracking) | `LearningProgressCard.jsx`, `StudentProgressDrawer.jsx`, `SoftDonutChart.jsx`, `HorizontalProgressBar.jsx`, `ResourcePassport.jsx`, `PrepPackPanel.jsx`, `PrepPackDrawer.jsx`, `utils/progress.js` | Implemented & verified | Purely derived counts (`59` eligible CS201 required items, excluding `2` drafts and `CS305`), compact collapsible mobile summary (`320px`–`1024px`), `Continue studying` / `Continue preparation` opening unfinished required resources |
+| **9. Class Readiness & Student Roster (Professor)** (`ClassReadinessCard`, 200-student cohort donut, searchable/filterable/sortable paginated roster, read-only student inspection drawer) | `ClassReadinessCard.jsx`, `ClassReadinessDrawer.jsx`, `seedStudents.js` (`199` peers + interactive `demo-student`), `ModulesPage.jsx` | Implemented & verified | Mutual exclusivity (`complete + partial + none === 200`), zero cross-course mixing (`CS305` hides progress card with empty course copy), live inspection of `Aarav Sharma (You · Demo)` reflecting student completions |
+| **10. Announcement Activity & Correction Acks** (Unique opens, required acknowledgements, linked Prep Pack readiness, revision-specific `"I've seen this correction"` + pre-correction download tracking) | `AnnouncementItem.jsx`, `AnnouncementsPage.jsx`, `FreshnessNotice.jsx`, `CorrectionEditorModal.jsx`, `ClassReadinessDrawer.jsx` | Implemented & verified | Student acknowledgement persists across `ResourcePassport` & `/announcements`; Professor announcement footer & `Corrections` drawer tab display exact counts (`1 of 200`) and prior recorded downloaders |

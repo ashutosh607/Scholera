@@ -7,16 +7,16 @@ export function DesignRationalePage() {
       <div>
         <Link
           to="/modules"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--primary)] hover:underline"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--link)] hover:underline"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           <span>Back to Modules</span>
         </Link>
-        <h1 className="mt-2 text-[28px] font-semibold tracking-tight text-[var(--ink)]">
+        <h1 className="mt-2 text-[28px] sm:text-[32px] font-semibold tracking-tight text-[var(--ink)]">
           Design Rationale, Research &amp; Architecture
         </h1>
         <p className="mt-1 text-sm text-[var(--muted)]">
-          Scholera CourseFlow — Academic Blue visual direction &amp; Freshness Layer prototype
+          Scholera CourseFlow — Soft Academic visual direction &amp; Freshness Layer prototype
         </p>
       </div>
 
@@ -30,12 +30,12 @@ export function DesignRationalePage() {
         </p>
         <p className="text-sm leading-relaxed text-[var(--ink)]">
           <strong>CourseFlow&apos;s Freshness Layer</strong> normalizes course facts (such as{" "}
-          <code className="rounded bg-[var(--surface-muted)] px-1.5 py-0.5 text-xs">
+          <code className="rounded bg-[var(--surface-muted)] px-1.5 py-0.5 text-[13px]">
             fact-lab7-deadline
           </code>
           ) and links them to resources, module rows, Prep Packs, and announcements. When a professor corrects a fact, the editor calculates exact linked impact, drafts a template-based companion announcement (explicitly not AI), and commits the fact revision, immutable change event, and companion announcement atomically — while keeping the original PDF bytes and historical announcement prose unchanged.
         </p>
-        <p className="text-xs text-[var(--muted)]">
+        <p className="text-[13px] text-[var(--muted)]">
           <strong>Bounded research observation:</strong> In the official Canvas, Moodle, Blackboard, Brightspace, and public Scholera documentation reviewed on 28 Nov 2026, we did not find this exact combination of shared linked facts, page-specific PDF errata slips, dependency impact preview, template-drafted correction announcements, and prior-download-request warnings. This is a bounded documentation observation, not a claim that no LMS or plugin can implement similar behavior.
         </p>
       </section>
@@ -48,7 +48,7 @@ export function DesignRationalePage() {
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm border-collapse">
             <thead>
-              <tr className="border-b border-[var(--border)] text-xs text-[var(--muted)]">
+              <tr className="border-b border-[var(--border)] text-[13px] text-[var(--muted)]">
                 <th className="py-2 pr-4 font-semibold">Platform &amp; Source</th>
                 <th className="py-2 pr-4 font-semibold">Insight Borrowed</th>
                 <th className="py-2 font-semibold">Why It Helps the Task</th>
@@ -62,7 +62,7 @@ export function DesignRationalePage() {
                     href="https://community.instructure.com/en/instructure/kb/articles/660888-how-do-i-use-the-modules-index-page"
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-xs text-[var(--primary)] hover:underline"
+                    className="inline-flex items-center gap-1 text-[13px] text-[var(--link)] hover:underline"
                   >
                     <span>Modules Index Guide</span>
                     <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -82,7 +82,7 @@ export function DesignRationalePage() {
                     href="https://docs.moodle.org/en/Course_homepage"
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-xs text-[var(--primary)] hover:underline"
+                    className="inline-flex items-center gap-1 text-[13px] text-[var(--link)] hover:underline"
                   >
                     <span>Course Homepage Docs</span>
                     <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -102,7 +102,7 @@ export function DesignRationalePage() {
                     href="https://help.anthology.com/instructor/en/interact-with-students/announcements.html"
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-xs text-[var(--primary)] hover:underline"
+                    className="inline-flex items-center gap-1 text-[13px] text-[var(--link)] hover:underline"
                   >
                     <span>Announcements Help</span>
                     <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -121,10 +121,10 @@ export function DesignRationalePage() {
         <p className="text-sm text-[var(--ink)]">
           <strong>Conventional pattern deliberately avoided:</strong> Separating resource distribution (Modules) from student communication (Announcements). In CourseFlow, professors can publish materials and an optional <strong>Connected Prep Pack</strong> announcement in one step, and fact corrections automatically synchronize both surfaces.
         </p>
-        <div className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-muted)] p-3 text-xs text-[var(--muted)]">
+        <div className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-muted)] p-3 text-[13px] text-[var(--muted)]">
           <strong className="text-[var(--ink)]">Annotated Competitor Screenshots (Applicant Submission Note):</strong>{" "}
           This repository does not ship captured external Canvas, Moodle, or Blackboard screenshots so no synthetic mockups are fabricated. Before final PDF/link submission, save real annotated captures in{" "}
-          <code className="rounded bg-[var(--surface)] px-1 py-0.5 text-[11px] text-[var(--ink)]">
+          <code className="rounded bg-[var(--surface)] px-1 py-0.5 text-[13px] text-[var(--ink)]">
             frontend/public/research/
           </code>{" "}
           or attach them directly alongside the official guide links above.
@@ -139,13 +139,13 @@ export function DesignRationalePage() {
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 text-sm text-[var(--ink)]">
           <div className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-muted)]/60 p-3.5 space-y-1.5">
             <h3 className="font-semibold text-[var(--ink)]">Student Experience</h3>
-            <p className="text-xs leading-relaxed text-[var(--muted)]">
+            <p className="text-[13px] leading-relaxed text-[var(--muted)]">
               Single search bar across titles, filenames, module topics, and announcements; Resource Passport drawer with in-app PDF viewing, errata banners, and previous/next navigation; Connected Prep Packs separating next-class reading checklists from submission deadlines; and a personal Course Changelog + conditional prior-download stale alerts.
             </p>
           </div>
           <div className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-muted)]/60 p-3.5 space-y-1.5">
             <h3 className="font-semibold text-[var(--ink)]">Professor Experience</h3>
-            <p className="text-xs leading-relaxed text-[var(--muted)]">
+            <p className="text-[13px] leading-relaxed text-[var(--muted)]">
               Contextual per-module and course-wide multi-file upload with external link support, visible progress, simulated failure recovery (retry/exclude/cancel), draft vs published visibility, replace-file versioning, structured Announcement Composer with pre-send 200-student audience review, and atomic Fact Correction impact preview.
             </p>
           </div>
@@ -159,7 +159,7 @@ export function DesignRationalePage() {
         </h2>
         <ul className="list-disc pl-5 space-y-1.5 text-sm text-[var(--ink)]">
           <li>
-            <strong>Academic Blue (White-first, Light-only):</strong> Pure white reading surfaces (<code className="rounded bg-[var(--surface-muted)] px-1 py-0.5 text-xs">#FFFFFF</code>), cool cloud sidebar (<code className="rounded bg-[var(--surface-muted)] px-1 py-0.5 text-xs">#F6F8FC</code>), academic blue (<code className="rounded bg-[var(--surface-muted)] px-1 py-0.5 text-xs">#2455C3</code>) for primary actions &amp; current values, navy (<code className="rounded bg-[var(--surface-muted)] px-1 py-0.5 text-xs">#172B4D</code>) headings, semantic green (<code className="rounded bg-[var(--surface-muted)] px-1 py-0.5 text-xs">#276749</code>) for success/preparation, and pale amber (<code className="rounded bg-[var(--surface-muted)] px-1 py-0.5 text-xs">#FFF2D9</code>) reserved for academic errata slips. This palette is our prototype proposal, not verified official Scholera brand guidelines.
+            <strong>Soft Academic (White-first, Light-only):</strong> Pure white reading surfaces (<code className="rounded bg-[var(--surface-muted)] px-1 py-0.5 text-[13px]">#FFFFFF</code>), powder-blue sidebar (<code className="rounded bg-[var(--surface-muted)] px-1 py-0.5 text-[13px]">#B3CCE0</code>), slate navy (<code className="rounded bg-[var(--surface-muted)] px-1 py-0.5 text-[13px]">#2F3B4B</code>) for primary actions &amp; current values, navy (<code className="rounded bg-[var(--surface-muted)] px-1 py-0.5 text-[13px]">#2F3B4B</code>) headings, semantic green (<code className="rounded bg-[var(--surface-muted)] px-1 py-0.5 text-[13px]">#276749</code>) for success/preparation, and pale amber (<code className="rounded bg-[var(--surface-muted)] px-1 py-0.5 text-[13px]">#FFF2D9</code>) reserved for academic errata slips. This palette is our prototype proposal, not verified official Scholera brand guidelines.
           </li>
           <li>
             <strong>Why Student Modules was chosen for phone width (320px / 390px):</strong> A student rushing 20 minutes before class needs immediate search and one-tap access to a single reading or lab handout, without horizontal overflow or decorative banners blocking results.
@@ -177,16 +177,37 @@ export function DesignRationalePage() {
         </h2>
         <ul className="list-disc pl-5 space-y-1.5 text-sm text-[var(--ink)]">
           <li>
-            <strong>Deliberately deferred:</strong> Detailed cohort analytics, full semantic/OCR PDF text search, ZIP bundle downloads, automatic accessible-format conversion, additional fact types (room/class time schemas beyond deadline MVP), and real-time multi-user collaboration.
+            <strong>Deliberately deferred:</strong> Predictive cohort models, automated grading pipelines, full semantic/OCR PDF text search, ZIP bundle downloads, automatic accessible-format conversion, additional fact types (room/class time schemas beyond deadline MVP), and real-time multi-user collaboration.
           </li>
           <li>
-            <strong>Local persistence &amp; simulation:</strong> Course metadata and Freshness Layer records persist in <code className="rounded bg-[var(--surface-muted)] px-1 py-0.5 text-xs">localStorage</code>; uploaded file blobs persist in <code className="rounded bg-[var(--surface-muted)] px-1 py-0.5 text-xs">IndexedDB</code>. The 200-student cohort, role switch, upload failure toggle, and prior-download history are local demo simulations — no real emails are sent and external downloaded files cannot be remotely altered.
+            <strong>Local persistence &amp; simulation:</strong> Course metadata and Freshness Layer records persist in <code className="rounded bg-[var(--surface-muted)] px-1 py-0.5 text-[13px]">localStorage</code>; uploaded file blobs persist in <code className="rounded bg-[var(--surface-muted)] px-1 py-0.5 text-[13px]">IndexedDB</code>. The 200-student cohort (199 deterministic peers + 1 interactive demo student), role switch, upload failure toggle, and prior-download history are local demo simulations — no real emails are sent and external downloaded files cannot be remotely altered.
           </li>
           <li>
             <strong>Production scalability:</strong> At 200–300+ students, CourseFlow stores one shared resource/fact/change-event record and per-user activity records only where needed. Production deployment would require server-side authentication/authorization, database transactions, optimistic concurrency checks, object storage, and an asynchronous notification queue.
           </li>
           <li>
-            <strong>AI usage disclosure:</strong> Product requirements, Freshness Layer workflows, Academic Blue visual direction, and design trade-offs were reviewed and directed by the applicant; AI coding/design assistance was used to synthesize research notes, scaffold React components, and write integration tests.
+            <strong>AI usage disclosure:</strong> Product requirements, Freshness Layer workflows, Learning Progress &amp; Class Readiness design, Soft Academic visual direction, and design trade-offs were reviewed and directed by the applicant; AI coding/design assistance was used to synthesize research notes, scaffold React components, and write integration tests.
+          </li>
+        </ul>
+      </section>
+
+      {/* 6. Learning Progress, Class Readiness & Correction Acknowledgements */}
+      <section className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3">
+        <h2 className="text-[19px] font-semibold tracking-tight text-[var(--ink)]">
+          6. Learning Progress &amp; Class Readiness System
+        </h2>
+        <p className="text-sm leading-relaxed text-[var(--muted)]">
+          CourseFlow extends progress reporting from isolated checkboxes into connected, decision-ready statistics without introducing leaderboards, gamification, or separate analytics dashboards.
+        </p>
+        <ul className="list-disc pl-5 space-y-1.5 text-sm text-[var(--ink)]">
+          <li>
+            <strong>Derived single source of truth:</strong> All student completion percentages, module bars, Prep Pack estimates, and 200-student class readiness donuts derive purely from live state (<code className="rounded bg-[var(--surface-muted)] px-1 py-0.5 text-[13px]">utils/progress.js</code>), excluding drafts, hidden modules, deleted items, and other courses from required denominators.
+          </li>
+          <li>
+            <strong>Connected Prep Pack &amp; Version Awareness:</strong> Student progress highlights the next unfinished required preparation reading with estimated time remaining, and surfaces an <code className="rounded bg-[var(--surface-muted)] px-1 py-0.5 text-[13px]">Updated since you completed this material</code> notice in Resource Passport whenever a completed item is replaced with a newer version.
+          </li>
+          <li>
+            <strong>Class Readiness &amp; Freshness Accountability:</strong> Professors inspect mutually exclusive cohort readiness (<code className="rounded bg-[var(--surface-muted)] px-1 py-0.5 text-[13px]">All required complete</code> + <code className="rounded bg-[var(--surface-muted)] px-1 py-0.5 text-[13px]">Partially complete</code> + <code className="rounded bg-[var(--surface-muted)] px-1 py-0.5 text-[13px]">No recorded completion</code> = 200), drill down to any individual student&apos;s read-only view, and track revision-specific student acknowledgements and pre-correction downloads after publishing a Freshness Layer update.
           </li>
         </ul>
       </section>
