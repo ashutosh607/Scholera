@@ -12,20 +12,19 @@ import {
   Minimize2,
 } from "lucide-react";
 import { Drawer } from "@/components/common/Drawer";
-import { FileTile, getFileTypeLabel } from "@/components/common/FileTile";
+import { FileTile } from "@/components/common/FileTile";
 import { FreshnessNotice } from "@/components/freshness/FreshnessNotice";
 import { Button } from "@/components/ui/button";
-import { useCourseFlow } from "@/store/CourseFlowContext";
+import { useCourseFlow } from "@/store/useCourseFlow";
 import { getFileBlob } from "@/services/fileStorage";
 import { createSeededResourceBlob } from "@/utils/samplePdf";
-import { formatTimestamp } from "@/utils/format";
+import { formatTimestamp, getFileTypeLabel } from "@/utils/format";
 
-export function ResourcePassport({
-  open,
-  onClose,
+function ResourcePassportBody({
   resource,
+  onClose,
   onSelectResource,
-  orderedResources = [],
+  orderedResources,
   onOpenAnnouncement,
 }) {
   const {
@@ -44,23 +43,10 @@ export function ResourcePassport({
   const [readingMode, setReadingMode] = useState(false);
 
   useEffect(() => {
-    setPreviewUrl((prev) => {
-      if (prev) URL.revokeObjectURL(prev);
-      return null;
-    });
-    setPreviewText(null);
-    setPreviewLoaded(false);
-    setLoadingPreview(false);
-    setReadingMode(false);
-  }, [resource?.id, resource?.version]);
-
-  useEffect(() => {
     return () => {
       if (previewUrl) URL.revokeObjectURL(previewUrl);
     };
   }, [previewUrl]);
-
-  if (!resource) return null;
 
   const moduleObj = state.modules.find((m) => m.id === resource.moduleId);
   const linkedFacts = getLinkedFactsForEntity("resource", resource.id);
@@ -84,7 +70,10 @@ export function ResourcePassport({
       : null;
 
   const canPreviewPdf = resource.fileType === "pdf" || resource.fileType === "lab";
-  const canPreviewCode = resource.fileType === "code";
+  const canPreviewText =
+    resource.fileType === "code" ||
+    resource.fileType === "slides" ||
+    Boolean(resource.mediaUnavailable);
 
   const resolveBlob = async () => {
     if (resource.hasLocalBlob) {
@@ -98,7 +87,7 @@ export function ResourcePassport({
     setLoadingPreview(true);
     try {
       const blob = await resolveBlob();
-      if (canPreviewCode) {
+      if (canPreviewText) {
         const text = await blob.text();
         setPreviewText(text);
       } else {
@@ -118,7 +107,9 @@ export function ResourcePassport({
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = resource.originalFilename || `${resource.title}.pdf`;
+    a.download = resource.mediaUnavailable
+      ? `${resource.originalFilename}.transcript.txt`
+      : resource.originalFilename || `${resource.title}.pdf`;
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -127,7 +118,7 @@ export function ResourcePassport({
 
   return (
     <Drawer
-      open={open}
+      open
       onClose={onClose}
       title={resource.title}
       subtitle={`${
@@ -139,10 +130,10 @@ export function ResourcePassport({
       headerBadge={
         <div className="flex flex-wrap items-center gap-2">
           <FileTile type={resource.fileType} size="sm" />
-          <span className="font-code text-xs text-[var(--muted)]">
+          <span className="text-xs text-[var(--muted)] break-all">
             {resource.originalFilename}
           </span>
-          <span className="rounded-[var(--radius-sm)] bg-[var(--surface-muted)] px-2 py-0.5 text-xs font-medium text-[var(--ink)]">
+          <span className="rounded-[var(--radius-sm)] bg-[var(--surface)] border border-[var(--border)] px-2 py-0.5 text-xs font-medium text-[var(--ink)] tabular-nums">
             {getFileTypeLabel(resource.fileType)} · {resource.size}
           </span>
           {resource.required && (
@@ -177,7 +168,7 @@ export function ResourcePassport({
 
           <div className="flex flex-wrap items-center gap-2">
             <Button
-              variant={isCompleted ? "teal" : "outline"}
+              variant={isCompleted ? "success" : "outline"}
               size="sm"
               onClick={() => toggleComplete(resource.id)}
               aria-pressed={isCompleted}
@@ -221,13 +212,13 @@ export function ResourcePassport({
 
         {/* Version update notice if file was replaced */}
         {resource.version > 1 && (
-          <div className="rounded-[var(--radius-md)] border border-[var(--teal)]/25 bg-[var(--sage)]/65 p-3.5 text-sm">
-            <div className="flex items-center justify-between gap-2 font-semibold text-[var(--teal)]">
+          <div className="rounded-[var(--radius-md)] border border-[var(--success)]/25 bg-[var(--success-bg)] p-3.5 text-sm">
+            <div className="flex items-center justify-between gap-2 font-semibold text-[var(--success)]">
               <span className="flex items-center gap-1.5">
                 <History className="h-4 w-4" aria-hidden="true" />
                 <span>Updated file · Version {resource.version}</span>
               </span>
-              <span className="text-xs font-normal text-[var(--muted)]">
+              <span className="text-xs font-normal text-[var(--muted)] tabular-nums">
                 {formatTimestamp(resource.updatedAt)}
               </span>
             </div>
@@ -260,10 +251,14 @@ export function ResourcePassport({
             <>
               <Button onClick={handleDownload}>
                 <Download className="h-4 w-4" aria-hidden="true" />
-                <span>Download ({resource.size})</span>
+                <span>
+                  {resource.mediaUnavailable
+                    ? "Download transcript (.txt)"
+                    : `Download (${resource.size})`}
+                </span>
               </Button>
 
-              {(canPreviewPdf || canPreviewCode) && !previewLoaded && (
+              {(canPreviewPdf || canPreviewText) && !previewLoaded && (
                 <Button
                   variant="outline"
                   onClick={handleLoadPreview}
@@ -275,7 +270,9 @@ export function ResourcePassport({
                       ? "Loading preview..."
                       : canPreviewPdf
                       ? "Preview PDF"
-                      : "Preview code"}
+                      : resource.mediaUnavailable
+                      ? "View transcript"
+                      : "Preview file"}
                   </span>
                 </Button>
               )}
@@ -303,10 +300,20 @@ export function ResourcePassport({
           )}
         </div>
 
+        {/* Explicit unavailable media notice instead of fake playback */}
+        {resource.mediaUnavailable && (
+          <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface-muted)] p-4 text-sm text-[var(--muted)]">
+            <strong className="font-semibold text-[var(--ink)]">
+              Video media unavailable in local prototype:
+            </strong>{" "}
+            This demo does not bundle full MP4 recordings. You can read or download the text transcript above.
+          </div>
+        )}
+
         {/* On-demand preview area */}
         {previewLoaded && previewUrl && (
           <div className="overflow-hidden rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface-muted)]">
-            <div className="flex items-center justify-between border-b border-[var(--border)] bg-[var(--canvas)] px-3 py-2 text-xs text-[var(--muted)]">
+            <div className="flex items-center justify-between border-b border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-xs text-[var(--muted)]">
               <span>Original PDF preview (unchanged · Version {resource.version})</span>
               <a
                 href={previewUrl}
@@ -339,34 +346,33 @@ export function ResourcePassport({
 
         {previewLoaded && previewText !== null && (
           <div className="overflow-hidden rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface-muted)]">
-            <div className="border-b border-[var(--border)] bg-[var(--canvas)] px-3 py-2 font-code text-xs text-[var(--muted)]">
+            <div className="border-b border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--muted)]">
               {resource.originalFilename}
             </div>
-            <pre className="max-h-[360px] overflow-auto p-4 font-code text-xs leading-relaxed text-[var(--ink)]">
+            <pre className="max-h-[360px] overflow-auto p-4 text-xs leading-relaxed text-[var(--ink)] whitespace-pre-wrap">
               {previewText}
             </pre>
           </div>
         )}
 
-        {!canPreviewPdf && !canPreviewCode && !resource.externalUrl && (
+        {!canPreviewPdf && !canPreviewText && !resource.externalUrl && (
           <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface-muted)] p-4 text-sm text-[var(--muted)]">
             Inline preview is not available for{" "}
             <span className="font-medium text-[var(--ink)]">
               {getFileTypeLabel(resource.fileType)}
             </span>{" "}
             files in the browser. Use <strong>Download</strong> above to open{" "}
-            <span className="font-code text-xs">{resource.originalFilename}</span> locally.
+            <span className="text-xs font-medium">{resource.originalFilename}</span> locally.
           </div>
         )}
 
-        {/* Resource Passport Metadata */}
         {!readingMode && (
-          <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--canvas)]/60 p-4">
+          <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface-muted)] p-4">
             <h3 className="text-sm font-semibold text-[var(--ink)]">Resource Passport</h3>
             <dl className="mt-3 grid grid-cols-1 gap-x-4 gap-y-2.5 text-sm sm:grid-cols-2">
               <div>
                 <dt className="text-xs text-[var(--muted)]">Original filename</dt>
-                <dd className="font-code text-xs text-[var(--ink)] break-all">
+                <dd className="text-xs font-medium text-[var(--ink)] break-all">
                   {resource.originalFilename}
                 </dd>
               </div>
@@ -384,7 +390,7 @@ export function ResourcePassport({
               </div>
               <div>
                 <dt className="text-xs text-[var(--muted)]">Current version</dt>
-                <dd className="text-[var(--ink)]">Version {resource.version}</dd>
+                <dd className="text-[var(--ink)] tabular-nums">Version {resource.version}</dd>
               </div>
             </dl>
 
@@ -443,5 +449,27 @@ export function ResourcePassport({
         )}
       </div>
     </Drawer>
+  );
+}
+
+export function ResourcePassport({
+  open,
+  onClose,
+  resource,
+  onSelectResource,
+  orderedResources = [],
+  onOpenAnnouncement,
+}) {
+  if (!open || !resource) return null;
+
+  return (
+    <ResourcePassportBody
+      key={`${resource.id}-${resource.version}`}
+      resource={resource}
+      onClose={onClose}
+      onSelectResource={onSelectResource}
+      orderedResources={orderedResources}
+      onOpenAnnouncement={onOpenAnnouncement}
+    />
   );
 }

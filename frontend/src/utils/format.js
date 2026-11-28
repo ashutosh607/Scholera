@@ -1,44 +1,63 @@
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
+/**
+ * Parse a YYYY-MM-DD prefix safely without local timezone day shifts.
+ */
+function parseDateParts(isoString) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(isoString || "");
+  if (!match) return null;
+  return {
+    year: Number(match[1]),
+    monthIndex: Number(match[2]) - 1,
+    day: Number(match[3]),
+  };
+}
+
 export function formatFactDate(isoDate) {
   if (!isoDate) return "";
-  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(isoDate);
-  if (match) {
-    const year = Number(match[1]);
-    const month = MONTHS[Number(match[2]) - 1] || match[2];
-    const day = Number(match[3]);
-    return `${day} ${month} ${year}`;
+  const parts = parseDateParts(isoDate);
+  if (parts) {
+    const month = MONTHS[parts.monthIndex] || "";
+    return `${parts.day} ${month} ${parts.year}`;
   }
   const d = new Date(isoDate);
   if (Number.isNaN(d.getTime())) return isoDate;
-  return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
 }
 
 export function formatShortDate(isoDate) {
   if (!isoDate) return "";
-  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(isoDate);
-  if (match) {
-    const month = MONTHS[Number(match[2]) - 1] || match[2];
-    const day = Number(match[3]);
-    return `${day} ${month}`;
+  const parts = parseDateParts(isoDate);
+  if (parts) {
+    const month = MONTHS[parts.monthIndex] || "";
+    return `${parts.day} ${month}`;
   }
   const d = new Date(isoDate);
   if (Number.isNaN(d.getTime())) return isoDate;
-  return `${d.getDate()} ${MONTHS[d.getMonth()]}`;
+  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`;
 }
 
 export function formatTimestamp(isoString) {
-  if (!isoString) return "";
-  const d = new Date(isoString);
-  if (Number.isNaN(d.getTime())) return isoString;
-  return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+  return formatFactDate(isoString);
 }
 
 export function formatFileSize(bytes) {
-  if (!bytes || bytes <= 0) return "0 KB";
+  if (!bytes || bytes <= 0) return "0 B";
   if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+export function getFileTypeLabel(type) {
+  const labels = {
+    pdf: "PDF",
+    slides: "Slides",
+    video: "Video",
+    code: "Code",
+    lab: "Lab",
+    reference: "Reference",
+  };
+  return labels[type] || "File";
 }
 
 export function inferFileTypeFromName(filename) {
@@ -76,10 +95,6 @@ export function cleanTitleFromFilename(filename) {
     .trim();
 }
 
-/**
- * Simple rule-based keyword match between a filename and existing course modules.
- * Not AI — deterministic token overlap.
- */
 export function suggestModuleForFilename(filename, modules) {
   if (!filename || !modules?.length) return null;
   const tokens = filename

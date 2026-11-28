@@ -43,7 +43,7 @@ export function Drawer({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-[#302C28]/35"
+      className="fixed inset-0 z-50 flex justify-end bg-[#172B4D]/35"
       role="dialog"
       aria-modal="true"
       aria-labelledby="drawer-title"
@@ -61,12 +61,12 @@ export function Drawer({
         )}
         style={{ boxShadow: "var(--shadow-overlay)" }}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-[var(--border)] bg-[var(--canvas)]/60 px-5 py-4">
+        <div className="flex items-start justify-between gap-4 border-b border-[var(--border)] bg-[var(--surface-muted)] px-5 py-4">
           <div className="min-w-0">
             {headerBadge && <div className="mb-1.5">{headerBadge}</div>}
             <h2
               id="drawer-title"
-              className="font-editorial text-[22px] font-semibold leading-snug text-[var(--ink)] break-words"
+              className="text-[21px] font-semibold leading-snug tracking-tight text-[var(--ink)] break-words"
             >
               {title}
             </h2>
@@ -80,7 +80,7 @@ export function Drawer({
             type="button"
             onClick={onClose}
             aria-label="Close panel"
-            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-sm)] text-[var(--muted)] hover:bg-[var(--surface-muted)] hover:text-[var(--ink)] cursor-pointer"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-sm)] text-[var(--muted)] hover:bg-[var(--selected)] hover:text-[var(--ink)] cursor-pointer"
           >
             <X className="h-5 w-5" strokeWidth={1.85} />
           </button>
@@ -89,7 +89,7 @@ export function Drawer({
         <div className="flex-1 overflow-y-auto px-5 py-5">{children}</div>
 
         {footer && (
-          <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-[var(--border)] bg-[var(--canvas)] px-5 py-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-[var(--border)] bg-[var(--surface-muted)] px-5 py-3.5">
             {footer}
           </div>
         )}

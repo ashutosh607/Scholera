@@ -27,6 +27,7 @@ export function AnnouncementItem({
   isRead = false,
   isAcknowledged = false,
   linkedResources = [],
+  unavailableResourceCount = 0,
   linkedFacts = [],
   prepPack = null,
   onToggleRead,
@@ -92,10 +93,10 @@ export function AnnouncementItem({
       </div>
 
       {/* Title & Original Message (immutable wording preserved) */}
-      <h3 className="mt-2 font-editorial text-[19px] font-semibold leading-snug text-[var(--ink)]">
+      <h3 className="mt-2 text-[18px] font-semibold leading-snug tracking-tight text-[var(--ink)]">
         {announcement.title}
       </h3>
-      <p className="mt-1.5 whitespace-pre-line text-[15px] leading-relaxed text-[var(--ink)]">
+      <p className="mt-1.5 max-w-[68ch] whitespace-pre-line text-[15px] leading-relaxed text-[var(--ink)]">
         {announcement.message}
       </p>
 
@@ -111,13 +112,14 @@ export function AnnouncementItem({
         ))}
 
       {/* Linked Resources & Prep Pack */}
-      {(linkedResources.length > 0 || prepPack) && (
+      {(linkedResources.length > 0 || unavailableResourceCount > 0 || prepPack) && (
         <div className="mt-3 flex flex-wrap items-center gap-2">
           {prepPack && onOpenPrepPack && (
             <Button
-              variant="teal"
+              variant="secondary"
               size="sm"
               onClick={() => onOpenPrepPack(prepPack)}
+              className="border-[var(--primary)]/25 bg-[var(--selected)] text-[var(--primary)]"
             >
               <span>Open Prep Pack: {prepPack.title}</span>
             </Button>
@@ -127,12 +129,20 @@ export function AnnouncementItem({
               key={res.id}
               type="button"
               onClick={() => onOpenResource?.(res)}
-              className="inline-flex min-h-9 items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--canvas)] px-2.5 py-1 text-xs font-medium text-[var(--ink)] hover:border-[var(--border-control)] hover:bg-[var(--selected)]/60 cursor-pointer"
+              className="inline-flex min-h-9 items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-muted)] px-2.5 py-1 text-xs font-medium text-[var(--ink)] hover:border-[var(--border-control)] hover:bg-[var(--selected)] cursor-pointer"
             >
               <FileTile type={res.fileType} size="sm" className="h-6 w-6" />
               <span>{res.title}</span>
             </button>
           ))}
+          {unavailableResourceCount > 0 && (
+            <span className="inline-flex min-h-9 items-center rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-muted)] px-2.5 py-1 text-xs text-[var(--muted)]">
+              {unavailableResourceCount}{" "}
+              {unavailableResourceCount === 1
+                ? "linked material is no longer available"
+                : "linked materials are no longer available"}
+            </span>
+          )}
         </div>
       )}
 
@@ -151,7 +161,7 @@ export function AnnouncementItem({
 
             {announcement.requiresAcknowledgement && (
               <Button
-                variant={isAcknowledged ? "teal" : "outline"}
+                variant={isAcknowledged ? "success" : "outline"}
                 size="xs"
                 onClick={() => onToggleAcknowledge?.(announcement.id)}
                 aria-pressed={isAcknowledged}
@@ -164,17 +174,12 @@ export function AnnouncementItem({
         ) : (
           <div className="flex w-full flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted)]">
             <div className="flex flex-wrap items-center gap-3">
-              <span className="inline-flex items-center gap-1 text-[var(--teal)] font-medium">
+              <span className="inline-flex items-center gap-1 text-[var(--primary)] font-medium">
                 <Users className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>
                   {announcement.audienceCount || 200} students with access (demo simulation)
                 </span>
               </span>
-              {announcement.simulatedStats?.opened !== undefined && (
-                <span>
-                  Simulated opens: {announcement.simulatedStats.opened}/{announcement.audienceCount || 200}
-                </span>
-              )}
             </div>
 
             {isDraft && onEditDraft && (

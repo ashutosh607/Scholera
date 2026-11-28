@@ -1,17 +1,21 @@
+import { useEffect, useRef, useState } from "react";
 import {
   Bookmark,
   CheckCircle2,
   Download,
+  Edit3,
   ExternalLink,
   FilePenLine,
+  MoreHorizontal,
   RefreshCw,
   Trash2,
   Eye,
   EyeOff,
 } from "lucide-react";
-import { FileTile, getFileTypeLabel } from "@/components/common/FileTile";
+import { FileTile } from "@/components/common/FileTile";
 import { FreshnessNotice } from "@/components/freshness/FreshnessNotice";
 import { Button } from "@/components/ui/button";
+import { getFileTypeLabel } from "@/utils/format";
 import { cn } from "@/lib/utils";
 
 export function ResourceRow({
@@ -24,8 +28,8 @@ export function ResourceRow({
   onOpen,
   onDownload,
   onToggleBookmark,
-  // Professor handlers
   onCorrectFact,
+  onEditResource,
   onReplaceFile,
   onTogglePublish,
   onToggleRequired,
@@ -33,6 +37,26 @@ export function ResourceRow({
 }) {
   const isDraft = resource.status === "draft";
   const primaryFactItem = linkedFacts[0] || null;
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const handlePointerDown = (e) => {
+      if (menuRef.current && !menuRef.current.contains(e.target)) {
+        setMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    };
+    document.addEventListener("mousedown", handlePointerDown);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [menuOpen]);
 
   return (
     <div
@@ -41,12 +65,11 @@ export function ResourceRow({
         isDraft && "bg-[var(--surface-muted)]/60"
       )}
     >
-      {/* Left: File tile + title + metadata */}
       <div className="flex min-w-0 flex-1 items-start gap-3">
         <FileTile type={resource.fileType} size="md" className="mt-0.5" />
 
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
             <button
               type="button"
               onClick={() => onOpen(resource)}
@@ -56,20 +79,20 @@ export function ResourceRow({
             </button>
 
             {resource.required && (
-              <span className="inline-flex items-center rounded-[var(--radius-sm)] bg-[var(--selected)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--primary)]">
+              <span className="text-xs font-semibold text-[var(--primary)]">
                 Required
               </span>
             )}
 
             {resource.version > 1 && (
-              <span className="inline-flex items-center rounded-[var(--radius-sm)] bg-[var(--sage)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--teal)]">
-                Updated v{resource.version}
+              <span className="text-xs font-medium text-[var(--success)] tabular-nums">
+                · Updated v{resource.version}
               </span>
             )}
 
             {resource.isNew && role === "student" && !isDraft && (
-              <span className="inline-flex items-center rounded-[var(--radius-sm)] border border-[var(--teal)]/25 bg-[var(--sage)]/60 px-1.5 py-0.5 text-[11px] font-medium text-[var(--teal)]">
-                New
+              <span className="text-xs font-medium text-[var(--primary)]">
+                · New
               </span>
             )}
 
@@ -80,21 +103,21 @@ export function ResourceRow({
             )}
 
             {role === "student" && isCompleted && (
-              <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--teal)]">
+              <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--success)]">
                 <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Reviewed</span>
               </span>
             )}
           </div>
 
-          <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-[var(--muted)]">
-            <span className="font-code text-xs">{resource.originalFilename}</span>
+          <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px] text-[var(--muted)]">
+            <span className="text-xs break-all">{resource.originalFilename}</span>
             <span aria-hidden="true">·</span>
             <span>{getFileTypeLabel(resource.fileType)}</span>
             {resource.size && (
               <>
                 <span aria-hidden="true">·</span>
-                <span>{resource.size}</span>
+                <span className="tabular-nums">{resource.size}</span>
               </>
             )}
             {moduleName && (
@@ -117,8 +140,7 @@ export function ResourceRow({
         </div>
       </div>
 
-      {/* Right: Actions */}
-      <div className="flex flex-wrap items-center gap-1.5 sm:shrink-0">
+      <div className="flex flex-wrap items-center gap-1.5 sm:shrink-0 sm:justify-end">
         {role === "student" ? (
           <>
             <button
@@ -127,7 +149,7 @@ export function ResourceRow({
               aria-label={isBookmarked ? `Remove ${resource.title} from saved` : `Save ${resource.title}`}
               aria-pressed={isBookmarked}
               className={cn(
-                "inline-flex h-10 w-10 items-center justify-center rounded-[var(--radius-sm)] border transition-colors duration-120 cursor-pointer",
+                "inline-flex h-11 w-11 sm:h-10 sm:w-10 items-center justify-center rounded-[var(--radius-sm)] border transition-colors duration-120 cursor-pointer",
                 isBookmarked
                   ? "border-[var(--primary)]/30 bg-[var(--selected)] text-[var(--primary)]"
                   : "border-transparent text-[var(--muted)] hover:bg-[var(--surface-muted)] hover:text-[var(--ink)]"
@@ -146,13 +168,7 @@ export function ResourceRow({
               onClick={() => onOpen(resource)}
               className="min-h-10"
             >
-              {resource.externalUrl ? (
-                <>
-                  <span>Details</span>
-                </>
-              ) : (
-                <span>Open</span>
-              )}
+              <span>{resource.externalUrl ? "Details" : "Open"}</span>
             </Button>
 
             {resource.externalUrl ? (
@@ -172,10 +188,10 @@ export function ResourceRow({
                 size="sm"
                 onClick={() => onDownload?.(resource)}
                 aria-label={`Download ${resource.title} (${resource.size})`}
-                className="min-h-10 text-[var(--teal)] hover:bg-[var(--sage)]/60"
+                className="min-h-10 text-[var(--primary)] hover:bg-[var(--selected)]"
               >
                 <Download className="h-4 w-4" aria-hidden="true" />
-                <span>Download</span>
+                <span>{resource.mediaUnavailable ? "Transcript" : "Download"}</span>
               </Button>
             )}
           </>
@@ -196,16 +212,6 @@ export function ResourceRow({
             <Button
               variant="outline"
               size="sm"
-              onClick={() => onToggleRequired?.(resource)}
-              className="min-h-9"
-              title="Toggle Required or Optional"
-            >
-              {resource.required ? "Set Optional" : "Set Required"}
-            </Button>
-
-            <Button
-              variant="outline"
-              size="sm"
               onClick={() => onReplaceFile?.(resource)}
               className="min-h-9"
             >
@@ -214,34 +220,85 @@ export function ResourceRow({
             </Button>
 
             <Button
-              variant="ghost"
+              variant="outline"
               size="sm"
-              onClick={() => onTogglePublish?.(resource)}
+              onClick={() => onEditResource?.(resource)}
               className="min-h-9"
-              title={isDraft ? "Publish to students" : "Unpublish to draft"}
+              title="Edit metadata or move to another module"
             >
-              {isDraft ? (
-                <>
-                  <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Publish</span>
-                </>
-              ) : (
-                <>
-                  <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Unpublish</span>
-                </>
-              )}
+              <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Edit / Move</span>
             </Button>
 
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              onClick={() => onDelete?.(resource)}
-              aria-label={`Delete ${resource.title}`}
-              className="min-h-9 min-w-9 text-[var(--error)] hover:bg-[var(--error-bg)]"
-            >
-              <Trash2 className="h-4 w-4" aria-hidden="true" />
-            </Button>
+            {/* Accessible More menu for secondary professor actions */}
+            <div ref={menuRef} className="relative">
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                onClick={() => setMenuOpen((v) => !v)}
+                aria-haspopup="menu"
+                aria-expanded={menuOpen}
+                aria-label={`More actions for ${resource.title}`}
+                className="min-h-9 min-w-9 border border-transparent hover:border-[var(--border)]"
+              >
+                <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
+              </Button>
+
+              {menuOpen && (
+                <div
+                  role="menu"
+                  aria-label={`Actions for ${resource.title}`}
+                  className="absolute right-0 top-full z-20 mt-1 w-48 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] py-1"
+                  style={{ boxShadow: "var(--shadow-overlay)" }}
+                >
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      onToggleRequired?.(resource);
+                    }}
+                    className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-[var(--ink)] hover:bg-[var(--surface-muted)] cursor-pointer"
+                  >
+                    <span>{resource.required ? "Set as optional" : "Set as required"}</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      onTogglePublish?.(resource);
+                    }}
+                    className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-[var(--ink)] hover:bg-[var(--surface-muted)] cursor-pointer"
+                  >
+                    {isDraft ? (
+                      <>
+                        <Eye className="h-4 w-4 text-[var(--muted)]" aria-hidden="true" />
+                        <span>Publish to students</span>
+                      </>
+                    ) : (
+                      <>
+                        <EyeOff className="h-4 w-4 text-[var(--muted)]" aria-hidden="true" />
+                        <span>Unpublish to draft</span>
+                      </>
+                    )}
+                  </button>
+                  <div className="my-1 border-t border-[var(--border)]" />
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      onDelete?.(resource);
+                    }}
+                    className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-[var(--error)] hover:bg-[var(--error-bg)] cursor-pointer"
+                  >
+                    <Trash2 className="h-4 w-4" aria-hidden="true" />
+                    <span>Delete resource</span>
+                  </button>
+                </div>
+              )}
+            </div>
           </>
         )}
       </div>

@@ -42,7 +42,7 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#302C28]/40 p-0 sm:p-4"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#172B4D]/35 p-0 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="modal-title"
@@ -64,7 +64,7 @@ export function Modal({
           <div className="min-w-0">
             <h2
               id="modal-title"
-              className="font-editorial text-[20px] font-semibold leading-snug text-[var(--ink)]"
+              className="text-[20px] font-semibold leading-snug tracking-tight text-[var(--ink)]"
             >
               {title}
             </h2>
@@ -85,7 +85,7 @@ export function Modal({
         <div className="flex-1 overflow-y-auto px-5 py-4">{children}</div>
 
         {footer && (
-          <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-[var(--border)] bg-[var(--canvas)]/60 px-5 py-3.5">
+          <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-[var(--border)] bg-[var(--surface-muted)] px-5 py-3.5">
             {footer}
           </div>
         )}

@@ -28,7 +28,7 @@ export function Tabs({ tabs, activeTab, onChange, ariaLabel = "View options", cl
       role="tablist"
       aria-label={ariaLabel}
       className={cn(
-        "flex items-center gap-1 overflow-x-auto border-b border-[var(--border)]",
+        "flex items-center gap-2 overflow-x-auto border-b border-[var(--border)]",
         className
       )}
     >
@@ -47,9 +47,9 @@ export function Tabs({ tabs, activeTab, onChange, ariaLabel = "View options", cl
             onClick={() => onChange(tab.id)}
             onKeyDown={(e) => handleKeyDown(e, index)}
             className={cn(
-              "relative inline-flex min-h-11 shrink-0 items-center gap-2 px-3.5 py-2 text-[15px] font-medium transition-colors duration-120 cursor-pointer",
+              "relative inline-flex min-h-11 shrink-0 items-center gap-1.5 px-3 py-2 text-[14px] font-medium transition-colors duration-120 cursor-pointer",
               isActive
-                ? "text-[var(--primary)]"
+                ? "font-semibold text-[var(--primary)]"
                 : "text-[var(--muted)] hover:text-[var(--ink)]"
             )}
           >
@@ -57,13 +57,11 @@ export function Tabs({ tabs, activeTab, onChange, ariaLabel = "View options", cl
             {typeof tab.count === "number" && (
               <span
                 className={cn(
-                  "rounded-[var(--radius-sm)] px-1.5 py-0.5 text-xs font-medium",
-                  isActive
-                    ? "bg-[var(--selected)] text-[var(--primary)]"
-                    : "bg-[var(--surface-muted)] text-[var(--muted)]"
+                  "tabular-nums",
+                  isActive ? "text-[var(--primary)]" : "text-[var(--muted)]"
                 )}
               >
-                {tab.count}
+                ({tab.count})
               </span>
             )}
             {isActive && (

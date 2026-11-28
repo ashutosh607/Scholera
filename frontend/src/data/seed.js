@@ -1,3 +1,6 @@
+import { createSeededResourceBlob } from "@/utils/samplePdf";
+import { formatFileSize } from "@/utils/format";
+
 const MODULE_TOPICS = [
   { num: 1, title: "Introduction to DSA", obj: "Analyze time and space complexity using asymptotic notation." },
   { num: 2, title: "Arrays and Strings", obj: "Master contiguous memory indexing, two-pointer, and sliding window patterns." },
@@ -17,15 +20,35 @@ const MODULE_TOPICS = [
 ];
 
 const RESOURCE_TEMPLATES = [
-  { suffix: "Lecture Notes", fileType: "pdf", ext: "pdf", size: "1.8 MB", sizeBytes: 1887436, required: true, est: 15 },
-  { suffix: "Lecture Slides", fileType: "slides", ext: "pptx", size: "3.2 MB", sizeBytes: 3355443, required: true, est: 12 },
-  { suffix: "Code Implementation", fileType: "code", ext: "cpp", size: "14 KB", sizeBytes: 14336, required: false, est: 10 },
-  { suffix: "Practice Problems", fileType: "pdf", ext: "pdf", size: "540 KB", sizeBytes: 552960, required: true, est: 20 },
-  { suffix: "Guided Walkthrough", fileType: "video", ext: "mp4", size: "16.4 MB", sizeBytes: 17196646, required: false, est: 12 },
-  { suffix: "Lab Exercises", fileType: "lab", ext: "pdf", size: "780 KB", sizeBytes: 798720, required: true, est: 25 },
-  { suffix: "Complexity Cheat Sheet", fileType: "pdf", ext: "pdf", size: "410 KB", sizeBytes: 419840, required: false, est: 8 },
-  { suffix: "Visualgo Reference", fileType: "reference", ext: "url", size: "Web link", sizeBytes: 0, required: false, est: 10 },
+  { suffix: "Lecture Notes", fileType: "pdf", ext: "pdf", required: true, est: 15 },
+  { suffix: "Lecture Slides", fileType: "slides", ext: "txt", required: true, est: 12 },
+  { suffix: "Code Implementation", fileType: "code", ext: "cpp", required: false, est: 10 },
+  { suffix: "Practice Problems", fileType: "pdf", ext: "pdf", required: true, est: 20 },
+  { suffix: "Guided Walkthrough", fileType: "video", ext: "mp4", required: false, est: 12, mediaUnavailable: true },
+  { suffix: "Lab Exercises", fileType: "lab", ext: "pdf", required: true, est: 25 },
+  { suffix: "Complexity Cheat Sheet", fileType: "pdf", ext: "pdf", required: false, est: 8 },
+  { suffix: "Visualgo Reference", fileType: "reference", ext: "url", required: false, est: 10 },
 ];
+
+function withActualBlobSize(resource) {
+  if (resource.externalUrl) {
+    return { ...resource, size: "Web link", sizeBytes: 0 };
+  }
+  if (resource.mediaUnavailable) {
+    const transcriptBlob = createSeededResourceBlob(resource);
+    return {
+      ...resource,
+      size: `Transcript ${formatFileSize(transcriptBlob.size)} (video unavailable locally)`,
+      sizeBytes: transcriptBlob.size,
+    };
+  }
+  const blob = createSeededResourceBlob(resource);
+  return {
+    ...resource,
+    size: formatFileSize(blob.size),
+    sizeBytes: blob.size,
+  };
+}
 
 function buildSeededModulesAndResources() {
   const modules = [];
@@ -45,8 +68,7 @@ function buildSeededModulesAndResources() {
     });
 
     if (topic.num === 8) {
-      // Custom flagship module 08: AVL Trees (8 published + 1 draft)
-      resources.push(
+      const week8Items = [
         {
           id: "res-avl-notes",
           courseId: "cs201",
@@ -55,8 +77,6 @@ function buildSeededModulesAndResources() {
           title: "AVL Tree Lecture Notes",
           originalFilename: "Lecture_17.pdf",
           fileType: "pdf",
-          size: "2.4 MB",
-          sizeBytes: 2516582,
           required: true,
           status: "published",
           version: 2,
@@ -77,16 +97,15 @@ function buildSeededModulesAndResources() {
           title: "Rotation Demonstration Walkthrough",
           originalFilename: "AVL_Rotations_Walkthrough.mp4",
           fileType: "video",
-          size: "18.5 MB",
-          sizeBytes: 19398656,
           required: false,
           status: "published",
           version: 1,
+          mediaUnavailable: true,
           estimatedMinutes: 12,
           whyItMatters: "Step-by-step visual trace of LL, RR, LR, and RL rebalancing.",
-          description: "Instructor-narrated animation of tree rotations with captions and transcript.",
+          description: "Instructor-narrated animation of tree rotations. Video binary is not bundled in this offline demo; text transcript is available.",
           tags: ["avl", "rotations", "video", "walkthrough"],
-          accessibleFormats: ["Captions (VTT)", "Text transcript"],
+          accessibleFormats: ["Text transcript"],
           updatedAt: "2026-11-22T11:00:00Z",
           isNew: false,
         },
@@ -98,8 +117,6 @@ function buildSeededModulesAndResources() {
           title: "Lab 7 — Tree Traversal Handout",
           originalFilename: "Lab_7_Handout.pdf",
           fileType: "lab",
-          size: "840 KB",
-          sizeBytes: 860160,
           required: true,
           status: "published",
           version: 1,
@@ -109,7 +126,7 @@ function buildSeededModulesAndResources() {
           tags: ["lab 7", "avl", "tree traversal", "handout", "week 8"],
           accessibleFormats: ["Tagged PDF"],
           updatedAt: "2026-11-18T10:00:00Z",
-          isNew: true,
+          isNew: false,
         },
         {
           id: "res-avl-practice",
@@ -119,17 +136,15 @@ function buildSeededModulesAndResources() {
           title: "AVL Rotation Practice Questions",
           originalFilename: "AVL_Practice_Problems.pdf",
           fileType: "pdf",
-          size: "620 KB",
-          sizeBytes: 634880,
           required: true,
           status: "published",
           version: 1,
           estimatedMinutes: 10,
-          whyItMatters: "Short self-check exercises to complete before Monday's lecture.",
+          whyItMatters: "Short self-check exercises for AVL rotation tracing.",
           description: "Six balance-factor tracing problems with final answer keys.",
           tags: ["avl", "practice", "questions", "prep"],
           updatedAt: "2026-11-24T08:00:00Z",
-          isNew: true,
+          isNew: false,
         },
         {
           id: "res-avl-slides",
@@ -137,15 +152,13 @@ function buildSeededModulesAndResources() {
           moduleId: modId,
           order: 5,
           title: "AVL Trees & Balance Invariants Slides",
-          originalFilename: "Week08_AVL_Slides.pptx",
+          originalFilename: "Week08_AVL_Slides_Outline.txt",
           fileType: "slides",
-          size: "3.6 MB",
-          sizeBytes: 3774873,
           required: false,
           status: "published",
           version: 1,
           estimatedMinutes: 15,
-          description: "In-class slide deck covering height-balanced trees and amortized cost.",
+          description: "In-class slide outline covering height-balanced trees and amortized cost.",
           tags: ["avl", "slides", "week 8"],
           updatedAt: "2026-11-17T09:00:00Z",
           isNew: false,
@@ -158,8 +171,6 @@ function buildSeededModulesAndResources() {
           title: "AVL Insertion & Rotation Starter Code",
           originalFilename: "avl_starter.cpp",
           fileType: "code",
-          size: "12 KB",
-          sizeBytes: 12288,
           required: false,
           status: "published",
           version: 1,
@@ -177,8 +188,6 @@ function buildSeededModulesAndResources() {
           title: "Extra Tree Balancing Examples",
           originalFilename: "Extra_Tree_Examples.pdf",
           fileType: "pdf",
-          size: "920 KB",
-          sizeBytes: 942080,
           required: false,
           status: "published",
           version: 1,
@@ -196,8 +205,6 @@ function buildSeededModulesAndResources() {
           title: "Interactive AVL Tree Visualizer Reference",
           originalFilename: "AVL_Visualizer_Link.url",
           fileType: "reference",
-          size: "Web link",
-          sizeBytes: 0,
           required: false,
           status: "published",
           version: 1,
@@ -208,7 +215,6 @@ function buildSeededModulesAndResources() {
           updatedAt: "2026-11-16T09:00:00Z",
           isNew: false,
         },
-        // Draft resource hidden from students
         {
           id: "res-avl-draft",
           courseId: "cs201",
@@ -217,8 +223,6 @@ function buildSeededModulesAndResources() {
           title: "Lab 7 Grading Rubric (Draft)",
           originalFilename: "Lab_7_Rubric_Draft.pdf",
           fileType: "pdf",
-          size: "310 KB",
-          sizeBytes: 317440,
           required: false,
           status: "draft",
           version: 1,
@@ -227,68 +231,71 @@ function buildSeededModulesAndResources() {
           tags: ["lab 7", "rubric", "draft"],
           updatedAt: "2026-11-26T16:00:00Z",
           isNew: false,
-        }
-      );
+        },
+      ];
+      week8Items.forEach((item) => resources.push(withActualBlobSize(item)));
       return;
     }
 
-    // Standard 8 materials for each of the remaining 14 modules
     RESOURCE_TEMPLATES.forEach((tpl, idx) => {
       const slug = topic.title.replace(/[^a-zA-Z0-9]+/g, "_");
       const resId = `res-cs201-m${String(topic.num).padStart(2, "0")}-${idx + 1}`;
-      const isGraphNew = topic.num === 14 && (idx === 0 || idx === 5);
+      const isGraphNew = topic.num === 14 && (idx === 0 || idx === 3 || idx === 5);
 
-      resources.push({
-        id: resId,
-        courseId: "cs201",
-        moduleId: modId,
-        order: idx + 1,
-        title: `${topic.title} — ${tpl.suffix}`,
-        originalFilename: `${slug}_${tpl.suffix.replace(/\s+/g, "_")}.${tpl.ext}`,
-        fileType: tpl.fileType,
-        size: tpl.size,
-        sizeBytes: tpl.sizeBytes,
-        required: tpl.required,
-        status: "published",
-        version: 1,
-        estimatedMinutes: tpl.est,
-        externalUrl: tpl.fileType === "reference" ? "https://visualgo.net/en" : undefined,
-        description: `${tpl.suffix} for ${topic.title} (Week ${topic.num}).`,
-        tags: [
-          topic.title.toLowerCase(),
-          tpl.fileType,
-          `week ${topic.num}`,
-          topic.num >= 12 ? "bfs dfs graph" : "",
-        ].filter(Boolean),
-        updatedAt: isGraphNew
-          ? "2026-11-26T10:00:00Z"
-          : `2026-10-${String(Math.min(28, topic.num + 5)).padStart(2, "0")}T10:00:00Z`,
-        isNew: isGraphNew,
-      });
+      resources.push(
+        withActualBlobSize({
+          id: resId,
+          courseId: "cs201",
+          moduleId: modId,
+          order: idx + 1,
+          title: `${topic.title} — ${tpl.suffix}`,
+          originalFilename: `${slug}_${tpl.suffix.replace(/\s+/g, "_")}.${tpl.ext}`,
+          fileType: tpl.fileType,
+          required: tpl.required,
+          status: "published",
+          version: 1,
+          mediaUnavailable: Boolean(tpl.mediaUnavailable),
+          estimatedMinutes: tpl.est,
+          externalUrl: tpl.fileType === "reference" ? "https://visualgo.net/en" : undefined,
+          description: tpl.mediaUnavailable
+            ? `Video walkthrough for ${topic.title}. Video binary is not bundled in this offline demo; transcript notes are available.`
+            : `${tpl.suffix} for ${topic.title} (Week ${topic.num}).`,
+          tags: [
+            topic.title.toLowerCase(),
+            tpl.fileType,
+            `week ${topic.num}`,
+            topic.num === 13 ? "bfs dfs breadth first search depth first search" : "",
+            topic.num === 14 ? "dijkstra kruskal shortest path mst graph" : "",
+            topic.num === 15 ? "exam preparation" : "",
+          ].filter(Boolean),
+          updatedAt: isGraphNew
+            ? "2026-11-27T10:00:00Z"
+            : `2026-10-${String(Math.min(28, topic.num + 5)).padStart(2, "0")}T10:00:00Z`,
+          isNew: isGraphNew,
+        })
+      );
     });
   });
 
-  // Add one draft module for professor testing? No, keep 15 modules = 120 published materials
-  // and add 1 draft resource in Module 15 so Drafts tab has 2 drafts total while published = 120!
-  resources.push({
-    id: "res-final-draft",
-    courseId: "cs201",
-    moduleId: "mod-cs201-15",
-    order: 9,
-    title: "Mock Final Exam Paper (Draft)",
-    originalFilename: "CS201_Mock_Final_2026.pdf",
-    fileType: "pdf",
-    size: "1.1 MB",
-    sizeBytes: 1153433,
-    required: false,
-    status: "draft",
-    version: 1,
-    estimatedMinutes: 60,
-    description: "Unpublished mock exam paper undergoing final proofread.",
-    tags: ["exam preparation", "final", "draft"],
-    updatedAt: "2026-11-27T11:00:00Z",
-    isNew: false,
-  });
+  resources.push(
+    withActualBlobSize({
+      id: "res-final-draft",
+      courseId: "cs201",
+      moduleId: "mod-cs201-15",
+      order: 9,
+      title: "Mock Final Exam Paper (Draft)",
+      originalFilename: "CS201_Mock_Final_2026.pdf",
+      fileType: "pdf",
+      required: false,
+      status: "draft",
+      version: 1,
+      estimatedMinutes: 60,
+      description: "Unpublished mock exam paper undergoing final proofread.",
+      tags: ["exam preparation", "final", "draft"],
+      updatedAt: "2026-11-27T11:00:00Z",
+      isNew: false,
+    })
+  );
 
   return { modules, resources };
 }
@@ -297,8 +304,9 @@ export function createInitialSeedState() {
   const { modules, resources } = buildSeededModulesAndResources();
 
   return {
-    version: 1,
-    role: "student", // 'student' | 'professor'
+    version: 2,
+    demoDateLabel: "28 Nov 2026 · Week 14 of 15",
+    role: "student",
     activeCourseId: "cs201",
     courses: [
       {
@@ -306,7 +314,7 @@ export function createInitialSeedState() {
         code: "CS201",
         title: "Data Structures & Algorithms",
         instructor: "Prof. Sharma",
-        semester: "Semester IV",
+        semester: "Semester IV · Week 14 of 15",
         enrolledCount: 200,
       },
       {
@@ -314,7 +322,7 @@ export function createInitialSeedState() {
         code: "CS305",
         title: "Computer Networks",
         instructor: "Prof. Verma",
-        semester: "Semester IV",
+        semester: "Semester IV · Week 14 of 15",
         enrolledCount: 200,
       },
     ],
@@ -322,22 +330,53 @@ export function createInitialSeedState() {
     resources,
     prepPacks: [
       {
+        id: "pack-cs201-w14",
+        courseId: "cs201",
+        moduleId: "mod-cs201-14",
+        title: "Graph Algorithms — Shortest Paths & MST",
+        subtitle: "Prepare for Week 14 lecture · Monday 10:00 AM",
+        instructions:
+          "Review Dijkstra's relaxation invariant and attempt the two shortest-path practice problems before Monday's Week 14 lecture.",
+        resourceIds: ["res-cs201-m14-1", "res-cs201-m14-4", "res-cs201-m14-3"],
+        requiredResourceIds: ["res-cs201-m14-1", "res-cs201-m14-4"],
+        prepFactId: "fact-prep-week14",
+        estimatedMinutes: 35,
+        publishedAt: "2026-11-27T10:30:00Z",
+      },
+      {
         id: "pack-cs201-w8",
         courseId: "cs201",
         moduleId: "mod-cs201-08",
         title: "Understanding AVL Trees",
-        subtitle: "Prepare for Monday's lecture · 10:00 AM",
+        subtitle: "Week 8 preparation & Lab 7 reference",
         instructions:
-          "Read the updated AVL lecture notes and attempt the practice questions before Monday's class. Lab 7 builds directly on these rotation invariants.",
+          "Read the updated AVL lecture notes and complete the Lab 7 handout.",
         resourceIds: ["res-avl-notes", "res-avl-practice", "res-lab-7", "res-avl-examples"],
         requiredResourceIds: ["res-avl-notes", "res-avl-practice"],
         prepFactId: "fact-prep-week8",
         submissionFactId: "fact-lab7-deadline",
         estimatedMinutes: 25,
-        publishedAt: "2026-11-24T10:30:00Z",
+        publishedAt: "2026-11-18T10:30:00Z",
       },
     ],
     announcements: [
+      {
+        id: "ann-cs201-w14-prep",
+        courseId: "cs201",
+        title: "Week 14 preparation: Graph Algorithms (Dijkstra & Kruskal)",
+        message:
+          "Before Monday's 10:00 AM Week 14 lecture, please read the Graph Algorithms Lecture Notes and review the Practice Problems. Estimated preparation time is 35 minutes.",
+        category: "preparation",
+        pinned: false,
+        priority: "normal",
+        requiresAcknowledgement: false,
+        status: "published",
+        author: "Prof. Sharma",
+        publishedAt: "2026-11-27T10:35:00Z",
+        linkedResourceIds: ["res-cs201-m14-1", "res-cs201-m14-4"],
+        prepPackId: "pack-cs201-w14",
+        audienceCount: 200,
+      },
       {
         id: "ann-cs201-exam",
         courseId: "cs201",
@@ -353,43 +392,22 @@ export function createInitialSeedState() {
         publishedAt: "2026-11-25T09:00:00Z",
         linkedResourceIds: ["res-cs201-m15-1", "res-cs201-m15-7"],
         audienceCount: 200,
-        simulatedStats: { opened: 174, acknowledged: 132 },
       },
       {
-        id: "ann-cs201-w8-prep",
+        id: "ann-cs201-w8-notes",
         courseId: "cs201",
-        title: "Prepare for Monday's lecture: AVL Tree Rotations",
+        title: "Updated AVL Tree Lecture Notes (Version 2)",
         message:
-          "Before Monday's 10:00 AM session, read the updated AVL Tree Lecture Notes (v2 — page 6 diagram corrected) and complete the short practice questions. This takes about 25 minutes.",
-        category: "preparation",
-        pinned: false,
-        priority: "normal",
-        requiresAcknowledgement: false,
-        status: "published",
-        author: "Prof. Sharma",
-        publishedAt: "2026-11-24T10:35:00Z",
-        linkedResourceIds: ["res-avl-notes", "res-avl-practice"],
-        prepPackId: "pack-cs201-w8",
-        audienceCount: 200,
-        simulatedStats: { opened: 168, completed: 96 },
-      },
-      {
-        id: "ann-cs201-lab7-release",
-        courseId: "cs201",
-        title: "Lab 7 released: Tree Traversal & AVL Balancing",
-        message:
-          "Lab 7 is now available in Week 8 (AVL Trees). Please download the handout and submit your implementation by 30 Nov 2026, 11:59 PM IST.",
+          "We replaced Lecture_17.pdf with Version 2 to clarify the LR double rotation diagram on page 6. If you opened Version 1 earlier, please review Version 2.",
         category: "material",
         pinned: false,
         priority: "normal",
         requiresAcknowledgement: false,
         status: "published",
         author: "Prof. Sharma",
-        publishedAt: "2026-11-18T10:05:00Z",
-        linkedResourceIds: ["res-lab-7", "res-avl-code"],
-        linkedFactIds: ["fact-lab7-deadline"],
+        publishedAt: "2026-11-24T10:35:00Z",
+        linkedResourceIds: ["res-avl-notes"],
         audienceCount: 200,
-        simulatedStats: { opened: 190 },
       },
       {
         id: "ann-cs201-midsem-reminder",
@@ -407,7 +425,23 @@ export function createInitialSeedState() {
         linkedResourceIds: ["res-lab-7"],
         linkedFactIds: ["fact-lab7-deadline"],
         audienceCount: 200,
-        simulatedStats: { opened: 156 },
+      },
+      {
+        id: "ann-cs201-lab7-release",
+        courseId: "cs201",
+        title: "Lab 7 released: Tree Traversal & AVL Balancing",
+        message:
+          "Lab 7 is now available in Week 8 (AVL Trees). Please download the handout and submit your implementation by 30 Nov 2026, 11:59 PM IST.",
+        category: "material",
+        pinned: false,
+        priority: "normal",
+        requiresAcknowledgement: false,
+        status: "published",
+        author: "Prof. Sharma",
+        publishedAt: "2026-11-18T10:05:00Z",
+        linkedResourceIds: ["res-lab-7", "res-avl-code"],
+        linkedFactIds: ["fact-lab7-deadline"],
+        audienceCount: 200,
       },
       {
         id: "ann-cs201-draft-1",
@@ -426,7 +460,6 @@ export function createInitialSeedState() {
         audienceCount: 200,
       },
     ],
-    // Freshness Layer normalized entities
     facts: [
       {
         id: "fact-lab7-deadline",
@@ -440,15 +473,26 @@ export function createInitialSeedState() {
         updatedAt: "2026-11-18T10:00:00Z",
       },
       {
-        id: "fact-prep-week8",
+        id: "fact-prep-week14",
         courseId: "cs201",
         kind: "deadline",
-        label: "Week 8 pre-class preparation",
+        label: "Week 14 pre-class preparation",
         value: "2026-11-29",
         timeLabel: "Before 10:00 AM IST",
         timeZone: "IST",
         revision: 1,
-        updatedAt: "2026-11-24T10:30:00Z",
+        updatedAt: "2026-11-27T10:30:00Z",
+      },
+      {
+        id: "fact-prep-week8",
+        courseId: "cs201",
+        kind: "deadline",
+        label: "Week 8 pre-class preparation",
+        value: "2026-11-19",
+        timeLabel: "Before 10:00 AM IST",
+        timeZone: "IST",
+        revision: 1,
+        updatedAt: "2026-11-18T10:30:00Z",
       },
     ],
     factLinks: [
@@ -479,13 +523,17 @@ export function createInitialSeedState() {
         entityId: "ann-cs201-midsem-reminder",
       },
       {
+        factId: "fact-prep-week14",
+        entityType: "prepPack",
+        entityId: "pack-cs201-w14",
+      },
+      {
         factId: "fact-prep-week8",
         entityType: "prepPack",
         entityId: "pack-cs201-w8",
       },
     ],
     factChanges: [],
-    // Student activity & access records
     accessRecords: [
       {
         id: "acc-seed-1",
@@ -508,9 +556,9 @@ export function createInitialSeedState() {
         illustrative: true,
       },
     ],
-    bookmarkedResourceIds: ["res-lab-7", "res-avl-notes"],
-    completedResourceIds: ["res-avl-notes"],
-    readAnnouncementIds: ["ann-cs201-lab7-release", "ann-cs201-midsem-reminder"],
+    bookmarkedResourceIds: ["res-lab-7", "res-cs201-m14-1"],
+    completedResourceIds: ["res-cs201-m14-1"],
+    readAnnouncementIds: ["ann-cs201-lab7-release", "ann-cs201-midsem-reminder", "ann-cs201-w8-notes"],
     acknowledgedAnnouncementIds: [],
     dismissedChangelogIds: [],
   };

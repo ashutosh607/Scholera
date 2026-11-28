@@ -4,7 +4,7 @@ import { formatFactDate, formatShortDate, formatTimestamp } from "@/utils/format
 import { cn } from "@/lib/utils";
 
 /**
- * Reusable Freshness Layer notice component.
+ * Reusable Freshness Layer notice component (Academic Blue & Amber Errata).
  * Variants:
  *  - "row": compact inline notice for module rows, search results, and Prep Packs
  *  - "slip": full academic errata slip rendered above PDF preview/download
@@ -26,13 +26,12 @@ export function FreshnessNotice({
 
   const isCorrected = Boolean(latestChange) && fact.revision > 1;
 
-  // Compact row variant: show current deadline; if corrected, show Corrected + old/new labels
   if (variant === "row") {
     if (!isCorrected) {
       return (
         <span
           className={cn(
-            "inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-muted)] px-2 py-0.5 text-xs font-medium text-[var(--ink)]",
+            "inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-muted)] px-2 py-0.5 text-xs font-medium text-[var(--ink)] tabular-nums",
             className
           )}
         >
@@ -44,24 +43,23 @@ export function FreshnessNotice({
     return (
       <span
         className={cn(
-          "inline-flex flex-wrap items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--correction-border)] bg-[var(--correction-bg)] px-2 py-0.5 text-xs font-medium text-[var(--correction)]",
+          "inline-flex flex-wrap items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--correction-border)] bg-[var(--correction-bg)] px-2 py-0.5 text-xs font-medium text-[var(--correction)] tabular-nums",
           className
         )}
       >
         <FilePenLine className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
         <span>Corrected</span>
         <span aria-hidden="true">·</span>
-        <span className="font-semibold text-[var(--teal)]">
+        <span className="font-semibold text-[var(--primary)]">
           Due {formatShortDate(fact.value)}
         </span>
         <span className="text-[var(--muted)]">
-          (was {formatShortDate(latestChange.oldValue)})
+          (previously {formatShortDate(latestChange.oldValue)})
         </span>
       </span>
     );
   }
 
-  // Historical announcement variant: appended below immutable original wording
   if (variant === "historical") {
     if (!isCorrected) return null;
     return (
@@ -78,18 +76,18 @@ export function FreshnessNotice({
             <FilePenLine className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden="true" />
             <span>Current-value notice ({fact.label})</span>
           </div>
-          <span className="text-xs font-medium text-[var(--muted)]">
+          <span className="text-xs font-medium text-[var(--muted)] tabular-nums">
             Updated {formatTimestamp(fact.updatedAt)}
           </span>
         </div>
-        <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+        <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm tabular-nums">
           <span>
             <span className="text-[var(--muted)]">Previous: </span>
             <span className="text-[var(--ink)]">{formatFactDate(latestChange.oldValue)}</span>
           </span>
           <span>
             <span className="text-[var(--muted)]">Current: </span>
-            <strong className="font-semibold text-[var(--teal)]">
+            <strong className="font-semibold text-[var(--primary)]">
               {formatFactDate(fact.value)}
               {fact.timeLabel ? ` (${fact.timeLabel})` : ""}
             </strong>
@@ -102,7 +100,6 @@ export function FreshnessNotice({
     );
   }
 
-  // Full academic errata slip for Resource Passport (rendered above file preview/download)
   if (!isCorrected) {
     return (
       <div
@@ -113,7 +110,7 @@ export function FreshnessNotice({
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="font-medium text-[var(--ink)]">{fact.label}</span>
-          <span className="font-semibold text-[var(--teal)]">
+          <span className="font-semibold text-[var(--primary)] tabular-nums">
             {formatFactDate(fact.value)}
             {fact.timeLabel ? ` · ${fact.timeLabel}` : ""}
           </span>
@@ -140,17 +137,17 @@ export function FreshnessNotice({
           <FilePenLine className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden="true" />
           <span>Professor&apos;s correction</span>
         </div>
-        <span className="text-xs text-[var(--muted)]">
+        <span className="text-xs text-[var(--muted)] tabular-nums">
           Published by {latestChange.actorId || author} · {formatTimestamp(latestChange.publishedAt)}
         </span>
       </div>
 
-      <div className="mt-2.5 grid grid-cols-1 gap-2 rounded-[var(--radius-sm)] border border-[var(--correction-border)] bg-[var(--surface)]/80 px-3 py-2.5 sm:grid-cols-2">
+      <div className="mt-2.5 grid grid-cols-1 gap-2 rounded-[var(--radius-sm)] border border-[var(--correction-border)] bg-[var(--surface)] px-3 py-2.5 sm:grid-cols-2">
         <div>
           <span className="block text-xs font-medium text-[var(--muted)]">
             Previous {fact.kind === "deadline" ? "deadline" : "value"}
           </span>
-          <span className="text-sm font-medium text-[var(--ink)]">
+          <span className="text-sm font-medium text-[var(--ink)] tabular-nums">
             {formatFactDate(latestChange.oldValue)}
           </span>
         </div>
@@ -158,7 +155,7 @@ export function FreshnessNotice({
           <span className="block text-xs font-medium text-[var(--muted)]">
             Current {fact.kind === "deadline" ? "deadline" : "value"}
           </span>
-          <span className="text-[15px] font-semibold text-[var(--teal)]">
+          <span className="text-[15px] font-semibold text-[var(--primary)] tabular-nums">
             {formatFactDate(fact.value)}
             {fact.timeLabel ? ` · ${fact.timeLabel}` : ""}
           </span>
@@ -167,7 +164,9 @@ export function FreshnessNotice({
 
       {latestChange.note && (
         <p className="mt-2.5 text-sm leading-relaxed text-[var(--ink)]">
-          {page ? `Page ${page} of the original handout contains the previous date. ` : ""}
+          {page && !latestChange.note.toLowerCase().includes(`page ${page}`)
+            ? `Page ${page} of the original handout contains the previous date. `
+            : ""}
           {latestChange.note}
         </p>
       )}
@@ -182,7 +181,7 @@ export function FreshnessNotice({
           <div>
             <p className="font-semibold text-[var(--correction)]">
               1 correction since your recorded download ({formatTimestamp(staleInfo.downloadAt)}
-              {staleInfo.illustrative ? " · seeded demo record" : ""})
+              {staleInfo.illustrative ? " · seeded demo example" : ""})
             </p>
             <p className="mt-0.5 text-[var(--muted)]">
               The original PDF file remains unchanged; please follow the current deadline above.
@@ -213,10 +212,10 @@ export function FreshnessNotice({
           {showHistory && (
             <ul className="mt-2 space-y-1.5 border-t border-[var(--correction-border)] pt-2">
               {changes.map((chg) => (
-                <li key={chg.id} className="text-xs text-[var(--ink)]">
+                <li key={chg.id} className="text-xs text-[var(--ink)] tabular-nums">
                   <span className="font-semibold">Rev {chg.revision}:</span>{" "}
                   {formatFactDate(chg.oldValue)} →{" "}
-                  <span className="font-semibold text-[var(--teal)]">
+                  <span className="font-semibold text-[var(--primary)]">
                     {formatFactDate(chg.newValue)}
                   </span>{" "}
                   <span className="text-[var(--muted)]">

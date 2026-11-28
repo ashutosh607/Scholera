@@ -4,8 +4,8 @@
 
 @theme inline {
   --font-sans: var(--font-ui);
-  --font-heading: var(--font-editorial);
-  --font-mono: var(--font-code);
+  --font-heading: var(--font-ui);
+  --font-mono: var(--font-ui);
 
   --color-background: var(--canvas);
   --color-foreground: var(--ink);
@@ -42,43 +42,42 @@
 
 :root {
   color-scheme: light;
-  --primary: #A5482D;
-  --primary-hover: #8D3B25;
+  --primary: #2455C3;
+  --primary-hover: #1B439F;
   --on-primary: #FFFFFF;
-  --canvas: #FAF7F0;
+  --canvas: #FFFFFF;
   --surface: #FFFFFF;
-  --sidebar: #F4EFE6;
-  --surface-muted: #F2EDE5;
-  --selected: #F3E0D4;
-  --teal: #355E58;
-  --sage: #DCE8E2;
-  --ochre: #D9B66F;
-  --ink: #302C28;
-  --muted: #6D655D;
-  --border: #E3DCD2;
-  --border-control: #8D8073;
-  --focus: #355E58;
+  --sidebar: #F6F8FC;
+  --surface-muted: #F6F8FC;
+  --selected: #EAF0FC;
+  --blue-mid: #8CA9E7;
+  --blue-light: #C5D5F8;
+  --ink: #172B4D;
+  --muted: #526176;
+  --border: #DFE5EF;
+  --border-control: #7B8BA4;
+  --focus: #2455C3;
   --correction: #87591B;
   --correction-bg: #FFF2D9;
   --correction-border: #E2C68C;
+  --success: #276749;
+  --success-bg: #E5F1EA;
   --error: #B42318;
   --error-bg: #FCE8E5;
-  --success: #355E58;
-  --slate-soft: #E2E8F0;
+  --ochre: #D9B66F;
 
-  --font-ui: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-editorial: 'Source Serif 4', Georgia, Cambria, serif;
-  --font-code: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+  --font-ui: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
   --radius-sm: 4px;
   --radius-md: 8px;
   --radius-feature: 12px;
 
-  --duration-fast: 120ms;
-  --duration-normal: 200ms;
-  --duration-panel: 250ms;
+  --shadow-feature: 0 2px 8px rgba(23, 43, 77, 0.06), 0 1px 2px rgba(23, 43, 77, 0.05);
+  --shadow-overlay: 0 12px 32px rgba(23, 43, 77, 0.14), 0 2px 8px rgba(23, 43, 77, 0.06);
 
-  --shadow-overlay: 0 8px 24px rgba(48, 44, 40, 0.12);
+  --duration-fast: 120ms;
+  --duration-normal: 180ms;
+  --duration-panel: 240ms;
 }
 
 @layer base {
@@ -91,6 +90,7 @@
     background-color: var(--canvas);
     color: var(--ink);
     font-family: var(--font-ui);
+    scroll-padding-bottom: 84px;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -108,14 +108,6 @@
     outline: 2px solid var(--focus);
     outline-offset: 2px;
   }
-}
-
-.font-editorial {
-  font-family: var(--font-editorial);
-}
-
-.font-code {
-  font-family: var(--font-code);
 }
 
 .skip-link {

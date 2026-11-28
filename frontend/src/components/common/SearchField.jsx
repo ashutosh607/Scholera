@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 export function SearchField({
   id = "course-search",
   label = "Search course materials",
-  placeholder = "Search readings, topics, labs, filenames...",
+  placeholder = "Find a reading, topic or lab...",
   value,
   onChange,
   onClear,
@@ -51,7 +51,7 @@ export function SearchField({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="h-11 w-full rounded-[var(--radius-md)] border border-[var(--border-control)] bg-[var(--surface)] pl-10 pr-16 text-[16px] sm:text-[15px] text-[var(--ink)] placeholder:text-[var(--muted)] transition-colors duration-120 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] [&::-webkit-search-cancel-button]:hidden"
+        className="h-11 w-full rounded-[var(--radius-md)] border border-[var(--border-control)] bg-[var(--surface)] pl-10 pr-14 text-[16px] sm:text-[15px] text-[var(--ink)] placeholder:text-[var(--muted)] transition-colors duration-120 hover:border-[var(--ink)]/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] [&::-webkit-search-cancel-button]:hidden"
       />
       <div className="absolute right-2 top-1/2 flex -translate-y-1/2 items-center gap-1.5">
         {value ? (
@@ -70,7 +70,7 @@ export function SearchField({
         ) : enableSlashShortcut ? (
           <kbd
             aria-hidden="true"
-            className="hidden sm:inline-flex h-6 min-w-6 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-muted)] px-1.5 font-code text-xs text-[var(--muted)]"
+            className="hidden sm:inline-flex h-6 min-w-6 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-muted)] px-1.5 text-xs font-medium text-[var(--muted)]"
           >
             /
           </kbd>

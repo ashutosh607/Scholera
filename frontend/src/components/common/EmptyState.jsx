@@ -12,12 +12,12 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-center rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] px-6 py-10 text-center",
+        "flex flex-col items-center justify-center rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] px-6 py-12 text-center",
         className
       )}
     >
-      {showIllustration && <EmptyCourseIllustration className="mb-4 h-24 w-28" />}
-      <h3 className="font-editorial text-[20px] font-semibold text-[var(--ink)]">
+      {showIllustration && <EmptyCourseIllustration className="mb-4 h-24 w-32" />}
+      <h3 className="text-[19px] font-semibold tracking-tight text-[var(--ink)]">
         {title}
       </h3>
       {description && (

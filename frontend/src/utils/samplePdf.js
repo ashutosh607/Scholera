@@ -1,7 +1,7 @@
 /**
- * Minimal pure-JS multi-page PDF 1.4 generator for seeded demo materials.
- * Produces a valid PDF Blob with readable text on each page so inline
- * <object>/<iframe> preview and downloads work without external network files.
+ * Pure-JS multi-page PDF 1.4 generator for seeded demo materials.
+ * Produces valid PDF Blobs with readable text so inline preview and downloads
+ * serve genuine files with accurate byte sizes.
  */
 function escapePdfText(str) {
   return String(str)
@@ -25,7 +25,7 @@ export function createSamplePdfBlob(pages) {
   );
 
   const pageObjIds = [];
-  const pagesPlaceholderId = addObject(""); // replaced after pages are built
+  const pagesPlaceholderId = addObject("");
 
   for (const pageLines of pages) {
     const streamLines = ["BT", "/F2 16 Tf", "56 740 Td"];
@@ -109,6 +109,25 @@ export function createSeededResourceBlob(resource) {
   if (resource.fileType === "code") {
     const code = `// ${resource.title}\n// File: ${resource.originalFilename}\n\n#include <iostream>\nusing namespace std;\n\nint main() {\n  cout << "Scholera CourseFlow — ${resource.title}" << endl;\n  return 0;\n}\n`;
     return new Blob([code], { type: "text/plain" });
+  }
+
+  if (resource.fileType === "slides") {
+    const slideOutline = [
+      `${resource.title} — Slide Outline`,
+      `Original file: ${resource.originalFilename}`,
+      "",
+      "Slide 1: Learning Objectives & Context",
+      "Slide 2: Core Invariants & Complexity Bounds",
+      "Slide 3: Worked Trace & Edge Cases",
+      "Slide 4: Practice Summary",
+    ].join("\n");
+    return new Blob([slideOutline], { type: "text/plain" });
+  }
+
+  if (resource.fileType === "video") {
+    // Video binary is not bundled in local static demo; return transcript text if downloaded
+    const transcript = `Transcript / Notes for ${resource.title}\n\nVideo playback is unavailable in this local static prototype.\n${resource.description || ""}\n`;
+    return new Blob([transcript], { type: "text/plain" });
   }
 
   return createSamplePdfBlob([

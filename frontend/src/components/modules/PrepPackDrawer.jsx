@@ -3,7 +3,7 @@ import { Drawer } from "@/components/common/Drawer";
 import { FileTile } from "@/components/common/FileTile";
 import { FreshnessNotice } from "@/components/freshness/FreshnessNotice";
 import { Button } from "@/components/ui/button";
-import { useCourseFlow } from "@/store/CourseFlowContext";
+import { useCourseFlow } from "@/store/useCourseFlow";
 import { formatFactDate } from "@/utils/format";
 
 export function PrepPackDrawer({ open, onClose, prepPack, onOpenResource }) {
@@ -14,6 +14,7 @@ export function PrepPackDrawer({ open, onClose, prepPack, onOpenResource }) {
   const packResources = prepPack.resourceIds
     .map((id) => state.resources.find((r) => r.id === id && r.status === "published"))
     .filter(Boolean);
+  const unavailableCount = Math.max(0, prepPack.resourceIds.length - packResources.length);
 
   const requiredSet = new Set(prepPack.requiredResourceIds || []);
   const requiredResources = packResources.filter((r) => requiredSet.has(r.id));
@@ -44,7 +45,7 @@ export function PrepPackDrawer({ open, onClose, prepPack, onOpenResource }) {
               isCompleted ? `Unmark ${res.title} as complete` : `Mark ${res.title} as complete`
             }
             aria-pressed={isCompleted}
-            className="mt-0.5 shrink-0 text-[var(--teal)] cursor-pointer"
+            className="mt-0.5 shrink-0 text-[var(--success)] cursor-pointer"
           >
             {isCompleted ? (
               <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
@@ -64,7 +65,7 @@ export function PrepPackDrawer({ open, onClose, prepPack, onOpenResource }) {
             >
               {res.title}
             </button>
-            <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-[var(--muted)]">
+            <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-[var(--muted)] tabular-nums">
               <span>{res.estimatedMinutes ? `${res.estimatedMinutes} min` : res.size}</span>
               <span>·</span>
               <span>{res.size}</span>
@@ -109,8 +110,7 @@ export function PrepPackDrawer({ open, onClose, prepPack, onOpenResource }) {
       widthClass="max-w-xl"
     >
       <div className="space-y-5">
-        {/* Instructions */}
-        <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--canvas)]/70 p-4 text-sm">
+        <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface-muted)] p-4 text-sm">
           <p className="leading-relaxed text-[var(--ink)]">{prepPack.instructions}</p>
           <div className="mt-3 flex flex-wrap items-center gap-4 text-xs text-[var(--muted)]">
             <span className="inline-flex items-center gap-1">
@@ -119,13 +119,15 @@ export function PrepPackDrawer({ open, onClose, prepPack, onOpenResource }) {
             </span>
             {prepFact && (
               <span>
-                Prep target: <strong className="text-[var(--ink)]">{formatFactDate(prepFact.value)}</strong>
+                Prep target:{" "}
+                <strong className="text-[var(--ink)] tabular-nums">
+                  {formatFactDate(prepFact.value)}
+                </strong>
               </span>
             )}
           </div>
         </div>
 
-        {/* Linked Freshness Layer facts (e.g. Lab 7 deadline if linked, separate from prep date) */}
         {linkedFacts.map((item) => (
           <FreshnessNotice
             key={item.fact.id}
@@ -136,17 +138,16 @@ export function PrepPackDrawer({ open, onClose, prepPack, onOpenResource }) {
           />
         ))}
 
-        {/* Voluntary checklist progress */}
         <div>
           <div className="flex items-center justify-between text-xs font-medium text-[var(--muted)]">
             <span>Voluntary preparation checklist</span>
-            <span className="text-[var(--teal)]">
+            <span className="font-semibold text-[var(--success)] tabular-nums">
               {completedRequiredCount} of {requiredResources.length} required checked
             </span>
           </div>
-          <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-[var(--surface-muted)]">
+          <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-[var(--surface-muted)] border border-[var(--border)]">
             <div
-              className="h-full bg-[var(--teal)] transition-all duration-200"
+              className="h-full bg-[var(--success)] transition-all duration-200"
               style={{
                 width:
                   requiredResources.length > 0
@@ -157,23 +158,30 @@ export function PrepPackDrawer({ open, onClose, prepPack, onOpenResource }) {
           </div>
         </div>
 
-        {/* Required readings */}
         {requiredResources.length > 0 && (
           <div className="space-y-2">
-            <h3 className="text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">
+            <h3 className="text-xs font-semibold text-[var(--muted)]">
               Required preparation ({requiredResources.length})
             </h3>
             {requiredResources.map(renderItem)}
           </div>
         )}
 
-        {/* Optional readings */}
         {optionalResources.length > 0 && (
           <div className="space-y-2">
-            <h3 className="text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">
+            <h3 className="text-xs font-semibold text-[var(--muted)]">
               Optional / related ({optionalResources.length})
             </h3>
             {optionalResources.map(renderItem)}
+          </div>
+        )}
+
+        {unavailableCount > 0 && (
+          <div className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-muted)] px-3.5 py-2.5 text-xs text-[var(--muted)]">
+            {unavailableCount}{" "}
+            {unavailableCount === 1
+              ? "linked item in this Prep Pack is currently unpublished or removed."
+              : "linked items in this Prep Pack are currently unpublished or removed."}
           </div>
         )}
       </div>

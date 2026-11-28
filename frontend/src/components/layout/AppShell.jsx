@@ -1,8 +1,10 @@
 import { useMemo } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
+  AlertTriangle,
   BookOpen,
   Bookmark,
+  ChevronDown,
   Clock,
   Eye,
   FileEdit,
@@ -10,13 +12,16 @@ import {
   Megaphone,
   RotateCcw,
   Info,
+  X,
 } from "lucide-react";
-import { useCourseFlow } from "@/store/CourseFlowContext";
+import { useCourseFlow } from "@/store/useCourseFlow";
 import { cn } from "@/lib/utils";
 
 export function AppShell({ children }) {
   const {
     state,
+    storageWarning,
+    dismissStorageWarning,
     activeCourse,
     setRole,
     setActiveCourseId,
@@ -44,12 +49,35 @@ export function AppShell({ children }) {
     ).length;
   }, [state.resources, activeCourse?.id]);
 
+  const savedCount = useMemo(() => {
+    return state.bookmarkedResourceIds.filter((id) =>
+      state.resources.some(
+        (r) =>
+          r.id === id &&
+          r.courseId === activeCourse?.id &&
+          r.status === "published"
+      )
+    ).length;
+  }, [state.bookmarkedResourceIds, state.resources, activeCourse?.id]);
+
   const handleQuickFilter = (preset) => {
     setModuleFilterPreset(preset);
     if (location.pathname !== "/modules") {
       navigate("/modules");
     }
   };
+
+  const handleReset = () => {
+    if (
+      window.confirm(
+        "Reset all demo courses, uploaded files, and corrections back to the initial seeded state?"
+      )
+    ) {
+      resetDemoData();
+    }
+  };
+
+  const semesterShort = (activeCourse?.semester || "Semester IV").split("·")[0].trim();
 
   return (
     <div className="min-h-dvh bg-[var(--canvas)] text-[var(--ink)]">
@@ -58,13 +86,13 @@ export function AppShell({ children }) {
       </a>
 
       {/* Mobile Top Header */}
-      <header className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--sidebar)] px-4 py-2.5 md:hidden">
-        <div className="flex min-w-0 items-center gap-2">
-          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-sm)] bg-[var(--primary)] text-[var(--on-primary)]">
+      <header className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--sidebar)] px-3.5 py-2.5 md:hidden">
+        <div className="flex min-w-0 flex-1 items-center gap-2">
+          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] bg-[var(--primary)] text-[var(--on-primary)]">
             <GraduationCap className="h-4 w-4" aria-hidden="true" />
           </span>
-          <div className="min-w-0">
-            <span className="block font-editorial text-base font-semibold leading-none text-[var(--ink)]">
+          <div className="min-w-0 flex-1">
+            <span className="block text-[15px] font-semibold leading-none text-[var(--ink)]">
               Scholera
             </span>
             <label htmlFor="mobile-course-select" className="sr-only">
@@ -74,7 +102,7 @@ export function AppShell({ children }) {
               id="mobile-course-select"
               value={activeCourse?.id || ""}
               onChange={(e) => setActiveCourseId(e.target.value)}
-              className="mt-0.5 max-w-[145px] truncate bg-transparent text-xs font-medium text-[var(--muted)] focus:outline-none"
+              className="mt-0.5 w-full max-w-full truncate bg-transparent text-xs font-medium text-[var(--muted)] focus:outline-none"
             >
               {state.courses.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -85,39 +113,37 @@ export function AppShell({ children }) {
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5">
-          <div
-            role="group"
-            aria-label="Demo role switch"
-            className="inline-flex rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface)] p-0.5 text-xs"
+        <div
+          role="group"
+          aria-label="Demo role switch"
+          className="inline-flex rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface)] p-0.5 text-xs"
+        >
+          <button
+            type="button"
+            onClick={() => setRole("student")}
+            aria-pressed={isStudent}
+            className={cn(
+              "min-h-8 rounded-[3px] px-2.5 font-medium cursor-pointer transition-colors duration-120",
+              isStudent
+                ? "bg-[var(--primary)] text-[var(--on-primary)]"
+                : "text-[var(--muted)]"
+            )}
           >
-            <button
-              type="button"
-              onClick={() => setRole("student")}
-              aria-pressed={isStudent}
-              className={cn(
-                "min-h-8 rounded-[3px] px-2.5 font-medium cursor-pointer",
-                isStudent
-                  ? "bg-[var(--primary)] text-[var(--on-primary)]"
-                  : "text-[var(--muted)]"
-              )}
-            >
-              Student
-            </button>
-            <button
-              type="button"
-              onClick={() => setRole("professor")}
-              aria-pressed={!isStudent}
-              className={cn(
-                "min-h-8 rounded-[3px] px-2.5 font-medium cursor-pointer",
-                !isStudent
-                  ? "bg-[var(--primary)] text-[var(--on-primary)]"
-                  : "text-[var(--muted)]"
-              )}
-            >
-              Prof
-            </button>
-          </div>
+            Student
+          </button>
+          <button
+            type="button"
+            onClick={() => setRole("professor")}
+            aria-pressed={!isStudent}
+            className={cn(
+              "min-h-8 rounded-[3px] px-2.5 font-medium cursor-pointer transition-colors duration-120",
+              !isStudent
+                ? "bg-[var(--primary)] text-[var(--on-primary)]"
+                : "text-[var(--muted)]"
+            )}
+          >
+            Prof
+          </button>
         </div>
       </header>
 
@@ -129,125 +155,142 @@ export function AppShell({ children }) {
         >
           <div className="p-4">
             {/* Brand */}
-            <div className="flex items-center gap-2.5 px-1 py-1">
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-[var(--radius-sm)] bg-[var(--primary)] text-[var(--on-primary)]">
-                <GraduationCap className="h-4 w-4" aria-hidden="true" />
+            <div className="flex items-center gap-2.5 px-1 py-0.5">
+              <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] bg-[var(--primary)] text-[var(--on-primary)]">
+                <GraduationCap className="h-[18px] w-[18px]" aria-hidden="true" />
               </span>
               <div>
-                <div className="font-editorial text-[17px] font-semibold leading-tight text-[var(--ink)]">
+                <div className="text-[15px] font-semibold leading-tight tracking-tight text-[var(--ink)]">
                   Scholera
                 </div>
-                <div className="text-[11px] font-medium tracking-wide text-[var(--muted)]">
-                  CourseFlow
+                <div className="text-[11px] font-medium text-[var(--muted)]">
+                  Course workspace
                 </div>
               </div>
             </div>
 
-            {/* Course Selector */}
-            <div className="mt-5">
-              <label
-                htmlFor="desktop-course-select"
-                className="block px-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)]"
-              >
-                Current course
-              </label>
-              <select
-                id="desktop-course-select"
-                value={activeCourse?.id || ""}
-                onChange={(e) => setActiveCourseId(e.target.value)}
-                className="mt-1.5 h-10 w-full rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface)] px-2.5 text-sm font-medium text-[var(--ink)]"
-              >
-                {state.courses.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.code} — {c.title}
-                  </option>
-                ))}
-              </select>
-              <p className="mt-1 px-1 text-xs text-[var(--muted)]">
-                {activeCourse?.instructor} · {activeCourse?.semester}
-              </p>
+            {/* Course Selector Card (accessible select overlay with full wrapped title) */}
+            <div className="mt-4">
+              <div className="relative rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] p-3 transition-colors duration-120 hover:border-[var(--border-control)] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--focus)]">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-[var(--primary)]">
+                    {activeCourse?.code}
+                  </span>
+                  <ChevronDown
+                    className="h-3.5 w-3.5 shrink-0 text-[var(--muted)]"
+                    aria-hidden="true"
+                  />
+                </div>
+                <div className="mt-0.5 text-[13px] font-semibold leading-snug text-[var(--ink)]">
+                  {activeCourse?.title}
+                </div>
+                <div className="mt-0.5 text-[11px] text-[var(--muted)]">
+                  {semesterShort}
+                </div>
+
+                <label htmlFor="desktop-course-select" className="sr-only">
+                  Current course
+                </label>
+                <select
+                  id="desktop-course-select"
+                  value={activeCourse?.id || ""}
+                  onChange={(e) => setActiveCourseId(e.target.value)}
+                  className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                >
+                  {state.courses.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.code} — {c.title}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
 
-            {/* Primary Navigation */}
-            <nav className="mt-6 space-y-1" aria-label="Main sections">
-              <NavLink
-                to="/modules"
-                onClick={() => {
-                  if (
-                    moduleFilterPreset === "saved" ||
-                    moduleFilterPreset === "recent" ||
-                    moduleFilterPreset === "drafts"
-                  ) {
-                    setModuleFilterPreset("byModule");
+            {/* Course Navigation */}
+            <div className="mt-6">
+              <div className="px-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)]">
+                Course
+              </div>
+              <nav className="mt-1.5 space-y-1" aria-label="Main sections">
+                <NavLink
+                  to="/modules"
+                  onClick={() => {
+                    if (
+                      moduleFilterPreset === "saved" ||
+                      moduleFilterPreset === "recent" ||
+                      moduleFilterPreset === "drafts"
+                    ) {
+                      setModuleFilterPreset("byModule");
+                    }
+                  }}
+                  className={({ isActive }) =>
+                    cn(
+                      "relative flex min-h-10 items-center justify-between rounded-[6px] px-3 py-2 text-[14px] font-medium transition-colors duration-120",
+                      isActive &&
+                        moduleFilterPreset !== "saved" &&
+                        moduleFilterPreset !== "recent" &&
+                        moduleFilterPreset !== "drafts"
+                        ? "bg-[var(--selected)] text-[var(--primary)] font-semibold"
+                        : "text-[var(--ink)] hover:bg-[var(--surface)]"
+                    )
                   }
-                }}
-                className={({ isActive }) =>
-                  cn(
-                    "relative flex min-h-10 items-center justify-between rounded-[var(--radius-sm)] px-3 py-2 text-[15px] font-medium transition-colors duration-120",
-                    isActive &&
-                      moduleFilterPreset !== "saved" &&
-                      moduleFilterPreset !== "recent" &&
-                      moduleFilterPreset !== "drafts"
-                      ? "bg-[var(--selected)] text-[var(--primary)]"
-                      : "text-[var(--ink)] hover:bg-[var(--surface-muted)]"
-                  )
-                }
-              >
-                {({ isActive }) => (
-                  <>
-                    {isActive &&
-                      moduleFilterPreset !== "saved" &&
-                      moduleFilterPreset !== "recent" &&
-                      moduleFilterPreset !== "drafts" && (
+                >
+                  {({ isActive }) => (
+                    <>
+                      {isActive &&
+                        moduleFilterPreset !== "saved" &&
+                        moduleFilterPreset !== "recent" &&
+                        moduleFilterPreset !== "drafts" && (
+                          <span
+                            aria-hidden="true"
+                            className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r bg-[var(--primary)]"
+                          />
+                        )}
+                      <span className="flex items-center gap-2.5">
+                        <BookOpen className="h-[17px] w-[17px]" strokeWidth={1.85} aria-hidden="true" />
+                        <span>Modules</span>
+                      </span>
+                    </>
+                  )}
+                </NavLink>
+
+                <NavLink
+                  to="/announcements"
+                  className={({ isActive }) =>
+                    cn(
+                      "relative flex min-h-10 items-center justify-between rounded-[6px] px-3 py-2 text-[14px] font-medium transition-colors duration-120",
+                      isActive
+                        ? "bg-[var(--selected)] text-[var(--primary)] font-semibold"
+                        : "text-[var(--ink)] hover:bg-[var(--surface)]"
+                    )
+                  }
+                >
+                  {({ isActive }) => (
+                    <>
+                      {isActive && (
                         <span
                           aria-hidden="true"
-                          className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r bg-[var(--primary)]"
+                          className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r bg-[var(--primary)]"
                         />
                       )}
-                    <span className="flex items-center gap-2.5">
-                      <BookOpen className="h-[18px] w-[18px]" strokeWidth={1.85} aria-hidden="true" />
-                      <span>Modules</span>
-                    </span>
-                  </>
-                )}
-              </NavLink>
-
-              <NavLink
-                to="/announcements"
-                className={({ isActive }) =>
-                  cn(
-                    "relative flex min-h-10 items-center justify-between rounded-[var(--radius-sm)] px-3 py-2 text-[15px] font-medium transition-colors duration-120",
-                    isActive
-                      ? "bg-[var(--selected)] text-[var(--primary)]"
-                      : "text-[var(--ink)] hover:bg-[var(--surface-muted)]"
-                  )
-                }
-              >
-                {({ isActive }) => (
-                  <>
-                    {isActive && (
-                      <span
-                        aria-hidden="true"
-                        className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r bg-[var(--primary)]"
-                      />
-                    )}
-                    <span className="flex items-center gap-2.5">
-                      <Megaphone className="h-[18px] w-[18px]" strokeWidth={1.85} aria-hidden="true" />
-                      <span>Announcements</span>
-                    </span>
-                    {isStudent && unreadCount > 0 && (
-                      <span className="rounded-[var(--radius-sm)] bg-[var(--primary)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--on-primary)]">
-                        {unreadCount}
+                      <span className="flex items-center gap-2.5">
+                        <Megaphone className="h-[17px] w-[17px]" strokeWidth={1.85} aria-hidden="true" />
+                        <span>Announcements</span>
                       </span>
-                    )}
-                  </>
-                )}
-              </NavLink>
-            </nav>
+                      {isStudent && unreadCount > 0 && (
+                        <span className="rounded-full bg-[var(--border)]/80 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-[var(--ink)]">
+                          {unreadCount}
+                        </span>
+                      )}
+                    </>
+                  )}
+                </NavLink>
+              </nav>
+            </div>
 
             {/* Role-specific Quick Links */}
             <div className="mt-6">
-              <div className="px-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)]">
+              <div className="px-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)]">
                 {isStudent ? "Your library" : "Publishing tools"}
               </div>
               <div className="mt-1.5 space-y-1">
@@ -257,41 +300,34 @@ export function AppShell({ children }) {
                       type="button"
                       onClick={() => handleQuickFilter("saved")}
                       className={cn(
-                        "flex min-h-10 w-full items-center justify-between rounded-[var(--radius-sm)] px-3 py-2 text-sm font-medium transition-colors cursor-pointer",
+                        "flex min-h-10 w-full items-center justify-between rounded-[6px] px-3 py-2 text-[14px] font-medium transition-colors duration-120 cursor-pointer",
                         location.pathname === "/modules" && moduleFilterPreset === "saved"
-                          ? "bg-[var(--selected)] text-[var(--primary)]"
-                          : "text-[var(--ink)] hover:bg-[var(--surface-muted)]"
+                          ? "bg-[var(--selected)] text-[var(--primary)] font-semibold"
+                          : "text-[var(--ink)] hover:bg-[var(--surface)]"
                       )}
                     >
                       <span className="flex items-center gap-2.5">
-                        <Bookmark className="h-4 w-4" strokeWidth={1.85} aria-hidden="true" />
+                        <Bookmark className="h-[17px] w-[17px]" strokeWidth={1.85} aria-hidden="true" />
                         <span>Saved materials</span>
                       </span>
-                      <span className="text-xs text-[var(--muted)]">
-                        {
-                          state.bookmarkedResourceIds.filter((id) =>
-                            state.resources.some(
-                              (r) =>
-                                r.id === id &&
-                                r.courseId === activeCourse?.id &&
-                                r.status === "published"
-                            )
-                          ).length
-                        }
-                      </span>
+                      {savedCount > 0 && (
+                        <span className="text-xs tabular-nums text-[var(--muted)]">
+                          {savedCount}
+                        </span>
+                      )}
                     </button>
                     <button
                       type="button"
                       onClick={() => handleQuickFilter("recent")}
                       className={cn(
-                        "flex min-h-10 w-full items-center justify-between rounded-[var(--radius-sm)] px-3 py-2 text-sm font-medium transition-colors cursor-pointer",
+                        "flex min-h-10 w-full items-center justify-between rounded-[6px] px-3 py-2 text-[14px] font-medium transition-colors duration-120 cursor-pointer",
                         location.pathname === "/modules" && moduleFilterPreset === "recent"
-                          ? "bg-[var(--selected)] text-[var(--primary)]"
-                          : "text-[var(--ink)] hover:bg-[var(--surface-muted)]"
+                          ? "bg-[var(--selected)] text-[var(--primary)] font-semibold"
+                          : "text-[var(--ink)] hover:bg-[var(--surface)]"
                       )}
                     >
                       <span className="flex items-center gap-2.5">
-                        <Clock className="h-4 w-4" strokeWidth={1.85} aria-hidden="true" />
+                        <Clock className="h-[17px] w-[17px]" strokeWidth={1.85} aria-hidden="true" />
                         <span>Recently opened</span>
                       </span>
                     </button>
@@ -302,18 +338,18 @@ export function AppShell({ children }) {
                       type="button"
                       onClick={() => handleQuickFilter("drafts")}
                       className={cn(
-                        "flex min-h-10 w-full items-center justify-between rounded-[var(--radius-sm)] px-3 py-2 text-sm font-medium transition-colors cursor-pointer",
+                        "flex min-h-10 w-full items-center justify-between rounded-[6px] px-3 py-2 text-[14px] font-medium transition-colors duration-120 cursor-pointer",
                         location.pathname === "/modules" && moduleFilterPreset === "drafts"
-                          ? "bg-[var(--selected)] text-[var(--primary)]"
-                          : "text-[var(--ink)] hover:bg-[var(--surface-muted)]"
+                          ? "bg-[var(--selected)] text-[var(--primary)] font-semibold"
+                          : "text-[var(--ink)] hover:bg-[var(--surface)]"
                       )}
                     >
                       <span className="flex items-center gap-2.5">
-                        <FileEdit className="h-4 w-4" strokeWidth={1.85} aria-hidden="true" />
+                        <FileEdit className="h-[17px] w-[17px]" strokeWidth={1.85} aria-hidden="true" />
                         <span>Drafts</span>
                       </span>
                       {draftResourceCount > 0 && (
-                        <span className="rounded-[var(--radius-sm)] bg-[var(--surface)] px-1.5 py-0.5 text-xs font-medium text-[var(--muted)] border border-[var(--border)]">
+                        <span className="rounded-full bg-[var(--surface)] border border-[var(--border)] px-2 py-0.5 text-[11px] font-semibold tabular-nums text-[var(--muted)]">
                           {draftResourceCount}
                         </span>
                       )}
@@ -321,9 +357,9 @@ export function AppShell({ children }) {
                     <button
                       type="button"
                       onClick={() => setRole("student")}
-                      className="flex min-h-10 w-full items-center gap-2.5 rounded-[var(--radius-sm)] px-3 py-2 text-sm font-medium text-[var(--teal)] hover:bg-[var(--sage)]/60 cursor-pointer"
+                      className="flex min-h-10 w-full items-center gap-2.5 rounded-[6px] px-3 py-2 text-[14px] font-medium text-[var(--primary)] hover:bg-[var(--selected)] cursor-pointer transition-colors duration-120"
                     >
-                      <Eye className="h-4 w-4" strokeWidth={1.85} aria-hidden="true" />
+                      <Eye className="h-[17px] w-[17px]" strokeWidth={1.85} aria-hidden="true" />
                       <span>Preview as student</span>
                     </button>
                   </>
@@ -332,44 +368,54 @@ export function AppShell({ children }) {
             </div>
           </div>
 
-          {/* Sidebar Footer: Demo Role Switch + Design Rationale */}
+          {/* Sidebar Footer: Avatar + Demo Role Switch + Design Rationale */}
           <div className="border-t border-[var(--border)] p-4 space-y-3">
-            <div>
-              <span className="block text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)]">
-                Demo role switch
-              </span>
-              <div
-                role="group"
-                aria-label="Switch between student and professor views"
-                className="mt-1.5 grid grid-cols-2 rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface)] p-0.5 text-xs"
+            <div className="flex items-center gap-2.5">
+              <span
+                aria-hidden="true"
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--selected)] text-xs font-semibold text-[var(--primary)] border border-[var(--border)]"
               >
-                <button
-                  type="button"
-                  onClick={() => setRole("student")}
-                  aria-pressed={isStudent}
-                  className={cn(
-                    "min-h-8 rounded-[3px] font-medium transition-colors cursor-pointer",
-                    isStudent
-                      ? "bg-[var(--primary)] text-[var(--on-primary)]"
-                      : "text-[var(--ink)] hover:bg-[var(--surface-muted)]"
-                  )}
-                >
-                  Student
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setRole("professor")}
-                  aria-pressed={!isStudent}
-                  className={cn(
-                    "min-h-8 rounded-[3px] font-medium transition-colors cursor-pointer",
-                    !isStudent
-                      ? "bg-[var(--primary)] text-[var(--on-primary)]"
-                      : "text-[var(--ink)] hover:bg-[var(--surface-muted)]"
-                  )}
-                >
-                  Professor
-                </button>
+                {isStudent ? "AS" : "PS"}
+              </span>
+              <div className="min-w-0">
+                <div className="text-[13px] font-semibold leading-tight text-[var(--ink)]">
+                  {isStudent ? "Student view" : "Professor view"}
+                </div>
+                <div className="text-[11px] text-[var(--muted)]">Demo role switch</div>
               </div>
+            </div>
+
+            <div
+              role="group"
+              aria-label="Switch between student and professor views"
+              className="grid grid-cols-2 rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface)] p-0.5 text-xs"
+            >
+              <button
+                type="button"
+                onClick={() => setRole("student")}
+                aria-pressed={isStudent}
+                className={cn(
+                  "min-h-8 rounded-[3px] font-medium transition-colors duration-120 cursor-pointer",
+                  isStudent
+                    ? "bg-[var(--primary)] text-[var(--on-primary)]"
+                    : "text-[var(--ink)] hover:bg-[var(--surface-muted)]"
+                )}
+              >
+                Student
+              </button>
+              <button
+                type="button"
+                onClick={() => setRole("professor")}
+                aria-pressed={!isStudent}
+                className={cn(
+                  "min-h-8 rounded-[3px] font-medium transition-colors duration-120 cursor-pointer",
+                  !isStudent
+                    ? "bg-[var(--primary)] text-[var(--on-primary)]"
+                    : "text-[var(--ink)] hover:bg-[var(--surface-muted)]"
+                )}
+              >
+                Professor
+              </button>
             </div>
 
             <div className="flex items-center justify-between pt-1 text-xs">
@@ -387,7 +433,7 @@ export function AppShell({ children }) {
               </NavLink>
               <button
                 type="button"
-                onClick={resetDemoData}
+                onClick={handleReset}
                 title="Reset demo data to initial seeded state"
                 className="inline-flex items-center gap-1 text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer"
               >
@@ -401,9 +447,30 @@ export function AppShell({ children }) {
         {/* Main Content */}
         <main
           id="main-content"
-          className="min-w-0 flex-1 px-4 py-5 pb-24 sm:px-6 md:px-8 md:py-7 md:pb-10"
+          className="min-w-0 flex-1 bg-[var(--canvas)] px-4 py-5 pb-24 sm:px-6 md:px-8 md:py-7 md:pb-10"
         >
-          {children}
+          <div className="mx-auto max-w-[1120px]">
+            {storageWarning && (
+              <div
+                role="alert"
+                className="mb-4 flex items-center justify-between gap-3 rounded-[var(--radius-sm)] border border-[var(--correction-border)] bg-[var(--correction-bg)] px-3.5 py-2.5 text-sm text-[var(--correction)]"
+              >
+                <div className="flex items-center gap-2">
+                  <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>{storageWarning}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={dismissStorageWarning}
+                  aria-label="Dismiss storage notice"
+                  className="rounded p-1 hover:bg-black/5 cursor-pointer"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+            )}
+            {children}
+          </div>
         </main>
       </div>
 

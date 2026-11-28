@@ -12,44 +12,40 @@ const FILE_TYPE_META = {
   pdf: {
     label: "PDF",
     Icon: FileText,
-    bg: "#F3E0D4",
-    fg: "#A5482D",
+    bg: "#FCE8E5",
+    fg: "#B42318",
   },
   slides: {
     label: "Slides",
     Icon: Presentation,
-    bg: "#F4E8CD",
-    fg: "#79591C",
+    bg: "#FFF2D9",
+    fg: "#87591B",
   },
   video: {
     label: "Video",
     Icon: Video,
-    bg: "#E2E8F0",
-    fg: "#415875",
+    bg: "#EAF0FC",
+    fg: "#2455C3",
   },
   code: {
     label: "Code",
     Icon: CodeXml,
-    bg: "#DCE8E2",
-    fg: "#355E58",
+    bg: "#E5F1EA",
+    fg: "#276749",
   },
   lab: {
     label: "Lab",
     Icon: FlaskConical,
-    bg: "#E8DFD2",
-    fg: "#70563D",
+    bg: "#F0E9E4",
+    fg: "#784C38",
   },
   reference: {
     label: "Reference",
     Icon: LinkIcon,
-    bg: "#E6E2DD",
-    fg: "#5B554F",
+    bg: "#F6F8FC",
+    fg: "#526176",
   },
 };
-
-export function getFileTypeLabel(type) {
-  return FILE_TYPE_META[type]?.label || "File";
-}
 
 export function FileTile({ type = "pdf", size = "md", className }) {
   const meta = FILE_TYPE_META[type] || FILE_TYPE_META.pdf;

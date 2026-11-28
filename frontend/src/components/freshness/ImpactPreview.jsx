@@ -17,7 +17,7 @@ export function ImpactPreview({ impact, className = "" }) {
       className={`rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface-muted)] p-3.5 text-sm ${className}`}
     >
       <div className="flex items-center gap-2 font-semibold text-[var(--ink)]">
-        <Layers className="h-4 w-4 text-[var(--teal)]" strokeWidth={1.85} aria-hidden="true" />
+        <Layers className="h-4 w-4 text-[var(--primary)]" strokeWidth={1.85} aria-hidden="true" />
         <span>Impact preview — calculated from linked records</span>
       </div>
 
@@ -27,7 +27,7 @@ export function ImpactPreview({ impact, className = "" }) {
         Current facts also update automatically in Search, Saved materials, Resource Passport preview, and What&apos;s new. Original PDFs and historical wording stay intact.
       </p>
 
-      <div className="mt-2.5 flex items-center gap-1.5 text-xs font-medium text-[var(--teal)]">
+      <div className="mt-2.5 flex items-center gap-1.5 text-xs font-medium text-[var(--primary)]">
         <Users className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
         <span>Audience: {impact.audienceCount} enrolled demo students (simulated)</span>
       </div>

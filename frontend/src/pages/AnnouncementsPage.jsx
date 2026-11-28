@@ -8,7 +8,7 @@ import { AnnouncementItem } from "@/components/announcements/AnnouncementItem";
 import { AnnouncementComposerModal } from "@/components/announcements/AnnouncementComposerModal";
 import { ResourcePassport } from "@/components/resources/ResourcePassport";
 import { PrepPackDrawer } from "@/components/modules/PrepPackDrawer";
-import { useCourseFlow } from "@/store/CourseFlowContext";
+import { useCourseFlow } from "@/store/useCourseFlow";
 
 export function AnnouncementsPage() {
   const {
@@ -142,38 +142,47 @@ export function AnnouncementsPage() {
 
   return (
     <div className="space-y-5">
-      {/* Header */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--muted)]">
-            <span className="font-code font-semibold text-[var(--primary)]">
-              {activeCourse?.code}
-            </span>
+      {/* Compact Header matching ModulesPage */}
+      <div className="space-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-1.5 text-xs text-[var(--muted)]">
+            <span>My courses</span>
             <span aria-hidden="true">/</span>
-            <span>Course communication</span>
+            <span className="font-medium text-[var(--ink)]">{activeCourse?.code}</span>
+            <span aria-hidden="true">/</span>
+            <span>Announcements</span>
           </div>
-          <h1 className="mt-1 font-editorial text-[28px] sm:text-[32px] font-semibold leading-tight text-[var(--ink)]">
-            Announcements
-          </h1>
-          <p className="mt-1 text-sm text-[var(--muted)]">
-            {activeCourse?.title} ·{" "}
-            {isStudent
-              ? "Official updates, class preparations, and deadline corrections"
-              : `Communicate with ${activeCourse?.enrolledCount || 200} enrolled demo students`}
-          </p>
+
+          <span className="inline-flex items-center rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-muted)] px-2.5 py-1 text-xs font-medium text-[var(--muted)]">
+            Week 14 of 15
+          </span>
         </div>
 
-        {!isStudent && (
-          <Button
-            onClick={() => {
-              setEditingDraft(null);
-              setComposerOpen(true);
-            }}
-          >
-            <Plus className="h-4 w-4" aria-hidden="true" />
-            <span>New announcement</span>
-          </Button>
-        )}
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h1 className="text-[28px] sm:text-[32px] font-semibold leading-tight tracking-[-0.02em] text-[var(--ink)]">
+              Announcements
+            </h1>
+            <p className="mt-1 text-sm text-[var(--muted)]">
+              {activeCourse?.title} ·{" "}
+              {isStudent
+                ? "Official updates, class preparations, and deadline corrections"
+                : `Communicate with ${activeCourse?.enrolledCount || 200} enrolled demo students`}
+            </p>
+          </div>
+
+          {!isStudent && (
+            <Button
+              onClick={() => {
+                setEditingDraft(null);
+                setComposerOpen(true);
+              }}
+            >
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              <span>New announcement</span>
+            </Button>
+          )}
+        </div>
       </div>
 
       {/* Search */}
@@ -235,13 +244,18 @@ export function AnnouncementsPage() {
       ) : (
         <div className="overflow-hidden rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)]">
           {filteredAnnouncements.map((ann) => {
-            const linkedResources = (ann.linkedResourceIds || [])
+            const allLinkedIds = ann.linkedResourceIds || [];
+            const linkedResources = allLinkedIds
               .map((id) =>
                 state.resources.find(
                   (r) => r.id === id && (!isStudent || r.status === "published")
                 )
               )
               .filter(Boolean);
+            const unavailableResourceCount = Math.max(
+              0,
+              allLinkedIds.length - linkedResources.length
+            );
 
             const prepPack = ann.prepPackId
               ? state.prepPacks.find((p) => p.id === ann.prepPackId) || null
@@ -257,6 +271,7 @@ export function AnnouncementsPage() {
                 isRead={state.readAnnouncementIds.includes(ann.id)}
                 isAcknowledged={state.acknowledgedAnnouncementIds.includes(ann.id)}
                 linkedResources={linkedResources}
+                unavailableResourceCount={unavailableResourceCount}
                 linkedFacts={linkedFacts}
                 prepPack={prepPack}
                 onToggleRead={markAnnouncementRead}
@@ -308,7 +323,7 @@ export function AnnouncementsPage() {
         onClose={() => setActivePrepPack(null)}
         prepPack={activePrepPack}
         onOpenResource={(r) => {
-          if (isStudent) recordAccess(r.id, "open");
+          recordAccess(r.id, "open");
           setPassportResource(r);
         }}
       />

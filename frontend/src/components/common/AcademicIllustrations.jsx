@@ -1,100 +1,134 @@
-export function PrepPackIllustration({ className = "w-24 h-20" }) {
+export function PrepPackIllustration({ className = "w-40 h-28" }) {
   return (
     <svg
-      viewBox="0 0 120 96"
+      viewBox="0 0 184 128"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={className}
       aria-hidden="true"
     >
-      {/* Solid warm shadow */}
-      <ellipse cx="60" cy="84" rx="44" ry="6" fill="#E3DCD2" />
-      {/* Back teal book */}
-      <rect
-        x="24"
-        y="22"
-        width="54"
-        height="58"
-        rx="4"
-        fill="#355E58"
-        stroke="#302C28"
-        strokeWidth="1.5"
+      {/* Restrained matte contact shadow */}
+      <ellipse cx="94" cy="112" rx="66" ry="8" fill="#DFE5EF" />
+
+      {/* Bottom isometric navy textbook */}
+      <path
+        d="M30 82L94 60L148 80L84 102L30 82Z"
+        fill="#172B4D"
       />
-      <rect x="29" y="27" width="44" height="6" rx="2" fill="#DCE8E2" />
-      {/* Middle ochre notebook */}
-      <rect
-        x="36"
-        y="16"
-        width="54"
-        height="58"
-        rx="4"
-        fill="#D9B66F"
-        stroke="#302C28"
-        strokeWidth="1.5"
+      <path
+        d="M30 82L84 102V109L30 89V82Z"
+        fill="#2455C3"
       />
-      <line x1="46" y1="30" x2="78" y2="30" stroke="#302C28" strokeWidth="1.5" strokeLinecap="round" />
-      <line x1="46" y1="38" x2="72" y2="38" stroke="#302C28" strokeWidth="1.5" strokeLinecap="round" />
-      {/* Front paper sheet */}
-      <rect
-        x="48"
-        y="28"
-        width="50"
-        height="50"
-        rx="4"
+      <path
+        d="M84 102L148 80V87L84 109V102Z"
+        fill="#EAF0FC"
+        stroke="#172B4D"
+        strokeWidth="1.2"
+        strokeLinejoin="round"
+      />
+
+      {/* Second layered academic book (mid blue) */}
+      <path
+        d="M36 66L98 44L148 64L86 86L36 66Z"
+        fill="#8CA9E7"
+      />
+      <path
+        d="M36 66L86 86V93L36 73V66Z"
+        fill="#2455C3"
+      />
+      <path
+        d="M86 86L148 64V71L86 93V86Z"
         fill="#FFFFFF"
-        stroke="#302C28"
-        strokeWidth="1.5"
+        stroke="#2455C3"
+        strokeWidth="1.2"
+        strokeLinejoin="round"
       />
-      {/* Small binary tree academic diagram on sheet */}
-      <circle cx="73" cy="41" r="4" fill="#A5482D" />
-      <line x1="70" y1="44" x2="62" y2="54" stroke="#302C28" strokeWidth="1.5" />
-      <line x1="76" y1="44" x2="84" y2="54" stroke="#302C28" strokeWidth="1.5" />
-      <circle cx="61" cy="56" r="3.5" fill="#355E58" />
-      <circle cx="85" cy="56" r="3.5" fill="#D9B66F" stroke="#302C28" strokeWidth="1" />
-      <line x1="58" y1="67" x2="88" y2="67" stroke="#E3DCD2" strokeWidth="2" strokeLinecap="round" />
+
+      {/* Top pale-blue study folder */}
+      <path
+        d="M42 52L102 32L146 50L86 70L42 52Z"
+        fill="#C5D5F8"
+      />
+      <path
+        d="M42 52L86 70V75L42 57V52Z"
+        fill="#8CA9E7"
+      />
+
+      {/* Angled white layered document card with CS201 · WEEK 14 Graph Diagram */}
+      <g transform="rotate(8 122 44)">
+        <rect
+          x="84"
+          y="10"
+          width="70"
+          height="74"
+          rx="6"
+          fill="#FFFFFF"
+          stroke="#DFE5EF"
+          strokeWidth="1.5"
+        />
+        <rect x="84" y="10" width="70" height="16" rx="6" fill="#F6F8FC" />
+        <text
+          x="94"
+          y="21"
+          fill="#2455C3"
+          fontSize="7.5"
+          fontWeight="700"
+          fontFamily="Inter, system-ui, sans-serif"
+          letterSpacing="0.4"
+        >
+          CS201 · WEEK 14
+        </text>
+        {/* Graph algorithm nodes & weighted-style edges */}
+        <line x1="104" y1="42" x2="132" y2="38" stroke="#8CA9E7" strokeWidth="1.8" />
+        <line x1="104" y1="42" x2="112" y2="66" stroke="#172B4D" strokeWidth="1.8" />
+        <line x1="132" y1="38" x2="138" y2="64" stroke="#2455C3" strokeWidth="1.8" />
+        <line x1="112" y1="66" x2="138" y2="64" stroke="#8CA9E7" strokeWidth="1.8" />
+        <line x1="104" y1="42" x2="138" y2="64" stroke="#DFE5EF" strokeWidth="1.4" />
+        <circle cx="104" cy="42" r="4.5" fill="#2455C3" />
+        <circle cx="132" cy="38" r="4.5" fill="#D9B66F" stroke="#172B4D" strokeWidth="1.2" />
+        <circle cx="112" cy="66" r="4.5" fill="#172B4D" />
+        <circle cx="138" cy="64" r="4.5" fill="#2455C3" />
+      </g>
     </svg>
   );
 }
 
-export function EmptyCourseIllustration({ className = "w-28 h-24" }) {
+export function EmptyCourseIllustration({ className = "w-32 h-24" }) {
   return (
     <svg
-      viewBox="0 0 120 96"
+      viewBox="0 0 132 100"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={className}
       aria-hidden="true"
     >
-      <ellipse cx="60" cy="84" rx="42" ry="6" fill="#E3DCD2" />
-      {/* Folder back */}
+      <ellipse cx="66" cy="88" rx="44" ry="6" fill="#DFE5EF" />
       <path
-        d="M20 30C20 26.6863 22.6863 24 26 24H46L52 32H94C97.3137 32 100 34.6863 100 38V74C100 77.3137 97.3137 80 94 80H26C22.6863 80 20 77.3137 20 74V30Z"
-        fill="#F3E0D4"
-        stroke="#302C28"
+        d="M22 32C22 28.6863 24.6863 26 28 26H48L54 34H100C103.314 34 106 36.6863 106 40V76C106 79.3137 103.314 82 100 82H28C24.6863 82 22 79.3137 22 76V32Z"
+        fill="#EAF0FC"
+        stroke="#172B4D"
         strokeWidth="1.5"
       />
-      {/* Paper peeking out */}
       <rect
-        x="34"
+        x="38"
         y="18"
-        width="52"
-        height="46"
-        rx="3"
+        width="54"
+        height="48"
+        rx="4"
         fill="#FFFFFF"
-        stroke="#302C28"
+        stroke="#172B4D"
         strokeWidth="1.5"
       />
-      <line x1="44" y1="30" x2="76" y2="30" stroke="#A5482D" strokeWidth="2" strokeLinecap="round" />
-      <line x1="44" y1="38" x2="70" y2="38" stroke="#8D8073" strokeWidth="1.5" strokeLinecap="round" />
-      <line x1="44" y1="45" x2="64" y2="45" stroke="#8D8073" strokeWidth="1.5" strokeLinecap="round" />
-      {/* Folder front */}
+      <line x1="48" y1="30" x2="82" y2="30" stroke="#2455C3" strokeWidth="2" strokeLinecap="round" />
+      <line x1="48" y1="38" x2="76" y2="38" stroke="#7B8BA4" strokeWidth="1.5" strokeLinecap="round" />
+      <line x1="48" y1="45" x2="68" y2="45" stroke="#7B8BA4" strokeWidth="1.5" strokeLinecap="round" />
       <path
-        d="M20 44C20 41.7909 21.7909 40 24 40H96C98.2091 40 100 41.7909 100 44V74C100 77.3137 97.3137 80 94 80H26C22.6863 80 20 77.3137 20 74V44Z"
-        fill="#FAF7F0"
-        stroke="#302C28"
+        d="M22 46C22 43.7909 23.7909 42 26 42H102C104.209 42 106 43.7909 106 46V76C106 79.3137 103.314 82 100 82H28C24.6863 82 22 79.3137 22 76V46Z"
+        fill="#FFFFFF"
+        stroke="#172B4D"
         strokeWidth="1.5"
       />
-      <rect x="48" y="56" width="24" height="8" rx="2" fill="#DCE8E2" stroke="#355E58" strokeWidth="1.2" />
+      <rect x="52" y="58" width="28" height="8" rx="2" fill="#EAF0FC" stroke="#2455C3" strokeWidth="1.2" />
     </svg>
   );
 }

@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ExternalLink } from "lucide-react";
 
 export function DesignRationalePage() {
   return (
@@ -12,74 +12,152 @@ export function DesignRationalePage() {
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           <span>Back to Modules</span>
         </Link>
-        <h1 className="mt-2 font-editorial text-[30px] font-semibold text-[var(--ink)]">
-          Design Rationale &amp; Architecture
+        <h1 className="mt-2 text-[28px] font-semibold tracking-tight text-[var(--ink)]">
+          Design Rationale, Research &amp; Architecture
         </h1>
         <p className="mt-1 text-sm text-[var(--muted)]">
-          Scholera CourseFlow — Creative Academia visual direction &amp; Freshness Layer prototype
+          Scholera CourseFlow — Academic Blue visual direction &amp; Freshness Layer prototype
         </p>
       </div>
 
+      {/* 1. Flagship Innovation */}
       <section className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3">
-        <h2 className="font-editorial text-[20px] font-semibold text-[var(--ink)]">
+        <h2 className="text-[19px] font-semibold tracking-tight text-[var(--ink)]">
           1. Flagship Innovation: Freshness Layer
         </h2>
         <p className="text-sm leading-relaxed text-[var(--ink)]">
-          In university courses, a professor often extends a deadline in an announcement while the original Lab PDF still lists the old date on page 2. Students finding the PDF via search or an earlier download miss the update.
+          Finding the right file is not enough if its information is outdated. A professor often extends a deadline in an announcement while the original Lab PDF still lists the old date on page 2. Students opening the file from search, an older announcement, or an earlier download can miss the extension.
         </p>
         <p className="text-sm leading-relaxed text-[var(--ink)]">
           <strong>CourseFlow&apos;s Freshness Layer</strong> normalizes course facts (such as{" "}
-          <span className="font-code text-xs">fact-lab7-deadline</span>) and links them to resources, module rows, Prep Packs, and announcements. When a professor corrects a fact, the editor calculates exact linked impact, drafts a template-based companion announcement, and updates all linked student surfaces atomically — while keeping the original PDF bytes and historical announcement wording intact.
+          <code className="rounded bg-[var(--surface-muted)] px-1.5 py-0.5 text-xs">
+            fact-lab7-deadline
+          </code>
+          ) and links them to resources, module rows, Prep Packs, and announcements. When a professor corrects a fact, the editor calculates exact linked impact, drafts a template-based companion announcement (explicitly not AI), and commits the fact revision, immutable change event, and companion announcement atomically — while keeping the original PDF bytes and historical announcement prose unchanged.
+        </p>
+        <p className="text-xs text-[var(--muted)]">
+          <strong>Bounded research observation:</strong> In the official Canvas, Moodle, Blackboard, Brightspace, and public Scholera documentation reviewed on 28 Nov 2026, we did not find this exact combination of shared linked facts, page-specific PDF errata slips, dependency impact preview, template-drafted correction announcements, and prior-download-request warnings. This is a bounded documentation observation, not a claim that no LMS or plugin can implement similar behavior.
         </p>
       </section>
 
+      {/* 2. Competitor Research */}
       <section className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3">
-        <h2 className="font-editorial text-[20px] font-semibold text-[var(--ink)]">
-          2. Competitor Research &amp; Deliberate Trade-offs
+        <h2 className="text-[19px] font-semibold tracking-tight text-[var(--ink)]">
+          2. Competitor Research (Reviewed 28 Nov 2026)
         </h2>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm border-collapse">
             <thead>
-              <tr className="border-b border-[var(--border)] text-xs uppercase text-[var(--muted)]">
-                <th className="py-2 pr-4">Platform</th>
-                <th className="py-2 pr-4">Pattern Borrowed</th>
-                <th className="py-2">Pattern Deliberately Avoided</th>
+              <tr className="border-b border-[var(--border)] text-xs text-[var(--muted)]">
+                <th className="py-2 pr-4 font-semibold">Platform &amp; Source</th>
+                <th className="py-2 pr-4 font-semibold">Insight Borrowed</th>
+                <th className="py-2 font-semibold">Why It Helps the Task</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--border)]">
               <tr>
-                <td className="py-2.5 pr-4 font-semibold">Canvas</td>
-                <td className="py-2.5 pr-4">Compact collapsible modules for 15-week semesters</td>
-                <td className="py-2.5">Separating file distribution from student communication</td>
+                <td className="py-2.5 pr-4 align-top">
+                  <div className="font-semibold">Canvas</div>
+                  <a
+                    href="https://community.instructure.com/en/instructure/kb/articles/660888-how-do-i-use-the-modules-index-page"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 text-xs text-[var(--primary)] hover:underline"
+                  >
+                    <span>Modules Index Guide</span>
+                    <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                  </a>
+                </td>
+                <td className="py-2.5 pr-4 align-top">
+                  Compact collapsible modules with clear publish/draft states
+                </td>
+                <td className="py-2.5 align-top">
+                  Keeps a 15-week / 120-material semester navigable without endless vertical scrolling
+                </td>
               </tr>
               <tr>
-                <td className="py-2.5 pr-4 font-semibold">Moodle</td>
-                <td className="py-2.5 pr-4">Contextual upload directly into a target module</td>
-                <td className="py-2.5">Cluttered multi-step forms for a single quick upload</td>
+                <td className="py-2.5 pr-4 align-top">
+                  <div className="font-semibold">Moodle</div>
+                  <a
+                    href="https://docs.moodle.org/en/Course_homepage"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 text-xs text-[var(--primary)] hover:underline"
+                  >
+                    <span>Course Homepage Docs</span>
+                    <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                  </a>
+                </td>
+                <td className="py-2.5 pr-4 align-top">
+                  Contextual upload directly inside a target section/module
+                </td>
+                <td className="py-2.5 align-top">
+                  Lets professors drop lecture files straight into Week 8 or Week 14 without a multi-step wizard
+                </td>
               </tr>
               <tr>
-                <td className="py-2.5 pr-4 font-semibold">Blackboard</td>
-                <td className="py-2.5 pr-4">Clear audience review and publication feedback</td>
-                <td className="py-2.5">Disconnected announcement feeds without live fact links</td>
+                <td className="py-2.5 pr-4 align-top">
+                  <div className="font-semibold">Blackboard</div>
+                  <a
+                    href="https://help.anthology.com/instructor/en/interact-with-students/announcements.html"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 text-xs text-[var(--primary)] hover:underline"
+                  >
+                    <span>Announcements Help</span>
+                    <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                  </a>
+                </td>
+                <td className="py-2.5 pr-4 align-top">
+                  Unread indicators and explicit audience review before broadcast
+                </td>
+                <td className="py-2.5 align-top">
+                  Gives instructors clarity before publishing updates to 200 students
+                </td>
               </tr>
             </tbody>
           </table>
         </div>
+        <p className="text-sm text-[var(--ink)]">
+          <strong>Conventional pattern deliberately avoided:</strong> Separating resource distribution (Modules) from student communication (Announcements). In CourseFlow, professors can publish materials and an optional <strong>Connected Prep Pack</strong> announcement in one step, and fact corrections automatically synchronize both surfaces.
+        </p>
       </section>
 
+      {/* 3. Visual Direction, Mobile & Accessibility */}
       <section className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3">
-        <h2 className="font-editorial text-[20px] font-semibold text-[var(--ink)]">
-          3. Visual Direction &amp; Prototype Scope
+        <h2 className="text-[19px] font-semibold tracking-tight text-[var(--ink)]">
+          3. Visual Direction, Mobile &amp; Accessibility
         </h2>
         <ul className="list-disc pl-5 space-y-1.5 text-sm text-[var(--ink)]">
           <li>
-            <strong>Creative Academia (Light-only):</strong> Warm paper (<span className="font-code text-xs">#FAF7F0</span>), white reading surfaces, burnt terracotta (<span className="font-code text-xs">#A5482D</span>) for primary actions, deep teal (<span className="font-code text-xs">#355E58</span>) for current facts &amp; progress, and pale amber (<span className="font-code text-xs">#FFF2D9</span>) exclusively for academic errata/correction slips.
+            <strong>Academic Blue (White-first, Light-only):</strong> Pure white reading surfaces (<code className="rounded bg-[var(--surface-muted)] px-1 py-0.5 text-xs">#FFFFFF</code>), cool cloud sidebar (<code className="rounded bg-[var(--surface-muted)] px-1 py-0.5 text-xs">#F6F8FC</code>), academic blue (<code className="rounded bg-[var(--surface-muted)] px-1 py-0.5 text-xs">#2455C3</code>) for primary actions &amp; current values, navy (<code className="rounded bg-[var(--surface-muted)] px-1 py-0.5 text-xs">#172B4D</code>) headings, semantic green (<code className="rounded bg-[var(--surface-muted)] px-1 py-0.5 text-xs">#276749</code>) for success/preparation, and pale amber (<code className="rounded bg-[var(--surface-muted)] px-1 py-0.5 text-xs">#FFF2D9</code>) reserved for academic errata slips. This palette is our prototype proposal, not verified official Scholera brand guidelines.
           </li>
           <li>
-            <strong>Persistence:</strong> Course metadata, Freshness Layer facts/changes, and student state persist in <span className="font-code text-xs">localStorage</span>; uploaded file blobs persist in <span className="font-code text-xs">IndexedDB</span> across page refreshes.
+            <strong>Why Student Modules was chosen for phone width (320px / 390px):</strong> A student rushing 20 minutes before class needs immediate search and one-tap access to a single reading or lab handout, without horizontal overflow or decorative banners blocking results.
           </li>
           <li>
-            <strong>Simulated Scope:</strong> The 200-student cohort audience, readership counts, and seeded prior download record are clearly labelled demo simulations; production would require server-side authorization, transactions, and notification delivery.
+            <strong>Accessibility targets:</strong> Semantic landmarks, skip link, keyboard-accessible tabs and Up/Down module reordering (replacing drag-only interactions), `aria-live` upload/publication status, Escape &amp; focus restoration on dialogs/drawers, `prefers-reduced-motion`, 16px mobile search inputs, and color-independent correction labels. Note: these are design/testing targets, not a claim of formal WCAG certification.
+          </li>
+        </ul>
+      </section>
+
+      {/* 4. Trade-offs, Scalability & Limitations */}
+      <section className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3">
+        <h2 className="text-[19px] font-semibold tracking-tight text-[var(--ink)]">
+          4. Scope Cuts, Scalability &amp; Honest Limitations
+        </h2>
+        <ul className="list-disc pl-5 space-y-1.5 text-sm text-[var(--ink)]">
+          <li>
+            <strong>Deliberately deferred:</strong> Detailed cohort analytics, full semantic/OCR PDF text search, ZIP bundle downloads, automatic accessible-format conversion, additional fact types (room/class time schemas beyond deadline MVP), and real-time multi-user collaboration.
+          </li>
+          <li>
+            <strong>Local persistence &amp; simulation:</strong> Course metadata and Freshness Layer records persist in <code className="rounded bg-[var(--surface-muted)] px-1 py-0.5 text-xs">localStorage</code>; uploaded file blobs persist in <code className="rounded bg-[var(--surface-muted)] px-1 py-0.5 text-xs">IndexedDB</code>. The 200-student cohort, role switch, upload failure toggle, and prior-download history are local demo simulations — no real emails are sent and external downloaded files cannot be remotely altered.
+          </li>
+          <li>
+            <strong>Production scalability:</strong> At 200–300+ students, CourseFlow stores one shared resource/fact/change-event record and per-user activity records only where needed. Production deployment would require server-side authentication/authorization, database transactions, optimistic concurrency checks, object storage, and an asynchronous notification queue.
+          </li>
+          <li>
+            <strong>AI usage disclosure:</strong> Product requirements, Freshness Layer workflows, Academic Blue visual direction, and design trade-offs were reviewed and directed by the applicant; AI coding/design assistance was used to synthesize research notes, scaffold React components, and write integration tests.
           </li>
         </ul>
       </section>

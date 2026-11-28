@@ -1,18 +1,21 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   ArrowDown,
+  ArrowRight,
   ArrowUp,
   ChevronDown,
   ChevronRight,
   Edit3,
   Eye,
   EyeOff,
-  FilePenLine,
   FolderPlus,
+  Megaphone,
   Plus,
+  SlidersHorizontal,
   Trash2,
   Upload,
+  X,
 } from "lucide-react";
 import { SearchField } from "@/components/common/SearchField";
 import { Tabs } from "@/components/common/Tabs";
@@ -26,11 +29,13 @@ import { PrepPackDrawer } from "@/components/modules/PrepPackDrawer";
 import { ModuleFormModal } from "@/components/modules/ModuleFormModal";
 import { UploadWorkspaceModal } from "@/components/modules/UploadWorkspaceModal";
 import { ReplaceFileModal } from "@/components/modules/ReplaceFileModal";
+import { ResourceEditModal } from "@/components/modules/ResourceEditModal";
 import { CorrectionEditorModal } from "@/components/freshness/CorrectionEditorModal";
-import { useCourseFlow } from "@/store/CourseFlowContext";
+import { useCourseFlow } from "@/store/useCourseFlow";
 import { getFileBlob } from "@/services/fileStorage";
 import { createSeededResourceBlob } from "@/utils/samplePdf";
-import { formatShortDate } from "@/utils/format";
+import { formatShortDate, formatTimestamp, getFileTypeLabel } from "@/utils/format";
+import { groupResourcesByType, searchCourseResources } from "@/utils/search";
 import { cn } from "@/lib/utils";
 
 export function ModulesPage() {
@@ -56,26 +61,54 @@ export function ModulesPage() {
   const isStudent = state.role === "student";
   const courseId = activeCourse?.id;
 
-  // Search & filters
   const [searchQuery, setSearchQuery] = useState("");
   const [fileTypeFilter, setFileTypeFilter] = useState("all");
   const [moduleFilter, setModuleFilter] = useState("all");
   const [requiredOnly, setRequiredOnly] = useState(false);
   const [sortBy, setSortBy] = useState("order");
+  const [groupSearchByType, setGroupSearchByType] = useState(true);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const filterPopoverRef = useRef(null);
 
-  // Expanded modules (Week 8 expanded by default so Freshness Layer & v2 are immediately visible)
-  const [expandedModuleIds, setExpandedModuleIds] = useState(() => new Set(["mod-cs201-08"]));
+  const [expandedModuleIds, setExpandedModuleIds] = useState(
+    () => new Set(["mod-cs201-08"])
+  );
+  const moduleRefs = useRef({});
 
-  // Drawers & Modals
   const [passportResource, setPassportResource] = useState(null);
   const [prepDrawerOpen, setPrepDrawerOpen] = useState(false);
-  const [moduleModalState, setModuleModalState] = useState({ open: false, mode: "create", module: null });
-  const [uploadModalState, setUploadModalState] = useState({ open: false, defaultModuleId: "" });
+  const [moduleModalState, setModuleModalState] = useState({
+    open: false,
+    mode: "create",
+    module: null,
+  });
+  const [uploadModalState, setUploadModalState] = useState({
+    open: false,
+    defaultModuleId: "",
+  });
+  const [editResource, setEditResource] = useState(null);
   const [replaceResource, setReplaceResource] = useState(null);
   const [correctionResource, setCorrectionResource] = useState(null);
-  const [deleteConfirm, setDeleteConfirm] = useState(null); // { type: 'module'|'resource', item }
+  const [deleteConfirm, setDeleteConfirm] = useState(null);
 
-  // Course modules & resources
+  useEffect(() => {
+    if (!filtersOpen) return;
+    const handlePointer = (e) => {
+      if (filterPopoverRef.current && !filterPopoverRef.current.contains(e.target)) {
+        setFiltersOpen(false);
+      }
+    };
+    const handleKey = (e) => {
+      if (e.key === "Escape") setFiltersOpen(false);
+    };
+    document.addEventListener("mousedown", handlePointer);
+    window.addEventListener("keydown", handleKey);
+    return () => {
+      document.removeEventListener("mousedown", handlePointer);
+      window.removeEventListener("keydown", handleKey);
+    };
+  }, [filtersOpen]);
+
   const courseModules = useMemo(() => {
     return state.modules
       .filter((m) => m.courseId === courseId && (!isStudent || m.status === "published"))
@@ -103,7 +136,6 @@ export function ModulesPage() {
     return map;
   }, [courseModules]);
 
-  // Active Prep Pack for student view
   const activePrepPack = useMemo(() => {
     if (!isStudent) return null;
     return state.prepPacks.find((p) => p.courseId === courseId) || null;
@@ -121,7 +153,6 @@ export function ModulesPage() {
         .sort((a, b) => b.revision - a.revision)[0] || null
     : null;
 
-  // Search & filter logic
   const isSearching = searchQuery.trim().length > 0;
   const activeTab =
     !isStudent && (moduleFilterPreset === "saved" || moduleFilterPreset === "recent")
@@ -130,10 +161,26 @@ export function ModulesPage() {
       ? "byModule"
       : moduleFilterPreset;
 
-  const filteredResources = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
+  const publishedCourseAnnouncements = useMemo(
+    () =>
+      state.announcements.filter(
+        (a) => a.courseId === courseId && a.status === "published"
+      ),
+    [state.announcements, courseId]
+  );
 
-    let list = courseResources.filter((r) => {
+  const matchingAnnouncements = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return [];
+    const tokens = q.split(/\s+/).filter(Boolean);
+    return publishedCourseAnnouncements.filter((a) => {
+      const hay = `${a.title} ${a.message} ${a.category}`.toLowerCase();
+      return tokens.every((tok) => hay.includes(tok));
+    });
+  }, [searchQuery, publishedCourseAnnouncements]);
+
+  const filteredResources = useMemo(() => {
+    const preFiltered = courseResources.filter((r) => {
       if (activeTab === "drafts" && r.status !== "draft") return false;
       if (activeTab === "saved" && !state.bookmarkedResourceIds.includes(r.id)) return false;
       if (activeTab === "recent") {
@@ -152,63 +199,59 @@ export function ModulesPage() {
       if (fileTypeFilter !== "all" && r.fileType !== fileTypeFilter) return false;
       if (moduleFilter !== "all" && r.moduleId !== moduleFilter) return false;
       if (requiredOnly && !r.required) return false;
-
-      if (q) {
-        const mod = moduleMap.get(r.moduleId);
-        const modText = mod ? `week ${mod.number} ${mod.title}`.toLowerCase() : "";
-        const linkedAnnText = state.announcements
-          .filter((a) => a.status === "published" && a.linkedResourceIds?.includes(r.id))
-          .map((a) => `${a.title} ${a.message}`)
-          .join(" ")
-          .toLowerCase();
-        const haystack = [
-          r.title,
-          r.originalFilename,
-          r.description,
-          r.whyItMatters,
-          ...(r.tags || []),
-          modText,
-          linkedAnnText,
-        ]
-          .filter(Boolean)
-          .join(" ")
-          .toLowerCase();
-        if (!haystack.includes(q)) return false;
-      }
-
       return true;
     });
 
-    if (sortBy === "title") {
-      list = [...list].sort((a, b) => a.title.localeCompare(b.title));
-    } else if (sortBy === "updated") {
-      list = [...list].sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
-    } else {
-      list = [...list].sort((a, b) => {
-        const modA = moduleMap.get(a.moduleId)?.number ?? 999;
-        const modB = moduleMap.get(b.moduleId)?.number ?? 999;
-        if (modA !== modB) return modA - modB;
-        return (a.order || 0) - (b.order || 0);
-      });
+    if (isSearching) {
+      const ranked = searchCourseResources({
+        resources: preFiltered,
+        query: searchQuery,
+        moduleMap,
+        publishedAnnouncements: publishedCourseAnnouncements,
+      }).map((entry) => entry.resource);
+
+      if (sortBy === "title") {
+        return [...ranked].sort((a, b) => a.title.localeCompare(b.title));
+      }
+      if (sortBy === "updated") {
+        return [...ranked].sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+      }
+      return ranked;
     }
 
-    return list;
+    if (sortBy === "title") {
+      return [...preFiltered].sort((a, b) => a.title.localeCompare(b.title));
+    }
+    if (sortBy === "updated") {
+      return [...preFiltered].sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+    }
+    return [...preFiltered].sort((a, b) => {
+      const modA = moduleMap.get(a.moduleId)?.number ?? 999;
+      const modB = moduleMap.get(b.moduleId)?.number ?? 999;
+      if (modA !== modB) return modA - modB;
+      return (a.order || 0) - (b.order || 0);
+    });
   }, [
     courseResources,
     activeTab,
     state.bookmarkedResourceIds,
     state.accessRecords,
-    state.announcements,
     fileTypeFilter,
     moduleFilter,
     requiredOnly,
+    isSearching,
     searchQuery,
     sortBy,
     moduleMap,
+    publishedCourseAnnouncements,
     getLinkedFactsForEntity,
   ]);
 
-  // Grouped changelog items for Student rail & What's new
+  const groupedSearchResults = useMemo(() => {
+    if (!isSearching || !groupSearchByType) return null;
+    return groupResourcesByType(filteredResources);
+  }, [isSearching, groupSearchByType, filteredResources]);
+
   const changelogItems = useMemo(() => {
     const items = [];
     const courseFactChanges = state.factChanges.filter((chg) => {
@@ -225,7 +268,7 @@ export function ModulesPage() {
       items.push({
         id: `chg-item-${chg.id}`,
         kind: "correction",
-        title: `${fact?.label || "Course fact"} updated`,
+        title: res ? `${res.title.split("—")[0].trim()} · Deadline corrected` : `${fact?.label || "Course fact"} corrected`,
         detail: `${formatShortDate(chg.oldValue)} → ${formatShortDate(chg.newValue)}`,
         date: chg.publishedAt,
         resource: res || null,
@@ -260,7 +303,20 @@ export function ModulesPage() {
     }
 
     return items.filter((item) => !state.dismissedChangelogIds.includes(item.id));
-  }, [state.factChanges, state.facts, state.factLinks, state.dismissedChangelogIds, courseResources, courseId]);
+  }, [
+    state.factChanges,
+    state.facts,
+    state.factLinks,
+    state.dismissedChangelogIds,
+    courseResources,
+    courseId,
+  ]);
+
+  const activeFilterCount =
+    (fileTypeFilter !== "all" ? 1 : 0) +
+    (moduleFilter !== "all" ? 1 : 0) +
+    (requiredOnly ? 1 : 0) +
+    (sortBy !== "order" ? 1 : 0);
 
   const handleDownloadResource = async (resource, actionType = "downloadRequested") => {
     recordAccess(resource.id, actionType);
@@ -271,7 +327,9 @@ export function ModulesPage() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = resource.originalFilename || `${resource.title}.pdf`;
+    a.download = resource.mediaUnavailable
+      ? `${resource.originalFilename}.transcript.txt`
+      : resource.originalFilename || `${resource.title}.pdf`;
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -295,6 +353,22 @@ export function ModulesPage() {
     setExpandedModuleIds(new Set());
   };
 
+  const jumpToCurrentWeek = () => {
+    const week14 =
+      courseModules.find((m) => m.number === 14) || courseModules[courseModules.length - 1];
+    if (!week14) return;
+    setExpandedModuleIds((prev) => new Set(prev).add(week14.id));
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    setTimeout(() => {
+      moduleRefs.current[week14.id]?.scrollIntoView({
+        behavior: prefersReduced ? "auto" : "smooth",
+        block: "start",
+      });
+    }, 40);
+  };
+
   const clearAllFilters = () => {
     setSearchQuery("");
     setFileTypeFilter("all");
@@ -305,8 +379,8 @@ export function ModulesPage() {
 
   const tabs = isStudent
     ? [
-        { id: "byModule", label: "By module", count: courseModules.length },
-        { id: "all", label: "All resources", count: courseResources.length },
+        { id: "byModule", label: "By module" },
+        { id: "all", label: "All resources" },
         { id: "whatsNew", label: "What's new", count: changelogItems.length },
         ...(activeTab === "saved" ? [{ id: "saved", label: "Saved" }] : []),
         ...(activeTab === "recent" ? [{ id: "recent", label: "Recently opened" }] : []),
@@ -321,67 +395,126 @@ export function ModulesPage() {
         },
       ];
 
-  const hasActiveFilters =
+  const hasFilterCriteria =
     isSearching || fileTypeFilter !== "all" || moduleFilter !== "all" || requiredOnly;
 
   const showListInsteadOfAccordions =
-    activeTab !== "byModule" || hasActiveFilters;
+    activeTab !== "byModule" || hasFilterCriteria;
+
+  const renderResourceItem = (res, showModuleContext = false) => {
+    const mod = moduleMap.get(res.moduleId);
+    return (
+      <ResourceRow
+        key={res.id}
+        resource={res}
+        moduleName={
+          showModuleContext && mod
+            ? `Week ${String(mod.number).padStart(2, "0")} · ${mod.title}`
+            : ""
+        }
+        role={state.role}
+        linkedFacts={getLinkedFactsForEntity("resource", res.id)}
+        isBookmarked={state.bookmarkedResourceIds.includes(res.id)}
+        isCompleted={state.completedResourceIds.includes(res.id)}
+        onOpen={(r) => {
+          if (isStudent) recordAccess(r.id, "open");
+          setPassportResource(r);
+        }}
+        onDownload={handleDownloadResource}
+        onToggleBookmark={toggleBookmark}
+        onCorrectFact={(r) => setCorrectionResource(r)}
+        onEditResource={(r) => setEditResource(r)}
+        onReplaceFile={(r) => setReplaceResource(r)}
+        onTogglePublish={(r) =>
+          updateResource(r.id, {
+            status: r.status === "draft" ? "published" : "draft",
+          })
+        }
+        onToggleRequired={(r) => updateResource(r.id, { required: !r.required })}
+        onDelete={(r) => setDeleteConfirm({ type: "resource", item: r })}
+      />
+    );
+  };
+
+  const deleteImpactCount = useMemo(() => {
+    if (!deleteConfirm) return 0;
+    const ids =
+      deleteConfirm.type === "module"
+        ? state.resources
+            .filter((r) => r.moduleId === deleteConfirm.item.id)
+            .map((r) => r.id)
+        : [deleteConfirm.item.id];
+    return state.announcements.filter((a) =>
+      a.linkedResourceIds?.some((id) => ids.includes(id))
+    ).length;
+  }, [deleteConfirm, state.resources, state.announcements]);
+
+  const semesterShort = (activeCourse?.semester || "Semester IV").split("·")[0].trim();
 
   return (
     <div className="space-y-5">
-      {/* Course Header */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--muted)]">
-            <span className="font-code font-semibold text-[var(--primary)]">
-              {activeCourse?.code}
-            </span>
+      {/* Compact Course Breadcrumb + Title Header */}
+      <div className="space-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-1.5 text-xs text-[var(--muted)]">
+            <span>My courses</span>
             <span aria-hidden="true">/</span>
-            <span>{isStudent ? "Course content" : "Publishing studio"}</span>
+            <span className="font-medium text-[var(--ink)]">{activeCourse?.code}</span>
+            <span aria-hidden="true">/</span>
+            <span>{isStudent ? "Modules" : "Publishing studio"}</span>
           </div>
-          <h1 className="mt-1 font-editorial text-[28px] sm:text-[32px] font-semibold leading-tight text-[var(--ink)]">
-            {activeCourse?.title}
-          </h1>
-          <p className="mt-1 text-sm text-[var(--muted)]">
-            {activeCourse?.instructor} · {activeCourse?.semester} · {courseModules.length}{" "}
-            {courseModules.length === 1 ? "module" : "modules"} · {courseResources.length}{" "}
-            {courseResources.length === 1 ? "material" : "materials"}
-            {!isStudent ? ` · ${activeCourse?.enrolledCount || 200} students` : ""}
-          </p>
+
+          <span className="inline-flex items-center rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-muted)] px-2.5 py-1 text-xs font-medium text-[var(--muted)]">
+            Week 14 of 15
+          </span>
         </div>
 
-        {!isStudent && (
-          <div className="flex flex-wrap items-center gap-2.5">
-            <Button
-              variant="outline"
-              onClick={() => setModuleModalState({ open: true, mode: "create", module: null })}
-            >
-              <FolderPlus className="h-4 w-4" aria-hidden="true" />
-              <span>Add module</span>
-            </Button>
-            <Button
-              onClick={() =>
-                setUploadModalState({
-                  open: true,
-                  defaultModuleId: courseModules[0]?.id || "",
-                })
-              }
-            >
-              <Upload className="h-4 w-4" aria-hidden="true" />
-              <span>Upload materials</span>
-            </Button>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h1 className="text-[28px] sm:text-[32px] font-semibold leading-tight tracking-[-0.02em] text-[var(--ink)]">
+              {activeCourse?.title}
+            </h1>
+            <p className="mt-1 text-sm text-[var(--muted)] tabular-nums">
+              {activeCourse?.instructor} · {semesterShort} · {courseModules.length}{" "}
+              {courseModules.length === 1 ? "module" : "modules"} · {courseResources.length}{" "}
+              {courseResources.length === 1 ? "material" : "materials"}
+              {!isStudent ? ` · ${activeCourse?.enrolledCount || 200} demo students` : ""}
+            </p>
           </div>
-        )}
+
+          {!isStudent && (
+            <div className="flex flex-wrap items-center gap-2.5">
+              <Button
+                variant="outline"
+                onClick={() => setModuleModalState({ open: true, mode: "create", module: null })}
+              >
+                <FolderPlus className="h-4 w-4" aria-hidden="true" />
+                <span>Add module</span>
+              </Button>
+              <Button
+                onClick={() =>
+                  setUploadModalState({
+                    open: true,
+                    defaultModuleId: courseModules[0]?.id || "",
+                  })
+                }
+              >
+                <Upload className="h-4 w-4" aria-hidden="true" />
+                <span>Upload materials</span>
+              </Button>
+            </div>
+          )}
+        </div>
       </div>
 
-      {/* Search Bar (always above decorative/prep content) */}
+      {/* Prominent Universal Course Search */}
       <SearchField
         value={searchQuery}
         onChange={setSearchQuery}
         placeholder={
           isStudent
-            ? "Search readings, topics, labs, filenames (e.g., Lab 7, Lecture_17.pdf)..."
-            : "Search modules, resources, drafts, or filenames..."
+            ? "Find a reading, topic or lab..."
+            : "Search modules, resources, drafts or filenames..."
         }
       />
 
@@ -416,7 +549,7 @@ export function ModulesPage() {
         />
       ) : (
         <>
-          {/* Student Prep Pack Hero (collapsed while actively searching) */}
+          {/* Compact Featured Preparation Panel (suppressed while searching) */}
           {isStudent && activePrepPack && !isSearching && activeTab === "byModule" && (
             <PrepPackPanel
               prepPack={activePrepPack}
@@ -441,209 +574,366 @@ export function ModulesPage() {
             ariaLabel="Resource views"
           />
 
-          {/* Main Grid: Content + Optional Student Right Rail on xl screens */}
-          <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_280px]">
-            <div className="min-w-0 space-y-4">
-              {/* Filter Bar */}
+          {/* Main Grid: Content + Contextual Right Rail on xl (hidden while searching) */}
+          <div
+            className={cn(
+              "grid grid-cols-1 gap-6",
+              isStudent && !isSearching && "xl:grid-cols-[minmax(0,1fr)_276px]"
+            )}
+          >
+            <div className="min-w-0 space-y-3">
+              {/* Unified Section Toolbar & Accessible Filters Popover */}
               <div className="flex flex-wrap items-center justify-between gap-2.5">
-                <div className="flex flex-wrap items-center gap-2">
-                  <label htmlFor="filter-type" className="sr-only">
-                    Filter by file type
-                  </label>
-                  <select
-                    id="filter-type"
-                    value={fileTypeFilter}
-                    onChange={(e) => setFileTypeFilter(e.target.value)}
-                    className="h-9 rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface)] px-2.5 text-sm text-[var(--ink)]"
-                  >
-                    <option value="all">All file types</option>
-                    <option value="pdf">PDF</option>
-                    <option value="slides">Slides</option>
-                    <option value="lab">Lab</option>
-                    <option value="code">Code</option>
-                    <option value="video">Video</option>
-                    <option value="reference">Reference</option>
-                  </select>
-
-                  <label htmlFor="filter-mod" className="sr-only">
-                    Filter by module
-                  </label>
-                  <select
-                    id="filter-mod"
-                    value={moduleFilter}
-                    onChange={(e) => setModuleFilter(e.target.value)}
-                    className="h-9 max-w-[200px] rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface)] px-2.5 text-sm text-[var(--ink)]"
-                  >
-                    <option value="all">All modules</option>
-                    {courseModules.map((m) => (
-                      <option key={m.id} value={m.id}>
-                        {String(m.number).padStart(2, "0")} · {m.title}
-                      </option>
-                    ))}
-                  </select>
-
-                  <label className="inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] px-2.5 text-sm text-[var(--ink)] cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={requiredOnly}
-                      onChange={(e) => setRequiredOnly(e.target.checked)}
-                      className="h-4 w-4 accent-[var(--primary)]"
-                    />
-                    <span>Required only</span>
-                  </label>
-
-                  {hasActiveFilters && (
-                    <Button variant="ghost" size="sm" onClick={clearAllFilters}>
-                      Clear filters
-                    </Button>
+                <div className="flex items-center gap-2">
+                  <h2 className="text-[16px] font-semibold text-[var(--ink)]">
+                    {isSearching
+                      ? "Search results"
+                      : activeTab === "saved"
+                      ? "Saved materials"
+                      : activeTab === "recent"
+                      ? "Recently opened"
+                      : activeTab === "whatsNew"
+                      ? "What's new"
+                      : activeTab === "drafts"
+                      ? "Draft materials"
+                      : activeTab === "all"
+                      ? "All resources"
+                      : "Course content"}
+                  </h2>
+                  {showListInsteadOfAccordions && (
+                    <span className="text-xs font-medium text-[var(--muted)] tabular-nums">
+                      · {filteredResources.length}{" "}
+                      {filteredResources.length === 1 ? "result" : "results"}
+                    </span>
                   )}
                 </div>
 
-                {!showListInsteadOfAccordions ? (
-                  <div className="flex items-center gap-2 text-xs">
-                    <button
-                      type="button"
-                      onClick={expandAllModules}
-                      className="font-medium text-[var(--primary)] hover:underline cursor-pointer"
+                <div className="flex flex-wrap items-center gap-2.5">
+                  {!showListInsteadOfAccordions && (
+                    <>
+                      {courseModules.some((m) => m.number === 14) && (
+                        <button
+                          type="button"
+                          onClick={jumpToCurrentWeek}
+                          className="text-xs font-semibold text-[var(--primary)] hover:underline cursor-pointer"
+                        >
+                          Jump to Week 14
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={
+                          expandedModuleIds.size === courseModules.length
+                            ? collapseAllModules
+                            : expandAllModules
+                        }
+                        className="text-xs font-medium text-[var(--muted)] hover:text-[var(--ink)] hover:underline cursor-pointer"
+                      >
+                        {expandedModuleIds.size === courseModules.length
+                          ? "Collapse all"
+                          : "Expand all"}
+                      </button>
+                    </>
+                  )}
+
+                  {isSearching && (
+                    <label className="inline-flex items-center gap-1.5 text-xs text-[var(--ink)] cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={groupSearchByType}
+                        onChange={(e) => setGroupSearchByType(e.target.checked)}
+                        className="h-3.5 w-3.5 accent-[var(--primary)]"
+                      />
+                      <span>Group by type</span>
+                    </label>
+                  )}
+
+                  {/* Filters Popover Trigger */}
+                  <div ref={filterPopoverRef} className="relative">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      aria-expanded={filtersOpen}
+                      aria-haspopup="dialog"
+                      onClick={() => setFiltersOpen((v) => !v)}
+                      className={cn(
+                        "min-h-9 gap-1.5 border-[var(--border)] text-[13px]",
+                        activeFilterCount > 0 &&
+                          "border-[var(--primary)]/40 bg-[var(--selected)] text-[var(--primary)]"
+                      )}
                     >
-                      Expand all
-                    </button>
-                    <span className="text-[var(--border-control)]" aria-hidden="true">
-                      ·
-                    </span>
-                    <button
-                      type="button"
-                      onClick={collapseAllModules}
-                      className="font-medium text-[var(--muted)] hover:text-[var(--ink)] hover:underline cursor-pointer"
-                    >
-                      Collapse all
-                    </button>
+                      <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span className="tabular-nums">Filters ({activeFilterCount})</span>
+                    </Button>
+
+                    {filtersOpen && (
+                      <div
+                        role="dialog"
+                        aria-label="Filter and sort resources"
+                        className="absolute right-0 top-full z-30 mt-1.5 w-[290px] sm:w-[320px] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] p-4 space-y-3"
+                        style={{ boxShadow: "var(--shadow-overlay)" }}
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm font-semibold text-[var(--ink)]">
+                            Filter &amp; sort
+                          </span>
+                          {activeFilterCount > 0 && (
+                            <button
+                              type="button"
+                              onClick={clearAllFilters}
+                              className="text-xs font-medium text-[var(--primary)] hover:underline cursor-pointer"
+                            >
+                              Reset filters
+                            </button>
+                          )}
+                        </div>
+
+                        <div>
+                          <label
+                            htmlFor="filter-type"
+                            className="block text-xs font-medium text-[var(--ink)]"
+                          >
+                            File type
+                          </label>
+                          <select
+                            id="filter-type"
+                            value={fileTypeFilter}
+                            onChange={(e) => setFileTypeFilter(e.target.value)}
+                            className="mt-1 h-9 w-full rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface)] px-2.5 text-sm text-[var(--ink)]"
+                          >
+                            <option value="all">All file types</option>
+                            <option value="pdf">PDF</option>
+                            <option value="slides">Slides</option>
+                            <option value="lab">Lab</option>
+                            <option value="code">Code</option>
+                            <option value="video">Video</option>
+                            <option value="reference">Reference</option>
+                          </select>
+                        </div>
+
+                        <div>
+                          <label
+                            htmlFor="filter-mod"
+                            className="block text-xs font-medium text-[var(--ink)]"
+                          >
+                            Module
+                          </label>
+                          <select
+                            id="filter-mod"
+                            value={moduleFilter}
+                            onChange={(e) => setModuleFilter(e.target.value)}
+                            className="mt-1 h-9 w-full rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface)] px-2.5 text-sm text-[var(--ink)]"
+                          >
+                            <option value="all">All modules</option>
+                            {courseModules.map((m) => (
+                              <option key={m.id} value={m.id}>
+                                {String(m.number).padStart(2, "0")} · {m.title}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+
+                        <div>
+                          <label
+                            htmlFor="sort-order"
+                            className="block text-xs font-medium text-[var(--ink)]"
+                          >
+                            Sort order
+                          </label>
+                          <select
+                            id="sort-order"
+                            value={sortBy}
+                            onChange={(e) => setSortBy(e.target.value)}
+                            className="mt-1 h-9 w-full rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface)] px-2.5 text-sm text-[var(--ink)]"
+                          >
+                            <option value="order">
+                              {isSearching ? "Best match" : "Module order"}
+                            </option>
+                            <option value="updated">Recently updated</option>
+                            <option value="title">Title (A–Z)</option>
+                          </select>
+                        </div>
+
+                        <label className="flex items-center gap-2 pt-1 text-sm text-[var(--ink)] cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={requiredOnly}
+                            onChange={(e) => setRequiredOnly(e.target.checked)}
+                            className="h-4 w-4 accent-[var(--primary)]"
+                          />
+                          <span>Required readings only</span>
+                        </label>
+
+                        <div className="flex justify-end border-t border-[var(--border)] pt-2.5">
+                          <Button size="xs" onClick={() => setFiltersOpen(false)}>
+                            Apply
+                          </Button>
+                        </div>
+                      </div>
+                    )}
                   </div>
-                ) : (
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs text-[var(--muted)]">
-                      {filteredResources.length}{" "}
-                      {filteredResources.length === 1 ? "result" : "results"}
-                    </span>
-                    <select
-                      aria-label="Sort resources"
-                      value={sortBy}
-                      onChange={(e) => setSortBy(e.target.value)}
-                      className="h-9 rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface)] px-2.5 text-sm text-[var(--ink)]"
-                    >
-                      <option value="order">Sort: Module order</option>
-                      <option value="updated">Sort: Recently updated</option>
-                      <option value="title">Sort: Title (A–Z)</option>
-                    </select>
-                  </div>
-                )}
+                </div>
               </div>
 
-              {/* Content Area: Flat Filtered List OR Compact Module Accordions */}
+              {/* Active filter summary strip */}
+              {hasFilterCriteria && (
+                <div className="flex flex-wrap items-center gap-2 text-xs">
+                  {fileTypeFilter !== "all" && (
+                    <button
+                      type="button"
+                      onClick={() => setFileTypeFilter("all")}
+                      className="inline-flex items-center gap-1 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-muted)] px-2 py-1 font-medium text-[var(--ink)] hover:bg-[var(--selected)] cursor-pointer"
+                    >
+                      <span>Type: {getFileTypeLabel(fileTypeFilter)}</span>
+                      <X className="h-3 w-3" aria-hidden="true" />
+                    </button>
+                  )}
+                  {moduleFilter !== "all" && (
+                    <button
+                      type="button"
+                      onClick={() => setModuleFilter("all")}
+                      className="inline-flex items-center gap-1 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-muted)] px-2 py-1 font-medium text-[var(--ink)] hover:bg-[var(--selected)] cursor-pointer"
+                    >
+                      <span>
+                        Module {String(moduleMap.get(moduleFilter)?.number || "").padStart(2, "0")}
+                      </span>
+                      <X className="h-3 w-3" aria-hidden="true" />
+                    </button>
+                  )}
+                  {requiredOnly && (
+                    <button
+                      type="button"
+                      onClick={() => setRequiredOnly(false)}
+                      className="inline-flex items-center gap-1 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-muted)] px-2 py-1 font-medium text-[var(--ink)] hover:bg-[var(--selected)] cursor-pointer"
+                    >
+                      <span>Required only</span>
+                      <X className="h-3 w-3" aria-hidden="true" />
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={clearAllFilters}
+                    className="font-medium text-[var(--primary)] hover:underline cursor-pointer"
+                  >
+                    Reset filters
+                  </button>
+                </div>
+              )}
+
+              {/* Search / Filtered Results OR Unified Compact Module List */}
               {showListInsteadOfAccordions ? (
-                filteredResources.length === 0 ? (
-                  <EmptyState
-                    title={
-                      activeTab === "saved"
-                        ? "No saved materials yet"
-                        : activeTab === "drafts"
-                        ? "No draft materials"
-                        : "No matching resources found"
-                    }
-                    description={
-                      activeTab === "saved"
-                        ? "Bookmark readings or labs using the bookmark icon to keep them here for quick review."
-                        : activeTab === "drafts"
-                        ? "All course materials are currently published to students."
-                        : "Try a different keyword (like 'Lab 7', 'rotations', or 'Lecture_17.pdf') or clear active filters."
-                    }
-                    action={
-                      hasActiveFilters ? (
-                        <Button variant="outline" onClick={clearAllFilters}>
-                          Clear search &amp; filters
-                        </Button>
-                      ) : null
-                    }
-                  />
-                ) : (
-                  <div className="overflow-hidden rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)]">
-                    {filteredResources.map((res) => {
-                      const mod = moduleMap.get(res.moduleId);
-                      return (
-                        <ResourceRow
-                          key={res.id}
-                          resource={res}
-                          moduleName={
-                            mod
-                              ? `Week ${String(mod.number).padStart(2, "0")} · ${mod.title}`
-                              : ""
-                          }
-                          role={state.role}
-                          linkedFacts={getLinkedFactsForEntity("resource", res.id)}
-                          isBookmarked={state.bookmarkedResourceIds.includes(res.id)}
-                          isCompleted={state.completedResourceIds.includes(res.id)}
-                          onOpen={(r) => {
-                            if (isStudent) recordAccess(r.id, "open");
-                            setPassportResource(r);
-                          }}
-                          onDownload={handleDownloadResource}
-                          onToggleBookmark={toggleBookmark}
-                          onCorrectFact={(r) => setCorrectionResource(r)}
-                          onReplaceFile={(r) => setReplaceResource(r)}
-                          onTogglePublish={(r) =>
-                            updateResource(r.id, {
-                              status: r.status === "draft" ? "published" : "draft",
-                            })
-                          }
-                          onToggleRequired={(r) =>
-                            updateResource(r.id, { required: !r.required })
-                          }
-                          onDelete={(r) => setDeleteConfirm({ type: "resource", item: r })}
-                        />
-                      );
-                    })}
-                  </div>
-                )
+                <div className="space-y-4">
+                  {filteredResources.length === 0 ? (
+                    <EmptyState
+                      title={
+                        activeTab === "saved"
+                          ? "No saved materials yet"
+                          : activeTab === "drafts"
+                          ? "No draft materials"
+                          : "No matching resources found"
+                      }
+                      description={
+                        activeTab === "saved"
+                          ? "Bookmark readings or labs using the bookmark icon to keep them here for quick review."
+                          : activeTab === "drafts"
+                          ? "All course materials are currently published to students."
+                          : "Try a different keyword (like 'Lab 7', 'rotations', 'Lecture_17.pdf', 'BFS', or 'Week 8') or reset your filters."
+                      }
+                      action={
+                        hasFilterCriteria ? (
+                          <Button variant="outline" onClick={clearAllFilters}>
+                            Clear search &amp; filters
+                          </Button>
+                        ) : null
+                      }
+                    />
+                  ) : groupedSearchResults ? (
+                    <div className="space-y-4">
+                      {groupedSearchResults.map((group) => (
+                        <section key={group.type} className="space-y-1.5">
+                          <h3 className="text-xs font-semibold text-[var(--muted)] tabular-nums">
+                            {group.label} ({group.items.length})
+                          </h3>
+                          <div className="overflow-hidden rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)]">
+                            {group.items.map((res) => renderResourceItem(res, true))}
+                          </div>
+                        </section>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="overflow-hidden rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)]">
+                      {filteredResources.map((res) => renderResourceItem(res, true))}
+                    </div>
+                  )}
+
+                  {isSearching && matchingAnnouncements.length > 0 && (
+                    <section className="space-y-2 pt-2">
+                      <h3 className="text-xs font-semibold text-[var(--muted)] tabular-nums">
+                        Matching announcements ({matchingAnnouncements.length})
+                      </h3>
+                      <div className="divide-y divide-[var(--border)] overflow-hidden rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)]">
+                        {matchingAnnouncements.map((ann) => (
+                          <div
+                            key={ann.id}
+                            className="flex flex-wrap items-center justify-between gap-2 px-4 py-3"
+                          >
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-2">
+                                <Megaphone
+                                  className="h-4 w-4 shrink-0 text-[var(--primary)]"
+                                  aria-hidden="true"
+                                />
+                                <span className="text-sm font-semibold text-[var(--ink)]">
+                                  {ann.title}
+                                </span>
+                              </div>
+                              <p className="mt-0.5 text-xs text-[var(--muted)] line-clamp-2">
+                                {ann.message}
+                              </p>
+                            </div>
+                            <Button
+                              variant="outline"
+                              size="xs"
+                              onClick={() => navigate("/announcements")}
+                            >
+                              View announcement
+                            </Button>
+                          </div>
+                        ))}
+                      </div>
+                    </section>
+                  )}
+                </div>
               ) : (
-                <div className="space-y-2.5">
+                <div className="overflow-hidden rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] divide-y divide-[var(--border)]">
                   {courseModules.map((mod, idx) => {
                     const isExpanded = expandedModuleIds.has(mod.id);
                     const modResources = courseResources
                       .filter((r) => r.moduleId === mod.id)
                       .sort((a, b) => (a.order || 0) - (b.order || 0));
                     const modFacts = getLinkedFactsForEntity("module", mod.id);
-                    const hasCorrectedFact = modFacts.some((f) => f.fact.revision > 1);
+                    const correctionCount = modFacts.filter((f) => f.fact.revision > 1).length;
 
                     return (
                       <section
                         key={mod.id}
-                        className="overflow-hidden rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)]"
+                        ref={(el) => {
+                          moduleRefs.current[mod.id] = el;
+                        }}
                       >
-                        {/* Module Header (no nested interactive buttons inside toggle button!) */}
-                        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 hover:bg-[var(--canvas)]/60">
+                        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 transition-colors duration-120 hover:bg-[var(--surface-muted)]/60">
                           <button
                             type="button"
                             aria-expanded={isExpanded}
                             onClick={() => toggleModuleExpand(mod.id)}
-                            className="flex min-w-0 flex-1 items-center gap-3 text-left cursor-pointer"
+                            className="flex min-w-0 flex-1 items-center gap-3 text-left cursor-pointer min-h-[44px]"
                           >
-                            {isExpanded ? (
-                              <ChevronDown
-                                className="h-4 w-4 shrink-0 text-[var(--muted)]"
-                                aria-hidden="true"
-                              />
-                            ) : (
-                              <ChevronRight
-                                className="h-4 w-4 shrink-0 text-[var(--muted)]"
-                                aria-hidden="true"
-                              />
-                            )}
-                            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-sm)] bg-[var(--surface-muted)] font-code text-xs font-semibold text-[var(--ink)]">
+                            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[6px] border border-[var(--border)] bg-[var(--surface-muted)] text-xs font-semibold tabular-nums text-[var(--primary)]">
                               {String(mod.number).padStart(2, "0")}
                             </span>
                             <div className="min-w-0 flex-1">
-                              <div className="flex flex-wrap items-center gap-2">
-                                <span className="text-[16px] font-semibold text-[var(--ink)]">
+                              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                                <span className="text-[15px] font-semibold text-[var(--ink)]">
                                   {mod.title}
                                 </span>
                                 {mod.status === "draft" && (
@@ -651,22 +941,42 @@ export function ModulesPage() {
                                     Draft
                                   </span>
                                 )}
-                                {hasCorrectedFact && (
-                                  <span className="inline-flex items-center gap-1 rounded-[var(--radius-sm)] border border-[var(--correction-border)] bg-[var(--correction-bg)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--correction)]">
-                                    <FilePenLine className="h-3 w-3" aria-hidden="true" />
-                                    <span>Deadline corrected</span>
-                                  </span>
-                                )}
                               </div>
-                              <div className="text-xs text-[var(--muted)]">
+                              <div className="text-xs text-[var(--muted)] tabular-nums">
                                 {modResources.length}{" "}
                                 {modResources.length === 1 ? "material" : "materials"}
                               </div>
                             </div>
+
+                            {/* Contextual Right Status + Chevron */}
+                            <div className="flex shrink-0 items-center gap-3">
+                              {correctionCount > 0 && (
+                                <span className="text-xs font-medium text-[var(--correction)] tabular-nums">
+                                  {correctionCount}{" "}
+                                  {correctionCount === 1 ? "correction" : "corrections"}
+                                </span>
+                              )}
+                              {mod.number === 14 && (
+                                <span className="text-xs font-semibold text-[var(--primary)]">
+                                  Current week
+                                </span>
+                              )}
+                              {isExpanded ? (
+                                <ChevronDown
+                                  className="h-4 w-4 text-[var(--muted)]"
+                                  aria-hidden="true"
+                                />
+                              ) : (
+                                <ChevronRight
+                                  className="h-4 w-4 text-[var(--muted)]"
+                                  aria-hidden="true"
+                                />
+                              )}
+                            </div>
                           </button>
 
                           {!isStudent && (
-                            <div className="flex flex-wrap items-center gap-1">
+                            <div className="flex flex-wrap items-center gap-1 pl-2">
                               <Button
                                 variant="outline"
                                 size="xs"
@@ -742,12 +1052,11 @@ export function ModulesPage() {
                           )}
                         </div>
 
-                        {/* Expanded Module Body */}
                         {isExpanded && (
-                          <div className="border-t border-[var(--border)]">
+                          <div className="border-t border-[var(--border)] bg-[var(--canvas)]">
                             {mod.objective && (
-                              <div className="border-b border-[var(--border)] bg-[var(--canvas)]/70 px-4 py-2.5 text-xs text-[var(--muted)]">
-                                <span className="font-semibold text-[var(--teal)]">
+                              <div className="border-b border-[var(--border)] bg-[var(--surface-muted)] px-4 py-2.5 text-xs text-[var(--muted)]">
+                                <span className="font-semibold text-[var(--primary)]">
                                   Start here:
                                 </span>{" "}
                                 {mod.objective}
@@ -777,73 +1086,57 @@ export function ModulesPage() {
                                 )}
                               </div>
                             ) : (
-                              <div>
-                                {modResources.map((res) => (
-                                  <ResourceRow
-                                    key={res.id}
-                                    resource={res}
-                                    role={state.role}
-                                    linkedFacts={getLinkedFactsForEntity("resource", res.id)}
-                                    isBookmarked={state.bookmarkedResourceIds.includes(res.id)}
-                                    isCompleted={state.completedResourceIds.includes(res.id)}
-                                    onOpen={(r) => {
-                                      if (isStudent) recordAccess(r.id, "open");
-                                      setPassportResource(r);
-                                    }}
-                                    onDownload={handleDownloadResource}
-                                    onToggleBookmark={toggleBookmark}
-                                    onCorrectFact={(r) => setCorrectionResource(r)}
-                                    onReplaceFile={(r) => setReplaceResource(r)}
-                                    onTogglePublish={(r) =>
-                                      updateResource(r.id, {
-                                        status: r.status === "draft" ? "published" : "draft",
-                                      })
-                                    }
-                                    onToggleRequired={(r) =>
-                                      updateResource(r.id, { required: !r.required })
-                                    }
-                                    onDelete={(r) =>
-                                      setDeleteConfirm({ type: "resource", item: r })
-                                    }
-                                  />
-                                ))}
-                              </div>
+                              <div>{modResources.map((res) => renderResourceItem(res, false))}</div>
                             )}
                           </div>
                         )}
                       </section>
                     );
                   })}
+
+                  <div className="bg-[var(--surface-muted)]/60 px-4 py-2.5 text-xs text-[var(--muted)] tabular-nums">
+                    {courseModules.length} {courseModules.length === 1 ? "module" : "modules"}{" "}
+                    available · Expand any week to view materials
+                  </div>
                 </div>
               )}
             </div>
 
-            {/* Optional Student Right Rail (1200px+ xl, collapses below on medium) */}
+            {/* Contextual Student Right Rail (xl screens; collapses below on narrower screens; hidden during search) */}
             {isStudent && !isSearching && (
               <aside aria-label="Course progress and recent changes" className="space-y-4">
                 {activePrepPack && (
                   <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] p-4">
-                    <h2 className="text-sm font-semibold text-[var(--ink)]">Your preparation</h2>
+                    <h3 className="text-sm font-semibold text-[var(--ink)]">Your preparation</h3>
                     {(() => {
                       const reqIds = activePrepPack.requiredResourceIds || [];
                       const doneCount = reqIds.filter((id) =>
                         state.completedResourceIds.includes(id)
                       ).length;
-                      const pct = reqIds.length > 0 ? Math.round((doneCount / reqIds.length) * 100) : 0;
+                      const pct =
+                        reqIds.length > 0 ? Math.round((doneCount / reqIds.length) * 100) : 0;
                       return (
                         <div className="mt-2">
-                          <div className="flex items-center justify-between text-xs text-[var(--muted)]">
-                            <span>{activePrepPack.title}</span>
-                            <span className="font-semibold text-[var(--teal)]">
+                          <div className="flex items-baseline gap-2">
+                            <span className="text-[22px] font-semibold tracking-tight text-[var(--ink)] tabular-nums">
                               {doneCount} of {reqIds.length}
                             </span>
+                            <span className="text-xs text-[var(--muted)]">readings complete</span>
                           </div>
-                          <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-[var(--surface-muted)]">
+                          <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-[var(--surface-muted)]">
                             <div
-                              className="h-full bg-[var(--teal)] transition-all duration-200"
+                              className="h-full bg-[var(--primary)] transition-all duration-200"
                               style={{ width: `${pct}%` }}
                             />
                           </div>
+                          <button
+                            type="button"
+                            onClick={() => setPrepDrawerOpen(true)}
+                            className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[var(--primary)] hover:underline cursor-pointer"
+                          >
+                            <span>Open checklist</span>
+                            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
                         </div>
                       );
                     })()}
@@ -851,33 +1144,21 @@ export function ModulesPage() {
                 )}
 
                 <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] p-4">
-                  <div className="flex items-center justify-between">
-                    <h2 className="text-sm font-semibold text-[var(--ink)]">
-                      Since your last visit
-                    </h2>
-                    <button
-                      type="button"
-                      onClick={() => setModuleFilterPreset("whatsNew")}
-                      className="text-xs font-medium text-[var(--primary)] hover:underline cursor-pointer"
-                    >
-                      View all
-                    </button>
-                  </div>
+                  <h3 className="text-sm font-semibold text-[var(--ink)]">Recent changes</h3>
 
                   {changelogItems.length === 0 ? (
                     <p className="mt-2 text-xs text-[var(--muted)]">
                       You are caught up on recent updates.
                     </p>
                   ) : (
-                    <ul className="mt-3 space-y-2.5">
-                      {changelogItems.slice(0, 4).map((item) => (
+                    <ul className="mt-3 space-y-3">
+                      {changelogItems.slice(0, 3).map((item) => (
                         <li
                           key={item.id}
                           className={cn(
-                            "rounded-[var(--radius-sm)] border p-2.5 text-xs",
-                            item.kind === "correction"
-                              ? "border-[var(--correction-border)] bg-[var(--correction-bg)]"
-                              : "border-[var(--border)] bg-[var(--canvas)]/60"
+                            "text-xs",
+                            item.kind === "correction" &&
+                              "rounded-[var(--radius-sm)] border border-[var(--correction-border)] bg-[var(--correction-bg)] p-2.5"
                           )}
                         >
                           <div className="flex items-start justify-between gap-2">
@@ -889,7 +1170,12 @@ export function ModulesPage() {
                                   setPassportResource(item.resource);
                                 }
                               }}
-                              className="text-left font-semibold text-[var(--ink)] hover:text-[var(--primary)] hover:underline cursor-pointer"
+                              className={cn(
+                                "text-left font-semibold hover:underline cursor-pointer",
+                                item.kind === "correction"
+                                  ? "text-[var(--correction)]"
+                                  : "text-[var(--ink)] hover:text-[var(--primary)]"
+                              )}
                             >
                               {item.title}
                             </button>
@@ -897,16 +1183,28 @@ export function ModulesPage() {
                               type="button"
                               onClick={() => dismissChangelogItem(item.id)}
                               aria-label={`Dismiss ${item.title} from changelog`}
-                              className="text-[11px] text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer"
+                              className="shrink-0 text-[11px] text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer"
                             >
                               Dismiss
                             </button>
                           </div>
-                          <p className="mt-0.5 text-[var(--muted)]">{item.detail}</p>
+                          <p className="mt-0.5 text-[var(--muted)] tabular-nums">
+                            {item.detail}
+                            {item.date ? ` · ${formatTimestamp(item.date)}` : ""}
+                          </p>
                         </li>
                       ))}
                     </ul>
                   )}
+
+                  <button
+                    type="button"
+                    onClick={() => setModuleFilterPreset("whatsNew")}
+                    className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[var(--primary)] hover:underline cursor-pointer"
+                  >
+                    <span>View all changes</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
                 </div>
               </aside>
             )}
@@ -970,6 +1268,15 @@ export function ModulesPage() {
         defaultModuleId={uploadModalState.defaultModuleId}
       />
 
+      {/* Professor Edit / Move Resource Modal */}
+      <ResourceEditModal
+        open={Boolean(editResource)}
+        onClose={() => setEditResource(null)}
+        resource={editResource}
+        modules={courseModules}
+        onSave={updateResource}
+      />
+
       {/* Professor Replace File Modal */}
       <ReplaceFileModal
         open={Boolean(replaceResource)}
@@ -1016,11 +1323,20 @@ export function ModulesPage() {
           </>
         }
       >
-        <p className="text-sm text-[var(--ink)]">
-          {deleteConfirm?.type === "module"
-            ? "Deleting this module will permanently remove all resources inside it. Existing announcements referencing these resources will show them as unavailable."
-            : "Deleting this resource will remove it from Modules, Search, and any linked Prep Packs or announcements."}
-        </p>
+        <div className="space-y-2 text-sm text-[var(--ink)]">
+          <p>
+            {deleteConfirm?.type === "module"
+              ? "Deleting this module will permanently remove all resources inside it."
+              : "Deleting this resource will permanently remove it from Modules, Search, and Saved views."}
+          </p>
+          {deleteImpactCount > 0 && (
+            <p className="rounded-[var(--radius-sm)] border border-[var(--correction-border)] bg-[var(--correction-bg)] p-2.5 text-xs font-medium text-[var(--correction)]">
+              Impact notice: {deleteImpactCount}{" "}
+              {deleteImpactCount === 1 ? "announcement references" : "announcements reference"} this
+              material and will display an unavailable-material notice instead of a broken link.
+            </p>
+          )}
+        </div>
       </Modal>
     </div>
   );

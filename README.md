@@ -1,0 +1,85 @@
+# Scholera CourseFlow
+
+**Publish once. Find instantly. Stay correct.**  
+A connected **Modules** and **Announcements** prototype for university students and professors, designed in the **Academic Blue** (white-first, light-only) visual system with the **Freshness Layer** as its flagship innovation.
+
+---
+
+## Quick Start
+
+### Frontend (`D:/Scholera/frontend`)
+```bash
+cd frontend
+npm install
+npm run dev
+```
+Open `http://localhost:5173` (redirects `/` → `/modules`).
+
+### Build, Lint & Test
+```bash
+cd frontend
+npm run build   # Vite production bundle
+npm run lint    # oxlint check
+npm test        # Vitest integration & acceptance suite
+```
+
+### Optional Backend Scaffold (`D:/Scholera/backend`)
+An Express + Mongoose + Cloudinary + Multer starter exists in `backend/` (`npm run dev`), though the CourseFlow prototype persists all course state and uploaded file blobs locally in the browser (`localStorage` + `IndexedDB`) so reviewers can test all workflows immediately without external server dependencies.
+
+---
+
+## Reviewer Walkthrough (5 Minutes)
+
+1. **Student Modules (`CS201 — Data Structures & Algorithms`)**
+   - Notice **15 modules / 120 published materials** (plus 2 drafts hidden from students) and the **Week 14 — Graph Algorithms** preparation panel.
+   - Type `Lab 7`, `Lecture_17.pdf`, `rotations`, `BFS`, `Week 8`, or `exam preparation` in the top search bar — results rank exact matches first and group by file type.
+   - Open **Lab 7 — Tree Traversal Handout** to inspect its **Resource Passport**, preview the real 2-page PDF (`30 Nov 2026` on Page 2), or download it.
+2. **Professor Publishing & Failure Recovery**
+   - Switch the **Demo role switch** (sidebar bottom or mobile header) to **Professor**.
+   - Click **Upload materials**, select a module, optionally check **Demo scenario: simulate failure on next file**, browse/drop files, see one file fail while ready files remain safe, click **Retry**, and publish or save as draft.
+   - Create/edit modules, reorder with keyboard-accessible Up/Down buttons, edit/move resources, or replace a file version while keeping its stable ID.
+3. **Flagship Freshness Layer (`30 Nov 2026` → `3 Dec 2026`)**
+   - In **Professor** view, expand **Week 08 (AVL Trees)** and click **Correct course info** on **Lab 7 — Tree Traversal Handout**.
+   - Inspect the live **Impact preview** (`1 resource · 1 module row · 1 Prep Pack · 2 linked announcements` + `200 enrolled demo students`), edit or preview the **Drafted from your change** template announcement, and test **Cancel** (no student changes) before publishing `2026-12-03`.
+   - Switch back to **Student** view and confirm:
+     - Module 08 & Search show `Corrected · Due 3 Dec (previously 30 Nov)`.
+     - **Lab 7 Resource Passport** shows the amber **Professor's correction** slip *above* the unchanged PDF preview, with the conditional seeded prior-download warning (`20 Nov 2026`) and expandable correction history.
+     - **Announcements** shows the new correction announcement while older Lab 7 announcements keep their original `30 Nov 2026` wording intact with a separate **Current-value notice** below.
+     - **Week 14 preparation deadline** (`29 Nov 2026`) remains untouched.
+4. **Refresh Persistence & Empty Course**
+   - Refresh the browser: all changes, corrections, and uploaded file blobs remain intact.
+   - Switch the course selector to **CS305 — Computer Networks** to verify the empty course experience in both roles.
+   - Use **Reset** in the sidebar footer (with confirmation) to restore initial seeded demo data.
+
+---
+
+## Architecture & Data Model
+
+- **Routes**: `/modules`, `/announcements`, and `/design-rationale` (`/` redirects to `/modules`).
+- **Persistence**:
+  - `localStorage` (`scholera_courseflow_v1`, schema `version: 2` with `v1 → v2` migration): courses, modules, resources, announcements, Prep Packs, and Freshness Layer records.
+  - `IndexedDB` (`scholera_courseflow_files`, store `blobs`): actual uploaded file bytes survive page refreshes.
+- **Freshness Layer Schema**:
+  - `CourseFact` (`fact-lab7-deadline`, independent `fact-prep-week14`, `fact-prep-week8`)
+  - `FactLink` (deduplicated links to `resource`, `module`, `prepPack`, `announcement`)
+  - `FactChange` (immutable revision log)
+  - `AccessRecord` (`open` vs `downloadRequested` with `fileVersion` and `factRevisions`)
+
+---
+
+## Research Sources & Design Rationale
+
+See the in-app **`/design-rationale`** page (`frontend/src/pages/DesignRationalePage.jsx`) and [PHASE_STATUS.md](./PHASE_STATUS.md) for annotated references to:
+- **Canvas** Modules Index (`https://community.instructure.com/en/instructure/kb/articles/660888-how-do-i-use-the-modules-index-page`)
+- **Moodle** Course Homepage (`https://docs.moodle.org/en/Course_homepage`)
+- **Blackboard** Announcements (`https://help.anthology.com/instructor/en/interact-with-students/announcements.html`)
+- **Scholera** Public Context (`https://www.scholera-inc.com/`)
+
+---
+
+## Known Limitations & Deployment Status
+
+- **Local-only prototype**: Persistence is device-local (`localStorage` + `IndexedDB`). The 200-student audience, demo role switch, upload failure toggle, and seeded prior-download record are explicit demo simulations — no real authentication, concurrent editing, or email delivery exists.
+- **Static media & PDFs**: Seeded PDFs and code files generate genuine downloadable blobs; video items display an explicit unavailability notice with transcript text rather than fake playback. External downloaded copies cannot be modified remotely.
+- **Visual & Accessibility checks**:Automated Vitest integration tests, `oxlint`, and Vite production build pass. Automated live-browser screenshot inspection was unavailable in this environment (Chrome DevTools remote debugging `DevToolsActivePort` not active); manual visual inspection at `1440px`, `390px`, and `320px` is recommended before submission.
+- **Deployment**: Not deployed to a public URL in this session (no hosting CLI/credentials configured). To deploy to Vercel or Netlify, build `frontend/` (`npm run build`) and deploy `frontend/dist` with SPA fallback routing to `index.html`.
