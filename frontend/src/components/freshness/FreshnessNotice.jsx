@@ -1,0 +1,234 @@
+import { useState } from "react";
+import { FilePenLine, History, AlertTriangle, ChevronDown, ChevronUp } from "lucide-react";
+import { formatFactDate, formatShortDate, formatTimestamp } from "@/utils/format";
+import { cn } from "@/lib/utils";
+
+/**
+ * Reusable Freshness Layer notice component.
+ * Variants:
+ *  - "row": compact inline notice for module rows, search results, and Prep Packs
+ *  - "slip": full academic errata slip rendered above PDF preview/download
+ *  - "historical": live current-value notice appended to historical announcements
+ */
+export function FreshnessNotice({
+  variant = "row",
+  fact,
+  latestChange,
+  changes = [],
+  page,
+  staleInfo,
+  author = "Prof. Sharma",
+  className,
+}) {
+  const [showHistory, setShowHistory] = useState(false);
+
+  if (!fact) return null;
+
+  const isCorrected = Boolean(latestChange) && fact.revision > 1;
+
+  // Compact row variant: show current deadline; if corrected, show Corrected + old/new labels
+  if (variant === "row") {
+    if (!isCorrected) {
+      return (
+        <span
+          className={cn(
+            "inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-muted)] px-2 py-0.5 text-xs font-medium text-[var(--ink)]",
+            className
+          )}
+        >
+          <span>Due {formatShortDate(fact.value)}</span>
+        </span>
+      );
+    }
+
+    return (
+      <span
+        className={cn(
+          "inline-flex flex-wrap items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--correction-border)] bg-[var(--correction-bg)] px-2 py-0.5 text-xs font-medium text-[var(--correction)]",
+          className
+        )}
+      >
+        <FilePenLine className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
+        <span>Corrected</span>
+        <span aria-hidden="true">·</span>
+        <span className="font-semibold text-[var(--teal)]">
+          Due {formatShortDate(fact.value)}
+        </span>
+        <span className="text-[var(--muted)]">
+          (was {formatShortDate(latestChange.oldValue)})
+        </span>
+      </span>
+    );
+  }
+
+  // Historical announcement variant: appended below immutable original wording
+  if (variant === "historical") {
+    if (!isCorrected) return null;
+    return (
+      <div
+        role="note"
+        aria-label="Current course fact update"
+        className={cn(
+          "mt-3 rounded-[var(--radius-sm)] border border-[var(--correction-border)] bg-[var(--correction-bg)] px-3.5 py-2.5 text-sm",
+          className
+        )}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 font-semibold text-[var(--correction)]">
+            <FilePenLine className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden="true" />
+            <span>Current-value notice ({fact.label})</span>
+          </div>
+          <span className="text-xs font-medium text-[var(--muted)]">
+            Updated {formatTimestamp(fact.updatedAt)}
+          </span>
+        </div>
+        <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+          <span>
+            <span className="text-[var(--muted)]">Previous: </span>
+            <span className="text-[var(--ink)]">{formatFactDate(latestChange.oldValue)}</span>
+          </span>
+          <span>
+            <span className="text-[var(--muted)]">Current: </span>
+            <strong className="font-semibold text-[var(--teal)]">
+              {formatFactDate(fact.value)}
+              {fact.timeLabel ? ` (${fact.timeLabel})` : ""}
+            </strong>
+          </span>
+        </div>
+        {latestChange.note && (
+          <p className="mt-1 text-xs text-[var(--ink)]">{latestChange.note}</p>
+        )}
+      </div>
+    );
+  }
+
+  // Full academic errata slip for Resource Passport (rendered above file preview/download)
+  if (!isCorrected) {
+    return (
+      <div
+        className={cn(
+          "rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface-muted)] px-4 py-3 text-sm",
+          className
+        )}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="font-medium text-[var(--ink)]">{fact.label}</span>
+          <span className="font-semibold text-[var(--teal)]">
+            {formatFactDate(fact.value)}
+            {fact.timeLabel ? ` · ${fact.timeLabel}` : ""}
+          </span>
+        </div>
+        {page && (
+          <p className="mt-1 text-xs text-[var(--muted)]">
+            Referenced on Page {page} of this document.
+          </p>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <section
+      aria-label="Professor correction notice"
+      className={cn(
+        "rounded-[var(--radius-md)] border border-[var(--correction-border)] bg-[var(--correction-bg)] p-4 text-sm",
+        className
+      )}
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2 font-semibold text-[var(--correction)]">
+          <FilePenLine className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden="true" />
+          <span>Professor&apos;s correction</span>
+        </div>
+        <span className="text-xs text-[var(--muted)]">
+          Published by {latestChange.actorId || author} · {formatTimestamp(latestChange.publishedAt)}
+        </span>
+      </div>
+
+      <div className="mt-2.5 grid grid-cols-1 gap-2 rounded-[var(--radius-sm)] border border-[var(--correction-border)] bg-[var(--surface)]/80 px-3 py-2.5 sm:grid-cols-2">
+        <div>
+          <span className="block text-xs font-medium text-[var(--muted)]">
+            Previous {fact.kind === "deadline" ? "deadline" : "value"}
+          </span>
+          <span className="text-sm font-medium text-[var(--ink)]">
+            {formatFactDate(latestChange.oldValue)}
+          </span>
+        </div>
+        <div>
+          <span className="block text-xs font-medium text-[var(--muted)]">
+            Current {fact.kind === "deadline" ? "deadline" : "value"}
+          </span>
+          <span className="text-[15px] font-semibold text-[var(--teal)]">
+            {formatFactDate(fact.value)}
+            {fact.timeLabel ? ` · ${fact.timeLabel}` : ""}
+          </span>
+        </div>
+      </div>
+
+      {latestChange.note && (
+        <p className="mt-2.5 text-sm leading-relaxed text-[var(--ink)]">
+          {page ? `Page ${page} of the original handout contains the previous date. ` : ""}
+          {latestChange.note}
+        </p>
+      )}
+
+      {staleInfo && (
+        <div className="mt-2.5 flex items-start gap-2 rounded-[var(--radius-sm)] border border-[var(--correction-border)] bg-[var(--surface)] px-3 py-2 text-xs text-[var(--ink)]">
+          <AlertTriangle
+            className="mt-0.5 h-4 w-4 shrink-0 text-[var(--correction)]"
+            strokeWidth={2}
+            aria-hidden="true"
+          />
+          <div>
+            <p className="font-semibold text-[var(--correction)]">
+              1 correction since your recorded download ({formatTimestamp(staleInfo.downloadAt)}
+              {staleInfo.illustrative ? " · seeded demo record" : ""})
+            </p>
+            <p className="mt-0.5 text-[var(--muted)]">
+              The original PDF file remains unchanged; please follow the current deadline above.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {changes.length > 0 && (
+        <div className="mt-3">
+          <button
+            type="button"
+            onClick={() => setShowHistory((v) => !v)}
+            aria-expanded={showHistory}
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--correction)] hover:underline cursor-pointer"
+          >
+            <History className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>
+              {showHistory ? "Hide correction history" : `View correction history (${changes.length})`}
+            </span>
+            {showHistory ? (
+              <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+            ) : (
+              <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+            )}
+          </button>
+
+          {showHistory && (
+            <ul className="mt-2 space-y-1.5 border-t border-[var(--correction-border)] pt-2">
+              {changes.map((chg) => (
+                <li key={chg.id} className="text-xs text-[var(--ink)]">
+                  <span className="font-semibold">Rev {chg.revision}:</span>{" "}
+                  {formatFactDate(chg.oldValue)} →{" "}
+                  <span className="font-semibold text-[var(--teal)]">
+                    {formatFactDate(chg.newValue)}
+                  </span>{" "}
+                  <span className="text-[var(--muted)]">
+                    ({formatTimestamp(chg.publishedAt)})
+                  </span>
+                  {chg.note ? ` — ${chg.note}` : ""}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}

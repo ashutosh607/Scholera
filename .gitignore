@@ -21,3 +21,6 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 .idea/
+
+# Local docs / blueprints
+Scholera_CourseFlow_Master_Blueprint_v2_Freshness.md
