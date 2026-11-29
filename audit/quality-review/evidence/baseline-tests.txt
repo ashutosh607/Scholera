@@ -1,0 +1,14 @@
+
+> frontend@0.0.0 test
+> vitest run
+
+
+ RUN  v5.1.2 D:/Scholera/audit/quality-review/baseline/frontend
+
+Not implemented: navigation to another Document
+
+ Test Files  7 passed (7)
+      Tests  34 passed (34)
+   Start at  18:30:00
+   Duration  46.33s (tests 63%, environment 22%, setup 6%, transform 5%, import 3%)
+

@@ -17,6 +17,7 @@ import {
   getModuleProgressSummary,
   getPrepPackProgressSummary,
 } from "@/utils/progress";
+import { buildPersonalRevisionQueue, groupDifficultyReports } from "@/utils/learningRepair";
 import { deadlineTime } from "@/utils/overview";
 import { formatFactDisplayValue, formatTimestamp, isDateFactKind } from "@/utils/format";
 
@@ -72,6 +73,12 @@ export function CourseOverview({
     courseId,
   });
   const targetKey = `mod:${currentModule?.id}`;
+  const openDifficultiesCount = !isStudent
+    ? groupDifficultyReports(state, courseId, { includeResolved: false }).length
+    : 0;
+  const personalRevisionQueue = isStudent
+    ? buildPersonalRevisionQueue(state, courseId)
+    : [];
 
   const deadlines = state.facts
     .filter((f) => f.courseId === courseId && isDateFactKind(f.kind))
@@ -130,9 +137,8 @@ export function CourseOverview({
         id="course-overview-body"
         hidden={!wide && !expanded}
         className="overview-body"
-        tabIndex={0}
         role="region"
-        aria-label="Scrollable course overview"
+        aria-label="Course overview panel"
       >
         {isStudent ? (
           <LearningProgressCard
@@ -350,6 +356,14 @@ export function CourseOverview({
               >
                 What&apos;s new
               </OverviewAction>
+              {personalRevisionQueue.length > 0 && (
+                <OverviewAction
+                  count={personalRevisionQueue.length}
+                  onClick={() => chooseFilter("whatsNew")}
+                >
+                  Needs review
+                </OverviewAction>
+              )}
             </>
           ) : (
             <>
@@ -368,6 +382,12 @@ export function CourseOverview({
               </OverviewAction>
               <OverviewAction icon={ChartNoAxesColumn} onClick={() => onAnalytics(targetKey)}>
                 View analytics
+              </OverviewAction>
+              <OverviewAction
+                count={openDifficultiesCount}
+                onClick={() => onAnalytics(targetKey, "difficulties")}
+              >
+                Review difficulties
               </OverviewAction>
               {state.factChanges.some((c) =>
                 state.facts.some((f) => f.id === c.factId && f.courseId === courseId)

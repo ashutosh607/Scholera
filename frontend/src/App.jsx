@@ -3,6 +3,7 @@ import { CourseFlowProvider } from "@/store/CourseFlowContext";
 import { AppShell } from "@/components/layout/AppShell";
 import { ModulesPage } from "@/pages/ModulesPage";
 import { AnnouncementsPage } from "@/pages/AnnouncementsPage";
+import { ClarificationsPage } from "@/pages/ClarificationsPage";
 import { DesignRationalePage } from "@/pages/DesignRationalePage";
 
 export function App() {
@@ -14,6 +15,7 @@ export function App() {
             <Route path="/" element={<Navigate to="/modules" replace />} />
             <Route path="/modules" element={<ModulesPage />} />
             <Route path="/announcements" element={<AnnouncementsPage />} />
+            <Route path="/clarifications" element={<ClarificationsPage />} />
             <Route path="/design-rationale" element={<DesignRationalePage />} />
             <Route path="*" element={<Navigate to="/modules" replace />} />
           </Routes>

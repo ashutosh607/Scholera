@@ -14,6 +14,7 @@ export function SoftDonutChart({
   strokeWidth = 14,
   className,
   layout = "row",
+  showLegend = true,
 }) {
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
@@ -82,7 +83,12 @@ export function SoftDonutChart({
         </svg>
 
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center px-2">
-          <span className="text-[20px] font-semibold leading-none tracking-tight text-[var(--ink)] tabular-nums">
+          <span
+            className={cn(
+              "font-semibold leading-none tracking-tight text-[var(--ink)] tabular-nums",
+              size <= 80 ? "text-[14px]" : "text-[20px]"
+            )}
+          >
             {centerValue}
           </span>
           {centerLabel && (
@@ -93,23 +99,25 @@ export function SoftDonutChart({
         </div>
       </div>
 
-      <ul className="w-full min-w-0 flex-1 space-y-1.5 text-[13px]" aria-label="Chart breakdown">
-        {computedSegments.map((seg) => (
-          <li key={seg.label} className="flex items-center justify-between gap-3">
-            <span className="flex min-w-0 items-center gap-2 text-[var(--ink)]">
-              <span
-                aria-hidden="true"
-                className="h-2.5 w-2.5 shrink-0 rounded-[2px] border border-[var(--border-control)]/40"
-                style={{ backgroundColor: seg.color }}
-              />
-              <span className="truncate">{seg.label}</span>
-            </span>
-            <span className="shrink-0 font-semibold text-[var(--ink)] tabular-nums">
-              {seg.val}
-            </span>
-          </li>
-        ))}
-      </ul>
+      {showLegend && (
+        <ul className="w-full min-w-0 flex-1 space-y-1.5 text-[13px]" aria-label="Chart breakdown">
+          {computedSegments.map((seg) => (
+            <li key={seg.label} className="flex items-center justify-between gap-3">
+              <span className="flex min-w-0 items-center gap-2 text-[var(--ink)]">
+                <span
+                  aria-hidden="true"
+                  className="h-2.5 w-2.5 shrink-0 rounded-[2px] border border-[var(--border-control)]/40"
+                  style={{ backgroundColor: seg.color }}
+                />
+                <span className="truncate">{seg.label}</span>
+              </span>
+              <span className="shrink-0 font-semibold text-[var(--ink)] tabular-nums">
+                {seg.val}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

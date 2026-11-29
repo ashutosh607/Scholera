@@ -36,6 +36,8 @@ export function ResourceRow({
   onTogglePublish,
   onToggleRequired,
   onDelete,
+  needsRevisionReview = false,
+  hasPublishedClarification = false,
 }) {
   const isDraft = resource.status === "draft";
   const primaryFactItem = linkedFacts[0] || null;
@@ -47,7 +49,9 @@ export function ResourceRow({
     isDraft ||
     resource.mediaUnavailable ||
     (resource.isNew && role === "student" && !isDraft) ||
-    (role === "student" && isCompleted);
+    (role === "student" && isCompleted) ||
+    needsRevisionReview ||
+    hasPublishedClarification;
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef(null);
 
@@ -156,6 +160,16 @@ export function ResourceRow({
                   <span className="inline-flex items-center gap-1 text-[var(--success)]">
                     <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Completed</span>
+                  </span>
+                )}
+                {role === "student" && needsRevisionReview && (
+                  <span className="text-[var(--correction)]">
+                    Review changes
+                  </span>
+                )}
+                {hasPublishedClarification && !isDraft && (
+                  <span className="text-[var(--primary)]">
+                    Clarification posted
                   </span>
                 )}
                 {isDraft && (

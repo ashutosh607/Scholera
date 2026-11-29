@@ -61,6 +61,53 @@ function migrateV2ToV3(v2State) {
   };
 }
 
+function migrateV3ToV4(v3State) {
+  const freshSeed = createInitialSeedState();
+  return {
+    ...v3State,
+    version: 4,
+    revisions: Array.isArray(v3State.revisions) ? v3State.revisions : freshSeed.revisions,
+    revisionReviews: v3State.revisionReviews || {},
+    studentUnderstanding: v3State.studentUnderstanding || {},
+    difficultyReports: Array.isArray(v3State.difficultyReports)
+      ? v3State.difficultyReports
+      : freshSeed.difficultyReports,
+    issueGroups: v3State.issueGroups || {},
+    clarifications: Array.isArray(v3State.clarifications) ? v3State.clarifications : [],
+    clarificationFollowups: Array.isArray(v3State.clarificationFollowups)
+      ? v3State.clarificationFollowups
+      : [],
+    dismissedRevisionIds: Array.isArray(v3State.dismissedRevisionIds)
+      ? v3State.dismissedRevisionIds
+      : [],
+  };
+}
+
+function migrateV4ToV5(v4State) {
+  return {
+    ...v4State,
+    version: 5,
+    difficultyReports: (v4State.difficultyReports || []).map((rep) => ({
+      ...rep,
+      status:
+        rep.status === "open"
+          ? "awaiting_response"
+          : rep.status === "addressed"
+          ? "answered"
+          : rep.status || "awaiting_response",
+      responses: Array.isArray(rep.responses) ? rep.responses : [],
+      linkedFactChangeIds: Array.isArray(rep.linkedFactChangeIds)
+        ? rep.linkedFactChangeIds
+        : [],
+      linkedRevisionIds: Array.isArray(rep.linkedRevisionIds) ? rep.linkedRevisionIds : [],
+      resolvedAt: rep.resolvedAt || null,
+      willAddressInClass: Boolean(rep.willAddressInClass),
+    })),
+    clarificationActivity: v4State.clarificationActivity || {},
+    clarificationDrafts: v4State.clarificationDrafts || {},
+  };
+}
+
 function loadPersistedState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -75,10 +122,19 @@ function loadPersistedState() {
       };
     }
     if (parsed.version === 1) {
-      return { initial: migrateV2ToV3(migrateV1ToV2(parsed)), warning: "" };
+      return {
+        initial: migrateV4ToV5(migrateV3ToV4(migrateV2ToV3(migrateV1ToV2(parsed)))),
+        warning: "",
+      };
     }
     if (parsed.version === 2) {
-      return { initial: migrateV2ToV3(parsed), warning: "" };
+      return { initial: migrateV4ToV5(migrateV3ToV4(migrateV2ToV3(parsed))), warning: "" };
+    }
+    if (parsed.version === 3) {
+      return { initial: migrateV4ToV5(migrateV3ToV4(parsed)), warning: "" };
+    }
+    if (parsed.version === 4) {
+      return { initial: migrateV4ToV5(parsed), warning: "" };
     }
     return { initial: parsed, warning: "" };
   } catch {
@@ -701,14 +757,33 @@ export function CourseFlowProvider({ children }) {
   const replaceResourceFile = useCallback(
     (
       resourceId,
-      { originalFilename, formatKey, mimeType, size, sizeBytes, versionNote, hasLocalBlob, notifyStudents }
+      {
+        originalFilename,
+        formatKey,
+        mimeType,
+        size,
+        sizeBytes,
+        versionNote,
+        changeType = "academic",
+        changeSummary,
+        changedSections = [],
+        estimatedReviewMinutes = 5,
+        reviewRequired = false,
+        reviewInstructions = "",
+        hasLocalBlob,
+        notifyStudents,
+      }
     ) => {
       const now = new Date().toISOString();
+      const revisionId = `rev-${resourceId}-${Date.now()}`;
       setState((prev) => {
         const target = prev.resources.find((r) => r.id === resourceId);
         if (!target) return prev;
-        const nextVersion = (target.version || 1) + 1;
+        const previousVersion = target.version || 1;
+        const nextVersion = previousVersion + 1;
         const course = prev.courses.find((c) => c.id === target.courseId);
+        const resolvedSummary =
+          (changeSummary || versionNote || "").trim() || `Updated to version ${nextVersion}`;
 
         const updatedResources = prev.resources.map((r) =>
           r.id === resourceId
@@ -720,7 +795,7 @@ export function CourseFlowProvider({ children }) {
                 size: size || r.size,
                 sizeBytes: sizeBytes ?? r.sizeBytes,
                 version: nextVersion,
-                versionNote: versionNote || `Updated to version ${nextVersion}`,
+                versionNote: resolvedSummary,
                 hasLocalBlob: hasLocalBlob ?? r.hasLocalBlob,
                 uploadedAt: r.uploadedAt || r.updatedAt,
                 updatedAt: now,
@@ -729,19 +804,50 @@ export function CourseFlowProvider({ children }) {
             : r
         );
 
+        const newRevision = {
+          id: revisionId,
+          resourceId,
+          courseId: target.courseId,
+          previousVersion,
+          newVersion: nextVersion,
+          changeType: changeType || "academic",
+          changeSummary: resolvedSummary,
+          changedSections: Array.isArray(changedSections)
+            ? changedSections.map((s) => String(s).trim()).filter(Boolean)
+            : [],
+          estimatedReviewMinutes: Math.max(0, Number(estimatedReviewMinutes || 0)),
+          reviewRequired: Boolean(reviewRequired),
+          reviewInstructions: (reviewInstructions || "").trim(),
+          supersedesRevisionIds: (prev.revisions || [])
+            .filter((rev) => rev.resourceId === resourceId)
+            .map((rev) => rev.id),
+          publishedAt: now,
+        };
+
+        // Mark older version-specific clarifications on this resource as superseded by the new file version
+        const updatedClarifications = (prev.clarifications || []).map((clr) =>
+          clr.resourceId === resourceId &&
+          (clr.resourceVersion || 1) < nextVersion &&
+          !clr.supersededByVersion
+            ? { ...clr, supersededByVersion: nextVersion, updatedAt: now }
+            : clr
+        );
+
         let nextAnnouncements = prev.announcements;
         if (notifyStudents) {
+          const sectionText =
+            newRevision.changedSections.length > 0
+              ? ` Changed: ${newRevision.changedSections.join(", ")}.`
+              : "";
           nextAnnouncements = [
             {
               id: `ann-${target.courseId}-${Date.now()}`,
               courseId: target.courseId,
               title: `Updated material: ${target.title} (Version ${nextVersion})`,
-              message:
-                versionNote ||
-                `A corrected file has been uploaded for ${target.title}. Please use Version ${nextVersion}.`,
+              message: `${resolvedSummary}${sectionText}`,
               category: "material",
               pinned: false,
-              priority: "normal",
+              priority: reviewRequired ? "important" : "normal",
               requiresAcknowledgement: false,
               status: "published",
               author: course?.instructor || "Prof. Sharma",
@@ -756,9 +862,12 @@ export function CourseFlowProvider({ children }) {
         return {
           ...prev,
           resources: updatedResources,
+          revisions: [...(prev.revisions || []), newRevision],
+          clarifications: updatedClarifications,
           announcements: nextAnnouncements,
         };
       });
+      return { revisionId };
     },
     [setState]
   );
@@ -1220,6 +1329,593 @@ export function CourseFlowProvider({ children }) {
     [commitOperation]
   );
 
+  // --- Academic Learning Repair System Actions (Phases 1-4) ---
+
+  const markRevisionReviewed = useCallback((resourceId) => {
+    const now = new Date().toISOString();
+    setState((prev) => {
+      const resource = prev.resources.find((r) => r.id === resourceId);
+      if (!resource) return prev;
+      const revIds = (prev.revisions || [])
+        .filter((rev) => rev.resourceId === resourceId)
+        .map((rev) => rev.id);
+      return {
+        ...prev,
+        revisionReviews: {
+          ...(prev.revisionReviews || {}),
+          [resourceId]: {
+            reviewedVersion: resource.version || 1,
+            reviewedRevisionIds: revIds,
+            reviewedAt: now,
+          },
+        },
+      };
+    });
+  }, [setState]);
+
+  const setResourceUnderstanding = useCallback((resourceId, status) => {
+    const now = new Date().toISOString();
+    setState((prev) => {
+      const resource = prev.resources.find((r) => r.id === resourceId);
+      if (!resource) return prev;
+      return {
+        ...prev,
+        studentUnderstanding: {
+          ...(prev.studentUnderstanding || {}),
+          [resourceId]: {
+            status,
+            version: resource.version || 1,
+            updatedAt: now,
+          },
+        },
+      };
+    });
+  }, [setState]);
+
+  const submitDifficultyReport = useCallback(
+    ({
+      courseId = null,
+      moduleId = null,
+      resourceId = null,
+      title = "",
+      location = "",
+      category = "concept",
+      note = "",
+      simulateFailure = false,
+      operationId = null,
+    }) => {
+      const trimmedNote = (note || "").trim();
+      const trimmedTitle = (title || "").trim();
+      const trimmedLoc = (location || "").trim() || "General";
+      if (!trimmedNote) {
+        return { ok: false, error: "Please describe what you are struggling with so your professor can help." };
+      }
+      if (simulateFailure) {
+        return {
+          ok: false,
+          error: "Simulated submission failure: your question could not be saved. Your text is preserved — please retry.",
+        };
+      }
+
+      const prevSnapshot = stateRef.current;
+      const resource = resourceId
+        ? prevSnapshot.resources.find((r) => r.id === resourceId) || null
+        : null;
+      if (resourceId && !resource) {
+        return { ok: false, error: "This resource could not be found." };
+      }
+      const targetCourseId = resource?.courseId || courseId || prevSnapshot.activeCourseId;
+      const targetModuleId = resource?.moduleId || moduleId || null;
+
+      const existingDuplicate = (prevSnapshot.difficultyReports || []).find(
+        (rep) =>
+          rep.studentId === "demo-student" &&
+          rep.courseId === targetCourseId &&
+          (rep.resourceId || null) === (resource?.id || null) &&
+          ["open", "awaiting_response", "under_review", "followup_needed"].includes(rep.status) &&
+          (rep.location || "General").toLowerCase() === trimmedLoc.toLowerCase() &&
+          (rep.note || "").trim().toLowerCase() === trimmedNote.toLowerCase()
+      );
+      if (existingDuplicate) {
+        return {
+          ok: false,
+          duplicate: true,
+          error: "You already submitted this question.",
+        };
+      }
+
+      const now = new Date().toISOString();
+      const resolvedTitle =
+        trimmedTitle ||
+        (resource
+          ? `${resource.title} — ${trimmedLoc}`
+          : trimmedNote.split("\n")[0].slice(0, 72));
+
+      const newReport = {
+        id: `rep-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        courseId: targetCourseId,
+        moduleId: targetModuleId,
+        resourceId: resource?.id || null,
+        resourceVersion: resource ? resource.version || 1 : null,
+        studentId: "demo-student",
+        title: resolvedTitle,
+        location: trimmedLoc,
+        category: category || "concept",
+        note: trimmedNote,
+        createdAt: now,
+        updatedAt: now,
+        status: "awaiting_response",
+        responses: [],
+        resolvedAt: null,
+        linkedFactChangeIds: [],
+        linkedRevisionIds: [],
+        willAddressInClass: false,
+        groupId: null,
+      };
+
+      commitOperation(operationId, (prev) => ({
+        ...prev,
+        difficultyReports: [newReport, ...(prev.difficultyReports || [])],
+        studentUnderstanding: resource
+          ? {
+              ...(prev.studentUnderstanding || {}),
+              [resource.id]: {
+                status: "clarification",
+                version: resource.version || 1,
+                updatedAt: now,
+              },
+            }
+          : prev.studentUnderstanding || {},
+      }));
+
+      return { ok: true, report: newReport };
+    },
+    [commitOperation]
+  );
+
+  const updateDifficultyReport = useCallback((reportId, updates) => {
+    const now = new Date().toISOString();
+    setState((prev) => ({
+      ...prev,
+      difficultyReports: (prev.difficultyReports || []).map((rep) =>
+        rep.id === reportId && (rep.status === "open" || rep.status === "awaiting_response")
+          ? {
+              ...rep,
+              title: updates.title !== undefined ? updates.title.trim() || rep.title : rep.title,
+              location: updates.location !== undefined ? updates.location.trim() || "General" : rep.location,
+              category: updates.category ?? rep.category,
+              note: updates.note !== undefined ? updates.note.trim() : rep.note,
+              updatedAt: now,
+            }
+          : rep
+      ),
+    }));
+  }, [setState]);
+
+  const withdrawDifficultyReport = useCallback((reportId) => {
+    const now = new Date().toISOString();
+    setState((prev) => ({
+      ...prev,
+      difficultyReports: (prev.difficultyReports || []).map((rep) =>
+        rep.id === reportId && ["open", "awaiting_response", "under_review"].includes(rep.status)
+          ? { ...rep, status: "withdrawn", updatedAt: now }
+          : rep
+      ),
+    }));
+  }, [setState]);
+
+  const updateIssueGroup = useCallback((groupId, updates) => {
+    setState((prev) => ({
+      ...prev,
+      issueGroups: {
+        ...(prev.issueGroups || {}),
+        [groupId]: {
+          ...(prev.issueGroups?.[groupId] || {}),
+          ...updates,
+          updatedAt: new Date().toISOString(),
+        },
+      },
+    }));
+  }, [setState]);
+
+  const mergeIssueGroups = useCallback((sourceGroupIds, targetGroupId) => {
+    const sourceSet = new Set(sourceGroupIds || []);
+    if (!targetGroupId || sourceSet.size === 0) return;
+    setState((prev) => ({
+      ...prev,
+      difficultyReports: (prev.difficultyReports || []).map((rep) => {
+        const normLoc = String(rep.location || "General").trim().toLowerCase().replace(/\s+/g, " ").replace(/[^\w\s\-.:]/g, "");
+        const defaultKey = `${rep.courseId}::${rep.resourceId}::v${rep.resourceVersion || 1}::${normLoc}::${rep.category || "concept"}`;
+        const currentKey = rep.groupId || defaultKey;
+        if (sourceSet.has(currentKey)) {
+          return { ...rep, groupId: targetGroupId };
+        }
+        return rep;
+      }),
+    }));
+  }, [setState]);
+
+  const separateIssueReport = useCallback((reportId) => {
+    setState((prev) => ({
+      ...prev,
+      difficultyReports: (prev.difficultyReports || []).map((rep) =>
+        rep.id === reportId ? { ...rep, groupId: `custom-group-${reportId}` } : rep
+      ),
+    }));
+  }, [setState]);
+
+  const publishClarification = useCallback(
+    ({
+      issueGroupId = null,
+      resourceId,
+      title,
+      location,
+      category,
+      explanation,
+      linkedResourceIds = [],
+      publishAnnouncement = false,
+      selfCheck = null,
+      operationId = null,
+    }) => {
+      const now = new Date().toISOString();
+      const snap = stateRef.current;
+      const resource = snap.resources.find((r) => r.id === resourceId);
+      if (!resource) return { ok: false, error: "Resource not found." };
+      const course = snap.courses.find((c) => c.id === resource.courseId);
+
+      const clarificationId = `clr-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+      const announcementId = publishAnnouncement ? `ann-clr-${Date.now()}` : null;
+
+      commitOperation(operationId, (prev) => {
+        const newClarification = {
+          id: clarificationId,
+          courseId: resource.courseId,
+          resourceId: resource.id,
+          resourceVersion: resource.version || 1,
+          issueGroupId,
+          title: (title || `${resource.title} — Clarification`).trim(),
+          location: (location || "General").trim(),
+          category: category || "concept",
+          explanation: (explanation || "").trim(),
+          linkedResourceIds: Array.from(new Set((linkedResourceIds || []).filter(Boolean))),
+          announcementId,
+          selfCheck:
+            selfCheck && selfCheck.question?.trim()
+              ? {
+                  question: selfCheck.question.trim(),
+                  options: (selfCheck.options || []).map((o) => o.trim()).filter(Boolean),
+                  correctIndex: Number(selfCheck.correctIndex || 0),
+                  explanation: (selfCheck.explanation || "").trim(),
+                }
+              : null,
+          status: "published",
+          supersededByVersion: null,
+          publishedAt: now,
+          updatedAt: now,
+        };
+
+        const nextGroups = issueGroupId
+          ? {
+              ...(prev.issueGroups || {}),
+              [issueGroupId]: {
+                ...(prev.issueGroups?.[issueGroupId] || {}),
+                status: "resolved",
+                clarificationId,
+                updatedAt: now,
+              },
+            }
+          : prev.issueGroups || {};
+
+        const nextReports = (prev.difficultyReports || []).map((rep) => {
+          const normLoc = String(rep.location || "General").trim().toLowerCase().replace(/\s+/g, " ").replace(/[^\w\s\-.:]/g, "");
+          const defaultKey = `${rep.courseId}::${rep.resourceId}::v${rep.resourceVersion || 1}::${normLoc}::${rep.category || "concept"}`;
+          const key = rep.groupId || defaultKey;
+          if ((issueGroupId && key === issueGroupId) || (!issueGroupId && rep.resourceId === resourceId && ["open", "awaiting_response", "under_review", "followup_needed"].includes(rep.status))) {
+            const sharedResp = {
+              id: `resp-shared-${clarificationId}`,
+              authorRole: "professor",
+              authorId: course?.instructor || "Prof. Sharma",
+              content: newClarification.explanation,
+              createdAt: now,
+              linkedResourceIds: newClarification.linkedResourceIds,
+              visibility: "shared",
+              sharedClarificationId: clarificationId,
+            };
+            return {
+              ...rep,
+              status: "answered",
+              updatedAt: now,
+              responses: [...(rep.responses || []), sharedResp],
+            };
+          }
+          return rep;
+        });
+
+        let nextAnnouncements = prev.announcements;
+        if (announcementId) {
+          nextAnnouncements = [
+            {
+              id: announcementId,
+              courseId: resource.courseId,
+              title: `Clarification: ${newClarification.title}`,
+              message: `${newClarification.explanation}`,
+              category: "material",
+              pinned: false,
+              priority: "normal",
+              requiresAcknowledgement: false,
+              status: "published",
+              author: course?.instructor || "Prof. Sharma",
+              publishedAt: now,
+              linkedResourceIds: Array.from(new Set([resourceId, ...newClarification.linkedResourceIds])),
+              audienceCount: course?.enrolledCount ?? 200,
+            },
+            ...prev.announcements,
+          ];
+        }
+
+        return {
+          ...prev,
+          clarifications: [newClarification, ...(prev.clarifications || [])],
+          issueGroups: nextGroups,
+          difficultyReports: nextReports,
+          announcements: nextAnnouncements,
+        };
+      });
+
+      return { ok: true, clarificationId, announcementId };
+    },
+    [commitOperation]
+  );
+
+  const submitClarificationFollowup = useCallback(
+    ({ clarificationId, outcome, selfCheckAnswerIndex = null }) => {
+      const now = new Date().toISOString();
+      setState((prev) => {
+        const clr = (prev.clarifications || []).find((c) => c.id === clarificationId);
+        if (!clr) return prev;
+        const selfCheckAttempted = selfCheckAnswerIndex !== null && selfCheckAnswerIndex !== undefined;
+        const selfCheckCorrect =
+          selfCheckAttempted && clr.selfCheck
+            ? Number(selfCheckAnswerIndex) === Number(clr.selfCheck.correctIndex)
+            : null;
+
+        const filtered = (prev.clarificationFollowups || []).filter(
+          (f) => !(f.clarificationId === clarificationId && f.studentId === "demo-student")
+        );
+
+        return {
+          ...prev,
+          clarificationFollowups: [
+            {
+              id: `flw-${clarificationId}-demo`,
+              clarificationId,
+              resourceId: clr.resourceId,
+              courseId: clr.courseId,
+              studentId: "demo-student",
+              outcome,
+              selfCheckAttempted,
+              selfCheckCorrect,
+              respondedAt: now,
+            },
+            ...filtered,
+          ],
+        };
+      });
+    },
+    [setState]
+  );
+
+  const dismissRevisionItem = useCallback((itemId) => {
+    setState((prev) => {
+      if ((prev.dismissedRevisionIds || []).includes(itemId)) return prev;
+      return {
+        ...prev,
+        dismissedRevisionIds: [...(prev.dismissedRevisionIds || []), itemId],
+      };
+    });
+  }, [setState]);
+
+  const markClarificationThreadRead = useCallback((threadId) => {
+    setState((prev) => {
+      const thread = (prev.difficultyReports || []).find((r) => r.id === threadId);
+      if (!thread) return prev;
+      const profResponses = (thread.responses || []).filter((r) => r.authorRole === "professor");
+      const latest = profResponses.at(-1);
+      if (!latest) return prev;
+      if (prev.clarificationActivity?.[threadId]?.lastReadResponseId === latest.id) return prev;
+      return {
+        ...prev,
+        clarificationActivity: {
+          ...(prev.clarificationActivity || {}),
+          [threadId]: {
+            ...(prev.clarificationActivity?.[threadId] || {}),
+            lastReadResponseId: latest.id,
+            readAt: new Date().toISOString(),
+          },
+        },
+      };
+    });
+  }, [setState]);
+
+  const setClarificationThreadStatus = useCallback((threadId, nextStatus, extra = {}) => {
+    const now = new Date().toISOString();
+    setState((prev) => ({
+      ...prev,
+      difficultyReports: (prev.difficultyReports || []).map((rep) => {
+        if (rep.id !== threadId) return rep;
+        return {
+          ...rep,
+          status: nextStatus,
+          resolvedAt: nextStatus === "resolved" ? now : nextStatus === "answered" || nextStatus === "followup_needed" ? null : rep.resolvedAt,
+          willAddressInClass: extra.willAddressInClass !== undefined ? extra.willAddressInClass : rep.willAddressInClass,
+          updatedAt: now,
+        };
+      }),
+    }));
+  }, [setState]);
+
+  const submitClarificationFollowupMessage = useCallback(({ threadId, content, operationId = null }) => {
+    const trimmed = (content || "").trim();
+    if (!trimmed) return { ok: false, error: "Please enter your follow-up question." };
+
+    const snap = stateRef.current;
+    const thread = (snap.difficultyReports || []).find((r) => r.id === threadId);
+    if (!thread) return { ok: false, error: "Clarification thread not found." };
+
+    const lastMsg = (thread.responses || []).at(-1);
+    if (lastMsg && lastMsg.authorRole === "student" && lastMsg.content.trim().toLowerCase() === trimmed.toLowerCase()) {
+      return { ok: false, duplicate: true, error: "You already sent this follow-up message." };
+    }
+
+    const now = new Date().toISOString();
+    const followupMsg = {
+      id: `msg-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      authorRole: "student",
+      authorId: "demo-student",
+      content: trimmed,
+      createdAt: now,
+      visibility: "private",
+    };
+
+    commitOperation(operationId, (prev) => ({
+      ...prev,
+      difficultyReports: (prev.difficultyReports || []).map((rep) =>
+        rep.id === threadId
+          ? {
+              ...rep,
+              status: "followup_needed",
+              resolvedAt: null,
+              updatedAt: now,
+              responses: [...(rep.responses || []), followupMsg],
+            }
+          : rep
+      ),
+    }));
+
+    return { ok: true, message: followupMsg };
+  }, [commitOperation]);
+
+  const publishThreadResponse = useCallback(({
+    threadId,
+    content,
+    linkedResourceIds = [],
+    linkedPrepPackId = "",
+    reviewInstructions = "",
+    sectionReference = "",
+    willAddressInClass = false,
+    relatedFactChangeId = null,
+    relatedRevisionId = null,
+    simulateFailure = false,
+    operationId = null,
+  }) => {
+    const trimmed = (content || "").trim();
+    if (!trimmed) return { ok: false, error: "Please enter an explanation before publishing." };
+    if (simulateFailure) {
+      return {
+        ok: false,
+        error: "Simulated publication failure: response was not published. Your draft is preserved.",
+      };
+    }
+
+    const snap = stateRef.current;
+    const thread = (snap.difficultyReports || []).find((r) => r.id === threadId);
+    if (!thread) return { ok: false, error: "Clarification thread not found." };
+    const course = snap.courses.find((c) => c.id === thread.courseId);
+
+    const now = new Date().toISOString();
+    const newResponse = {
+      id: `resp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      authorRole: "professor",
+      authorId: course?.instructor || "Prof. Sharma",
+      content: trimmed,
+      createdAt: now,
+      linkedResourceIds: Array.from(new Set((linkedResourceIds || []).filter(Boolean))),
+      linkedPrepPackId: linkedPrepPackId || null,
+      reviewInstructions: (reviewInstructions || "").trim(),
+      sectionReference: (sectionReference || "").trim(),
+      relatedFactChangeId,
+      relatedRevisionId,
+      visibility: "private",
+    };
+
+    commitOperation(operationId, (prev) => {
+      const nextDrafts = { ...(prev.clarificationDrafts || {}) };
+      delete nextDrafts[threadId];
+
+      return {
+        ...prev,
+        clarificationDrafts: nextDrafts,
+        difficultyReports: (prev.difficultyReports || []).map((rep) =>
+          rep.id === threadId
+            ? {
+                ...rep,
+                status: "answered",
+                willAddressInClass: Boolean(willAddressInClass),
+                updatedAt: now,
+                responses: [...(rep.responses || []), newResponse],
+              }
+            : rep
+        ),
+      };
+    });
+
+    return { ok: true, response: newResponse };
+  }, [commitOperation]);
+
+  const saveClarificationDraft = useCallback((key, draft) => {
+    setState((prev) => ({
+      ...prev,
+      clarificationDrafts: {
+        ...(prev.clarificationDrafts || {}),
+        [key]: { ...draft, savedAt: new Date().toISOString() },
+      },
+    }));
+  }, [setState]);
+
+  const clearClarificationDraft = useCallback((key) => {
+    setState((prev) => {
+      const nextDrafts = { ...(prev.clarificationDrafts || {}) };
+      delete nextDrafts[key];
+      return { ...prev, clarificationDrafts: nextDrafts };
+    });
+  }, [setState]);
+
+  const linkFactChangeToThread = useCallback((threadId, factChangeId) => {
+    if (!threadId || !factChangeId) return;
+    setState((prev) => ({
+      ...prev,
+      difficultyReports: (prev.difficultyReports || []).map((rep) =>
+        rep.id === threadId
+          ? {
+              ...rep,
+              linkedFactChangeIds: Array.from(
+                new Set([...(rep.linkedFactChangeIds || []), factChangeId])
+              ),
+              updatedAt: new Date().toISOString(),
+            }
+          : rep
+      ),
+    }));
+  }, [setState]);
+
+  const linkRevisionToThread = useCallback((threadId, revisionId) => {
+    if (!threadId || !revisionId) return;
+    setState((prev) => ({
+      ...prev,
+      difficultyReports: (prev.difficultyReports || []).map((rep) =>
+        rep.id === threadId
+          ? {
+              ...rep,
+              linkedRevisionIds: Array.from(
+                new Set([...(rep.linkedRevisionIds || []), revisionId])
+              ),
+              updatedAt: new Date().toISOString(),
+            }
+          : rep
+      ),
+    }));
+  }, [setState]);
+
   const value = {
     state,
     storageWarning,
@@ -1254,6 +1950,25 @@ export function CourseFlowProvider({ children }) {
     updateDraftFact,
     saveOrPublishPrepPack,
     publishFactCorrection,
+    markRevisionReviewed,
+    setResourceUnderstanding,
+    submitDifficultyReport,
+    updateDifficultyReport,
+    withdrawDifficultyReport,
+    updateIssueGroup,
+    mergeIssueGroups,
+    separateIssueReport,
+    publishClarification,
+    submitClarificationFollowup,
+    dismissRevisionItem,
+    markClarificationThreadRead,
+    setClarificationThreadStatus,
+    submitClarificationFollowupMessage,
+    publishThreadResponse,
+    saveClarificationDraft,
+    clearClarificationDraft,
+    linkFactChangeToThread,
+    linkRevisionToThread,
   };
 
   return (

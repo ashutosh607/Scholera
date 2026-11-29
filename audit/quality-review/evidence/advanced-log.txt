@@ -1,0 +1,52 @@
+replaceDialog Replace file
+
+QA integrity original · Currently Version 1
+
+Upload a newer version while keeping the existing resource links, bookmarks, and preparation packs connected.
+
+Replace file changes the actual file and preserves student completion history (showing “Updated since you completed this material”). Use Edit deadline / Correct course info to change dates or timings without replacing the file. Note: prior file binaries are not archived for download.
+
+Current file: QA_integrity_original.txt · Version 1
+Select replacement file
+Browse computer for replacement file
+What changed? (optional)
+Publish a material update announcement to students
+Cancel
+Publish Version 2
+{
+  "passed": 58,
+  "failed": [
+    {
+      "label": "QR-D02 failed replacement retains original file bytes",
+      "pass": false,
+      "detail": {
+        "bytes": "QUALITY REPLACEMENT BYTES 456",
+        "version": 1,
+        "alert": "Unable to save changes. Browser storage may be full or restricted. Your published data is unchanged; retry after freeing space."
+      }
+    }
+  ],
+  "perf": {
+    "navigation": [
+      {
+        "duration": 1350.8999999910593,
+        "domContentLoaded": 1350.2999999970198,
+        "load": 1350.8999999910593,
+        "transferSize": 832
+      }
+    ],
+    "paint": [
+      {
+        "name": "first-paint",
+        "startTime": 496
+      },
+      {
+        "name": "first-contentful-paint",
+        "startTime": 1808
+      }
+    ],
+    "body": "Skip to main content\nScholera\nCourse workspace\nCS201\nData Structures & Algorithms\nSemester IV\nCurrent course\nCS201 — Data Structures & Algorithms\nCS30"
+  },
+  "consoleErrors": [],
+  "failedRequests": []
+}

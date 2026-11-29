@@ -9,12 +9,14 @@ import {
   Eye,
   FileEdit,
   GraduationCap,
+  HelpCircle,
   Megaphone,
   RotateCcw,
   Info,
   X,
 } from "lucide-react";
 import { useCourseFlow } from "@/store/useCourseFlow";
+import { getClarificationNavCounts } from "@/utils/learningRepair";
 import { cn } from "@/lib/utils";
 
 export function AppShell({ children }) {
@@ -42,6 +44,14 @@ export function AppShell({ children }) {
         !state.readAnnouncementIds.includes(a.id)
     ).length;
   }, [state.announcements, state.readAnnouncementIds, activeCourse?.id]);
+
+  const clarificationNavCounts = useMemo(
+    () => (activeCourse?.id ? getClarificationNavCounts(state, activeCourse.id) : { studentUnreadCount: 0, professorPendingCount: 0 }),
+    [state, activeCourse]
+  );
+  const clarificationBadgeCount = isStudent
+    ? clarificationNavCounts.studentUnreadCount
+    : clarificationNavCounts.professorPendingCount;
 
   const draftResourceCount = useMemo(() => {
     return state.resources.filter(
@@ -148,43 +158,43 @@ export function AppShell({ children }) {
       </header>
 
       <div className="app-frame flex w-full">
-        {/* Desktop Sidebar */}
+        {/* Desktop Sidebar (~225px Linear/Notion workspace rail) */}
         <aside
           aria-label="Course navigation"
-          className="hidden lg:flex lg:w-[240px] course-sidebar lg:shrink-0 lg:flex-col lg:justify-between lg:border-r lg:border-[var(--border)] lg:bg-[var(--sidebar)] lg:min-h-dvh lg:sticky lg:top-0 lg:max-h-dvh lg:overflow-y-auto"
+          className="hidden lg:flex lg:w-[225px] course-sidebar lg:shrink-0 lg:flex-col lg:justify-between lg:border-r lg:border-[var(--border)] lg:bg-[var(--sidebar)] lg:min-h-dvh lg:sticky lg:top-0 lg:max-h-dvh lg:overflow-y-auto"
         >
-          <div className="p-4">
+          <div className="p-3.5">
             {/* Brand */}
-            <div className="flex items-center gap-2.5 px-1 py-0.5">
-              <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] bg-[var(--primary)] text-[var(--on-primary)]">
-                <GraduationCap className="h-[18px] w-[18px]" aria-hidden="true" />
+            <div className="flex items-center gap-2 px-1 py-0.5">
+              <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px] bg-[var(--primary)] text-[var(--on-primary)]">
+                <GraduationCap className="h-4 w-4" aria-hidden="true" />
               </span>
-              <div>
-                <div className="text-[15px] font-semibold leading-tight tracking-tight text-[var(--ink)]">
+              <div className="min-w-0">
+                <div className="text-[14px] font-semibold leading-tight tracking-tight text-[var(--ink)]">
                   Scholera
                 </div>
-                <div className="text-[13px] font-medium text-[var(--ink)]">
-                  Course workspace
+                <div className="text-[12px] font-medium text-[var(--muted)]">
+                  CourseFlow
                 </div>
               </div>
             </div>
 
-            {/* Course Selector Card (accessible select overlay with full wrapped title) */}
-            <div className="mt-4">
-              <div className="relative rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] p-3 transition-colors duration-120 hover:border-[var(--border-control)] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--focus)]">
+            {/* Course Selector Card */}
+            <div className="mt-3">
+              <div className="relative rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] px-2.5 py-2 transition-colors duration-120 hover:border-[var(--border-control)] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--focus)]">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[13px] font-semibold text-[var(--primary)]">
+                  <span className="text-[12px] font-semibold text-[var(--primary)]">
                     {activeCourse?.code}
                   </span>
                   <ChevronDown
-                    className="h-3.5 w-3.5 shrink-0 text-[var(--ink)]"
+                    className="h-3.5 w-3.5 shrink-0 text-[var(--muted)]"
                     aria-hidden="true"
                   />
                 </div>
                 <div className="mt-0.5 text-[13px] font-semibold leading-snug text-[var(--ink)]">
                   {activeCourse?.title}
                 </div>
-                <div className="mt-0.5 text-[13px] text-[var(--ink)]">
+                <div className="mt-0.5 text-[11.5px] text-[var(--muted)]">
                   {semesterShort}
                 </div>
 
@@ -207,11 +217,11 @@ export function AppShell({ children }) {
             </div>
 
             {/* Course Navigation */}
-            <div className="mt-6">
-              <div className="px-2 text-[13px] font-semibold uppercase tracking-wider text-[var(--ink)]">
+            <div className="mt-4">
+              <div className="px-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)]">
                 Course
               </div>
-              <nav className="mt-1.5 space-y-1" aria-label="Main sections">
+              <nav className="mt-1 space-y-0.5" aria-label="Main sections">
                 <NavLink
                   to="/modules"
                   onClick={() => {
@@ -225,13 +235,13 @@ export function AppShell({ children }) {
                   }}
                   className={({ isActive }) =>
                     cn(
-                      "relative flex min-h-10 items-center justify-between rounded-[6px] px-3 py-2 text-[14px] font-medium transition-colors duration-120",
+                      "relative flex min-h-8 items-center justify-between rounded-[6px] px-2.5 py-1.5 text-[13.5px] font-medium transition-colors duration-120",
                       isActive &&
                         moduleFilterPreset !== "saved" &&
                         moduleFilterPreset !== "recent" &&
                         moduleFilterPreset !== "drafts"
-                        ? "bg-[var(--surface)] text-[var(--primary)] font-semibold"
-                        : "text-[var(--sidebar-text)] hover:bg-[var(--mist)]/80"
+                        ? "border border-[var(--border)] bg-[var(--surface)] text-[var(--primary)] font-semibold"
+                        : "border border-transparent text-[var(--sidebar-text)] hover:bg-[var(--mist)]"
                     )
                   }
                 >
@@ -280,6 +290,38 @@ export function AppShell({ children }) {
                       {isStudent && unreadCount > 0 && (
                         <span className="rounded-full bg-[var(--border)]/80 px-2 py-0.5 text-[13px] font-semibold tabular-nums text-[var(--ink)]">
                           {unreadCount}
+                        </span>
+                      )}
+                    </>
+                  )}
+                </NavLink>
+
+                <NavLink
+                  to="/clarifications"
+                  className={({ isActive }) =>
+                    cn(
+                      "relative flex min-h-10 items-center justify-between rounded-[6px] px-3 py-2 text-[14px] font-medium transition-colors duration-120",
+                      isActive
+                        ? "bg-[var(--surface)] text-[var(--primary)] font-semibold"
+                        : "text-[var(--sidebar-text)] hover:bg-[var(--mist)]/80"
+                    )
+                  }
+                >
+                  {({ isActive }) => (
+                    <>
+                      {isActive && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r bg-[var(--primary)]"
+                        />
+                      )}
+                      <span className="flex items-center gap-2.5">
+                        <HelpCircle className="h-[17px] w-[17px]" strokeWidth={1.85} aria-hidden="true" />
+                        <span>Clarifications</span>
+                      </span>
+                      {clarificationBadgeCount > 0 && (
+                        <span className="rounded-full bg-[var(--border)]/80 px-2 py-0.5 text-[13px] font-semibold tabular-nums text-[var(--ink)]">
+                          {clarificationBadgeCount}
                         </span>
                       )}
                     </>
@@ -369,33 +411,33 @@ export function AppShell({ children }) {
           </div>
 
           {/* Sidebar Footer: Avatar + Demo Role Switch + Design Rationale */}
-          <div className="border-t border-[var(--border-control)]/35 p-4 space-y-3">
-            <div className="flex items-center gap-2.5">
+          <div className="border-t border-[var(--border)] p-3 space-y-2.5">
+            <div className="flex items-center gap-2">
               <span
                 aria-hidden="true"
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--selected)] text-[13px] font-semibold text-[var(--primary)] border border-[var(--border)]"
+                className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--surface)] text-[12px] font-semibold text-[var(--primary)] border border-[var(--border)]"
               >
                 {isStudent ? "AS" : "PS"}
               </span>
               <div className="min-w-0">
-                <div className="text-[13px] font-semibold leading-tight text-[var(--ink)]">
+                <div className="text-[12.5px] font-semibold leading-tight text-[var(--ink)]">
                   {isStudent ? "Student view" : "Professor view"}
                 </div>
-                <div className="text-[13px] text-[var(--ink)]">Demo role switch</div>
+                <div className="text-[11.5px] text-[var(--muted)]">Demo role switch</div>
               </div>
             </div>
 
             <div
               role="group"
               aria-label="Switch between student and professor views"
-              className="grid grid-cols-2 rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface)] p-0.5 text-[13px]"
+              className="grid grid-cols-2 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] p-0.5 text-[12.5px]"
             >
               <button
                 type="button"
                 onClick={() => setRole("student")}
                 aria-pressed={isStudent}
                 className={cn(
-                  "min-h-11 rounded-[3px] font-medium transition-colors duration-120 cursor-pointer",
+                  "min-h-8 rounded-[4px] font-medium transition-colors duration-120 cursor-pointer",
                   isStudent
                     ? "bg-[var(--primary)] text-[var(--on-primary)]"
                     : "text-[var(--ink)] hover:bg-[var(--surface-muted)]"
@@ -408,7 +450,7 @@ export function AppShell({ children }) {
                 onClick={() => setRole("professor")}
                 aria-pressed={!isStudent}
                 className={cn(
-                  "min-h-11 rounded-[3px] font-medium transition-colors duration-120 cursor-pointer",
+                  "min-h-8 rounded-[4px] font-medium transition-colors duration-120 cursor-pointer",
                   !isStudent
                     ? "bg-[var(--primary)] text-[var(--on-primary)]"
                     : "text-[var(--ink)] hover:bg-[var(--surface-muted)]"
@@ -477,7 +519,7 @@ export function AppShell({ children }) {
       {/* Mobile Bottom Navigation */}
       <nav
         aria-label="Mobile navigation"
-        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-3 border-t border-[var(--border)] bg-[var(--surface)] pb-[env(safe-area-inset-bottom)] lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-[var(--border)] bg-[var(--surface)] pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
         <NavLink
           to="/modules"
@@ -516,6 +558,27 @@ export function AppShell({ children }) {
             {isStudent && unreadCount > 0 && (
               <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--primary)] px-1 text-[11px] font-semibold leading-none text-[var(--on-primary)] tabular-nums">
                 {unreadCount}
+              </span>
+            )}
+          </span>
+        </NavLink>
+
+        <NavLink
+          to="/clarifications"
+          aria-label="Clarifications"
+          className={({ isActive }) =>
+            cn(
+              "relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-[12px] font-medium",
+              isActive ? "text-[var(--primary)]" : "text-[var(--ink)]"
+            )
+          }
+        >
+          <HelpCircle className="h-5 w-5" aria-hidden="true" />
+          <span className="inline-flex items-center gap-1">
+            <span>Clarify</span>
+            {clarificationBadgeCount > 0 && (
+              <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--primary)] px-1 text-[11px] font-semibold leading-none text-[var(--on-primary)] tabular-nums">
+                {clarificationBadgeCount}
               </span>
             )}
           </span>

@@ -3,6 +3,7 @@ import { AlertCircle, CheckCircle2, Eye, Search, Users } from "lucide-react";
 import { Modal } from "@/components/common/Modal";
 import { Button } from "@/components/ui/button";
 import { useCourseFlow } from "@/store/useCourseFlow";
+import { evaluatePublishingHealth } from "@/utils/learningRepair";
 
 function AnnouncementComposerBody({ courseId, initialDraft, onClose }) {
   const { state, activeCourse, saveOrPublishAnnouncement, setRole } = useCourseFlow();
@@ -400,6 +401,29 @@ function AnnouncementComposerBody({ courseId, initialDraft, onClose }) {
           </label>
         </>
       )}
+
+      {(() => {
+        const hasDateMentions = /\b(due|deadline|exam|monday|tuesday|wednesday|thursday|friday|nov|dec|jan|\d{1,2}:\d{2})\b/i.test(
+          `${title} ${message}`
+        );
+        const health = evaluatePublishingHealth({
+          kind: "announcement",
+          title,
+          instructions: message,
+          requiresAcknowledgement,
+          hasDateMentions,
+          hasLinkedFact: linkedResourceIds.length > 0,
+        });
+        if (health.healthy) return null;
+        return (
+          <div className="rounded-[var(--radius-sm)] border border-[var(--correction-border)] bg-[var(--correction-bg)] px-3 py-2 text-[12px] text-[var(--correction)] space-y-0.5">
+            <p className="font-semibold">Publishing health check</p>
+            {health.warnings.map((w) => (
+              <p key={w}>• {w}</p>
+            ))}
+          </div>
+        );
+      })()}
 
       <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-[var(--border)] pt-3">
         <Button variant="outline" onClick={onClose} disabled={submitting}>

@@ -1,0 +1,34 @@
+{
+  "mode": "implement",
+  "objective": "Implement the Academic Learning Repair System (Revision Delta, Student Learning Repair Loop, Professor Clarification Workspace, Personal Revision Queue & Follow-up, plus optional P2 Publishing Health Check and P3 Time-Budget Study Mode) inside the existing Scholera CourseFlow React + Vite application.",
+  "acceptance_criteria": [
+    "AC-0: Baseline preserved — all 34 existing Vitest tests, 0 oxlint warnings/errors, Vite build, and Soft Academic design tokens preserved; additive schema migration v3 -> v4 preserves localStorage and IndexedDB data.",
+    "AC-1 (P1 Revision Delta): ReplaceFileModal captures structured changeType, summary, format-aware anchors (pages/slides/timestamps/code section/topic), estimatedReviewMinutes, reviewRequired, and reviewInstructions; student ResourcePassport shows 'Updated since you completed this material', multi-revision cumulative delta (e.g. v1->v3), and separate revisionReviewed vs completionVersion.",
+    "AC-2 (P1 Student Learning Repair Loop): ResourcePassport includes non-intrusive 'How did this material go?' (understood / review / clarification) and contextual 'Request clarification' form auto-attaching course, resource, version, module, timestamp, duplicate guard, edit/withdraw before incorporation, failure recovery, and strict student privacy isolation.",
+    "AC-3 (P1 Professor Clarification Workspace): Class Readiness / Professor view includes compact 'Learning difficulties' summary and 'Review difficulties' workspace with deterministic grouping (course, resource, version, location, category), inspect/rename/merge/separate/category/priority actions, unique-student vs total-report counts, resolution reuse of Freshness corrections + ReplaceFileModal + alternative material + Publish clarification (with preview, failure recovery, optional announcement, and version supersession).",
+    "AC-4 (P1 Personal Revision Queue & Follow-up): Deduplicated 'Needs review' items surfaced in What's new / Prep Pack / Resource Passport separating completion, revision review, and deadline acknowledgement; student follow-up 'Did this clarification help?' updates professor follow-up statistics.",
+    "AC-5 (P2/P3 Optional): Publishing Health Check in Upload/PrepPack/Announcement composers (P2), optional 1-question professor self-check on clarifications (P2), and Time-Budget Study Mode inside Prep Pack drawer (P3).",
+    "AC-6 (Phase 6 Regression & Audit): Scenarios A-F + 200/300-student scalability tests pass, DesignRationalePage.jsx updated with verified DOIs and honest system limits, Chromium CDP audit passes across 320px-1920px with 0 console/network errors and 0 horizontal overflow."
+  ],
+  "non_goals": [
+    "Do not add a new top-level sidebar route",
+    "Do not add dark mode, neon accents, gradients, AI badges, chatbots, student rankings, or grades",
+    "Do not wipe existing localStorage (scholera_courseflow_v1) or IndexedDB (scholera_courseflow_files) user data",
+    "Do not claim real backend auth, multi-user sync, or empirical mastery measurement"
+  ],
+  "risk": "medium",
+  "budget": "deep",
+  "action_risk": "medium",
+  "reversibility": "high",
+  "uncertainty": "low",
+  "blast_radius": "multi-module",
+  "verification_depth": "suite",
+  "allowed_write_scope": [
+    "frontend/src/",
+    "audit/",
+    "ACADEMIC_LEARNING_REPAIR_STATUS.md",
+    "FEATURE_AUDIT.md",
+    ".gravitas/"
+  ],
+  "verification": "suite"
+}

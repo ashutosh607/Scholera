@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
   CheckCircle2,
@@ -24,6 +25,9 @@ import {
   getModuleProgressSummary,
   getPrepPackProgressSummary,
 } from "@/utils/progress";
+import { useCourseFlow } from "@/store/useCourseFlow";
+import { getClarificationNavCounts, groupDifficultyReports } from "@/utils/learningRepair";
+import { ClarificationWorkspaceTab } from "./ClarificationWorkspaceTab";
 
 const PAGE_SIZE = 20;
 
@@ -43,6 +47,8 @@ export function ClassReadinessDrawer({
   factChanges = [],
   announcements = [],
   onOpenResource,
+  onCorrectFact,
+  onReplaceFile,
 }) {
   if (!open || !course) return null;
 
@@ -63,6 +69,8 @@ export function ClassReadinessDrawer({
       factChanges={factChanges}
       announcements={announcements}
       onOpenResource={onOpenResource}
+      onCorrectFact={onCorrectFact}
+      onReplaceFile={onReplaceFile}
     />
   );
 }
@@ -82,7 +90,11 @@ function ClassReadinessDrawerBody({
   factChanges,
   announcements,
   onOpenResource,
+  onCorrectFact,
+  onReplaceFile,
 }) {
+  const { state } = useCourseFlow();
+  const navigate = useNavigate();
   const courseId = course.id;
   const courseStateSlice = useMemo(
     () => ({ modules, resources, prepPacks, facts, factLinks, factChanges, announcements, courses: [course] }),
@@ -230,10 +242,16 @@ function ClassReadinessDrawerBody({
     safeCorrPage * PAGE_SIZE
   );
 
+  const openDifficultiesCount = useMemo(
+    () => groupDifficultyReports(state, courseId, { includeResolved: false }).length,
+    [state, courseId]
+  );
+
   const drawerTabs = [
     { id: "overview", label: "Overview & materials" },
     { id: "roster", label: "Student roster", count: students.length },
     { id: "corrections", label: "Corrections", count: courseChanges.length },
+    { id: "difficulties", label: "Clarification workspace", count: openDifficultiesCount },
   ];
 
   const renderStudentDetail = (stu) => {
@@ -575,6 +593,30 @@ function ClassReadinessDrawerBody({
                       Simulated cohort distribution derived from individual student records. Missing recorded completion may reflect offline reading or different study preferences rather than lack of engagement.
                     </p>
                   </div>
+
+                  {/* Learning difficulties concise summary + View clarifications link */}
+                  {(() => {
+                    const navCounts = getClarificationNavCounts(state, courseId);
+                    const pendingCount = navCounts.professorPendingCount;
+                    return (
+                      <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface-muted)] px-3.5 py-2.5 text-[13px]">
+                        <span className="text-[var(--ink)]">
+                          <strong className="font-semibold tabular-nums">{pendingCount}</strong>{" "}
+                          {pendingCount === 1 ? "unanswered question" : "unanswered questions"} in Clarifications
+                        </span>
+                        <Button
+                          variant="outline"
+                          size="xs"
+                          onClick={() => {
+                            onClose();
+                            navigate("/clarifications");
+                          }}
+                        >
+                          View clarifications
+                        </Button>
+                      </div>
+                    );
+                  })()}
 
                   {/* Resource-wise Class Preparation */}
                   <section className="space-y-2.5">
@@ -970,6 +1012,25 @@ function ClassReadinessDrawerBody({
                 </>
               )}
             </div>
+          )}
+
+          {activeTab === "difficulties" && (
+            <ClarificationWorkspaceTab
+              course={course}
+              resources={resources}
+              onOpenResource={(res) => {
+                onClose();
+                onOpenResource?.(res);
+              }}
+              onCorrectFact={(res) => {
+                onClose();
+                onCorrectFact?.(res);
+              }}
+              onReplaceFile={(res) => {
+                onClose();
+                onReplaceFile?.(res);
+              }}
+            />
           )}
         </div>
       )}

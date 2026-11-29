@@ -1,0 +1,29 @@
+{
+  "mode": "implement",
+  "objective": "Implement a dedicated Clarifications & Academic Support Workspace (/clarifications) for both Student and Professor roles, reusing and extending existing Learning Repair Loop, Revision Delta, Freshness Layer, Resource Passport, Prep Packs, What's New, and Class Readiness systems.",
+  "acceptance_criteria": [
+    "AC-1 (Navigation & Routing): 'Clarifications' navigation item below 'Announcements' in desktop sidebar and reachable on mobile; Student badge counts unread professor responses; Professor badge counts awaiting_response + followup_needed (never counting resolved).",
+    "AC-2 (Shared Thread + Response + Activity Lifecycle): Reuse/extend difficultyReports/clarifications without duplicate systems. Lifecycle statuses: awaiting_response, under_review, answered, followup_needed, resolved, withdrawn. Opening a response does NOT auto-resolve; professor answer does NOT auto-resolve; follow-up reopens resolved threads.",
+    "AC-3 (Student Clarifications Page): Status summary, Active/Awaiting response/Answered/Resolved/All filters, search across title/content/module/resource/response, Ask question modal (general course question without resource OR resource-specific), thread correspondence view, Ask a follow-up, My question is resolved + undo/reopen, withdraw unanswered, and Shared explanations library.",
+    "AC-4 (Professor Clarifications Page): 200-300 student inbox with status summary, filters (All/Awaiting/Under review/Answered/Follow-up needed/Resolved/Module/Resource/Category) + sorting (Oldest unanswered, Newest activity, Most reported), thread details with direct material access, response composer (draft, preview, publish, cancel, multiple responses, Under review / Addressed in class), and Shared clarifications grouping & independent student resolution.",
+    "AC-5 (System Integrations): Freshness Layer 'Correct course info' links correction to thread; Revision Delta 'Replace file' links revision without auto-resolving; Resource Passport shows 'Professor's explanations' without peer private notes; What's New notifies on responses; Prep Pack shows compact clarification indicator; Class Readiness shows summary + 'View clarifications' link.",
+    "AC-6 (Accessibility, Persistence & Regression): Soft Academic palette & Manrope preserved; WCAG 2.2 AA semantics; persists in scholera_courseflow_v1 (additive migration v4 -> v5); DESIGN.md, DesignRationalePage.jsx, CLARIFICATIONS_STATUS.md, and ACADEMIC_LEARNING_REPAIR_STATUS.md updated; oxlint, vite build, vitest, and Chromium CDP 320px-1920px audits pass."
+  ],
+  "non_goals": [
+    "Do not build a WhatsApp-style chat or floating chat bubble",
+    "Do not expose peer private student questions in Student view",
+    "Do not rank students by number of difficulties reported",
+    "Do not clear localStorage or IndexedDB"
+  ],
+  "risk": "medium",
+  "budget": "deep",
+  "verification_depth": "suite",
+  "allowed_write_scope": [
+    "frontend/src/",
+    "audit/",
+    "DESIGN.md",
+    "CLARIFICATIONS_STATUS.md",
+    "ACADEMIC_LEARNING_REPAIR_STATUS.md",
+    ".gravitas/"
+  ]
+}

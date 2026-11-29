@@ -46,6 +46,12 @@ import { getFileBlob } from "@/services/fileStorage";
 import { createSeededResourceBlob } from "@/utils/samplePdf";
 import { formatFactDisplayValue, formatShortDate, getFileTypeLabel } from "@/utils/format";
 import {
+  buildPersonalRevisionQueue,
+  getClarificationThreads,
+  getPublishedClarificationsForResource,
+  getResourceRevisionDelta,
+} from "@/utils/learningRepair";
+import {
   getCourseProgressSummary,
   getCourseStudents,
   getModuleProgressSummary,
@@ -68,6 +74,8 @@ export function ModulesPage() {
     toggleBookmark,
     recordAccess,
     dismissChangelogItem,
+    dismissRevisionItem,
+    markClarificationThreadRead,
     createModule,
     updateModule,
     reorderModule,
@@ -268,6 +276,11 @@ export function ModulesPage() {
     ? selectedReadinessTargetKey
     : readinessTargets[0]?.key || "";
 
+  const personalRevisionQueue = useMemo(
+    () => (isStudent ? buildPersonalRevisionQueue(state, courseId) : []),
+    [isStudent, state, courseId]
+  );
+
   const isSearching = searchQuery.trim().length > 0;
   const activeTab =
     !isStudent && (moduleFilterPreset === "saved" || moduleFilterPreset === "recent")
@@ -457,14 +470,31 @@ export function ModulesPage() {
       });
     }
 
+    if (isStudent) {
+      const studentThreads = getClarificationThreads(state, courseId, { role: "student" });
+      for (const t of studentThreads) {
+        if (!t.latestProfessorResponse) continue;
+        items.push({
+          id: `clr-resp-${t.latestProfessorResponse.id}`,
+          kind: "clarification",
+          whatChanged: "Professor response",
+          title: `Your professor responded to your question about ${t.title}`,
+          detail: t.latestProfessorResponse.content.slice(0, 140),
+          author: t.latestProfessorResponse.authorId || activeCourse?.instructor || "Prof. Sharma",
+          note: "",
+          date: t.latestProfessorResponse.createdAt,
+          resource: t.resource || null,
+          threadId: t.id,
+        });
+      }
+    }
+
     return items.filter((item) => !state.dismissedChangelogIds.includes(item.id));
   }, [
-    state.factChanges,
-    state.facts,
-    state.factLinks,
-    state.dismissedChangelogIds,
-    courseResources,
+    state,
     courseId,
+    isStudent,
+    courseResources,
     activeCourse?.instructor,
   ]);
 
@@ -589,6 +619,8 @@ export function ModulesPage() {
 
   const renderResourceItem = (res, showModuleContext = false, nested = false) => {
     const mod = moduleMap.get(res.moduleId);
+    const delta = isStudent ? getResourceRevisionDelta(res, state) : null;
+    const hasClarification = getPublishedClarificationsForResource(state, res.id).length > 0;
     return (
       <ResourceRow
         key={res.id}
@@ -603,6 +635,8 @@ export function ModulesPage() {
         linkedFacts={getLinkedFactsForEntity("resource", res.id)}
         isBookmarked={state.bookmarkedResourceIds.includes(res.id)}
         isCompleted={state.completedResourceIds.includes(res.id)}
+        needsRevisionReview={Boolean(delta?.needsTargetedReview)}
+        hasPublishedClarification={hasClarification}
         onOpen={(r) => {
           if (isStudent) recordAccess(r.id, "open");
           setPassportResource(r);
@@ -639,11 +673,11 @@ export function ModulesPage() {
   const semesterShort = (activeCourse?.semester || "Semester IV").split("·")[0].trim();
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {/* Compact Course Breadcrumb + Title Header */}
-      <div className="space-y-2">
+      <div className="space-y-1.5">
         <div className="flex items-center justify-between gap-2">
-          <div className="flex min-w-0 items-center gap-1.5 text-[13px] text-[var(--muted)]">
+          <div className="flex min-w-0 items-center gap-1.5 text-[12.5px] text-[var(--muted)]">
             <span className="hidden sm:inline">My courses</span>
             <span className="hidden sm:inline" aria-hidden="true">/</span>
             <span className="font-medium text-[var(--ink)]">{activeCourse?.code}</span>
@@ -651,17 +685,17 @@ export function ModulesPage() {
             <span className="truncate">{isStudent ? "Modules" : "Publishing studio"}</span>
           </div>
 
-          <span className="inline-flex shrink-0 items-center rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-muted)] px-2.5 py-1 text-[13px] font-medium text-[var(--muted)]">
+          <span className="inline-flex shrink-0 items-center rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] px-2 py-0.5 text-[12px] font-medium text-[var(--muted)]">
             Week 14 of 15
           </span>
         </div>
 
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className="text-[28px] sm:text-[32px] font-semibold leading-tight tracking-[-0.02em] text-[var(--ink)]">
+            <h1 className="text-[24px] sm:text-[26px] font-semibold leading-tight tracking-[-0.02em] text-[var(--ink)]">
               {activeCourse?.title}
             </h1>
-            <p className="mt-1 text-sm text-[var(--muted)] tabular-nums">
+            <p className="mt-0.5 text-[13px] text-[var(--muted)] tabular-nums">
               {activeCourse?.instructor} · {semesterShort} · {courseModules.length}{" "}
               {courseModules.length === 1 ? "module" : "modules"} · {courseResources.length}{" "}
               {courseResources.length === 1 ? "material" : "materials"}
@@ -1031,6 +1065,71 @@ export function ModulesPage() {
               {/* Search / Filtered Results OR Unified Compact Module List */}
               {showListInsteadOfAccordions ? (
                 <div className="space-y-4">
+                  {activeTab === "whatsNew" && !isSearching && personalRevisionQueue.length > 0 && (
+                    <section className="space-y-2.5" aria-label="Personal revision queue">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h3 className="text-[14px] font-semibold text-[var(--ink)]">
+                          Needs review ({personalRevisionQueue.length})
+                        </h3>
+                        <span className="text-[12px] text-[var(--muted)]">
+                          Targeted updates, clarifications, and flagged materials for review
+                        </span>
+                      </div>
+                      <div className="divide-y divide-[var(--border)] overflow-hidden rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)]">
+                        {personalRevisionQueue.map((item) => (
+                          <div
+                            key={item.id}
+                            className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-start sm:justify-between"
+                          >
+                            <div className="min-w-0 space-y-1">
+                              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px] font-semibold">
+                                <span
+                                  className={cn(
+                                    "rounded-[var(--radius-sm)] px-1.5 py-0.5",
+                                    item.required
+                                      ? "bg-[var(--correction-bg)] text-[var(--correction)]"
+                                      : "bg-[var(--selected)] text-[var(--primary)]"
+                                  )}
+                                >
+                                  {item.kindLabel}
+                                </span>
+                                <span className="text-[var(--muted)]">
+                                  Week {String(item.module.number).padStart(2, "0")} · ~{item.estimatedMinutes} min
+                                </span>
+                              </div>
+                              <p className="text-sm font-semibold text-[var(--ink)]">{item.title}</p>
+                              <p className="text-[13px] text-[var(--ink)]">{item.detail}</p>
+                              {item.changedSections?.length > 0 && (
+                                <p className="text-[12px] text-[var(--muted)]">
+                                  Focus: {item.changedSections.join(", ")}
+                                </p>
+                              )}
+                            </div>
+                            <div className="flex shrink-0 items-center gap-2">
+                              <Button
+                                size="xs"
+                                variant="primary"
+                                onClick={() => {
+                                  if (isStudent) recordAccess(item.resource.id, "open");
+                                  setPassportResource(item.resource);
+                                }}
+                              >
+                                Review now
+                              </Button>
+                              <button
+                                type="button"
+                                onClick={() => dismissRevisionItem(item.id)}
+                                className="text-[12px] font-medium text-[var(--muted)] hover:text-[var(--ink)] hover:underline cursor-pointer px-1.5 py-1"
+                              >
+                                Dismiss
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </section>
+                  )}
+
                   {activeTab === "whatsNew" && !isSearching && changelogItems.length > 0 && (
                     <section className="space-y-2.5">
                       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1072,7 +1171,21 @@ export function ModulesPage() {
                               )}
                             </div>
                             <div className="flex shrink-0 items-center gap-2">
-                              {item.resource && (
+                              {item.threadId && (
+                                <Button
+                                  size="xs"
+                                  variant="primary"
+                                  onClick={() => {
+                                    markClarificationThreadRead(item.threadId);
+                                    navigate("/clarifications", {
+                                      state: { threadId: item.threadId },
+                                    });
+                                  }}
+                                >
+                                  View response
+                                </Button>
+                              )}
+                              {item.resource && !item.threadId && (
                                 <Button
                                   size="xs"
                                   variant="outline"
@@ -1099,7 +1212,11 @@ export function ModulesPage() {
                   )}
 
                   {filteredResources.length === 0 &&
-                  !(activeTab === "whatsNew" && !isSearching && changelogItems.length > 0) ? (
+                  !(
+                    activeTab === "whatsNew" &&
+                    !isSearching &&
+                    (changelogItems.length > 0 || personalRevisionQueue.length > 0)
+                  ) ? (
                     <EmptyState
                       title={
                         activeTab === "saved"
@@ -1189,9 +1306,10 @@ export function ModulesPage() {
                   )}
                 </div>
               ) : (
-                <div className="space-y-3 sm:space-y-3.5">
+                <div className="space-y-2">
                   {courseModules.map((mod, idx) => {
                     const isExpanded = expandedModuleIds.has(mod.id);
+                    const isCurrentWeek = mod.number === 14;
                     const modResources = courseResources
                       .filter((r) => r.moduleId === mod.id)
                       .sort((a, b) => (a.order || 0) - (b.order || 0));
@@ -1211,18 +1329,20 @@ export function ModulesPage() {
                           moduleRefs.current[mod.id] = el;
                         }}
                         className={cn(
-                          "scroll-mt-20 rounded-[12px] border bg-[var(--surface)] transition-colors duration-[180ms]",
+                          "scroll-mt-20 rounded-[var(--radius-md)] border bg-[var(--surface)] transition-colors duration-[180ms]",
                           isExpanded
-                            ? "border-[var(--powder)] shadow-[0_1px_4px_rgba(47,59,75,0.05)]"
+                            ? "border-[var(--border-control)]/70"
+                            : isCurrentWeek
+                            ? "border-[var(--primary)]/40"
                             : "border-[var(--border)]"
                         )}
                       >
                         <div
                           className={cn(
-                            "flex flex-col gap-2.5 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:py-4 transition-colors duration-[180ms]",
+                            "flex flex-col gap-2 px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:px-4 sm:py-3 transition-colors duration-[180ms]",
                             isExpanded
-                              ? "rounded-t-[11px] border-b border-[var(--powder)]/80 bg-[var(--mist)]"
-                              : "rounded-[11px] hover:bg-[var(--surface-expanded)]"
+                              ? "rounded-t-[7px] border-b border-[var(--border)] bg-[var(--mist)]/75"
+                              : "rounded-[7px] hover:bg-[var(--canvas)]"
                           )}
                         >
                           <button
@@ -1231,15 +1351,15 @@ export function ModulesPage() {
                             aria-expanded={isExpanded}
                             aria-controls={panelId}
                             onClick={() => toggleModuleExpand(mod.id)}
-                            className="flex w-full min-w-0 items-center justify-between gap-3.5 text-left cursor-pointer min-h-[44px] sm:w-auto sm:flex-1"
+                            className="flex w-full min-w-0 items-center justify-between gap-3 text-left cursor-pointer min-h-[40px] sm:w-auto sm:flex-1"
                           >
-                            <div className="flex min-w-0 flex-1 items-center gap-3.5">
+                            <div className="flex min-w-0 flex-1 items-center gap-3">
                               <span
                                 className={cn(
-                                  "inline-flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-[8px] border text-[13px] sm:text-[14px] font-semibold tabular-nums transition-colors duration-[180ms]",
-                                  isExpanded
+                                  "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px] border text-[12px] font-semibold tabular-nums transition-colors duration-[180ms]",
+                                  isExpanded || isCurrentWeek
                                     ? "border-[var(--primary)] bg-[var(--primary)] text-[var(--on-primary)]"
-                                    : "border-[var(--border)] bg-[var(--surface-muted)] text-[var(--primary)]"
+                                    : "border-[var(--border)] bg-[var(--canvas)] text-[var(--primary)]"
                                 )}
                               >
                                 {String(mod.number).padStart(2, "0")}
@@ -1247,16 +1367,16 @@ export function ModulesPage() {
 
                               <div className="min-w-0 flex-1">
                                 <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                                  <span className="text-[16px] sm:text-[17px] font-semibold leading-snug text-[var(--ink)]">
+                                  <span className="text-[15px] font-semibold leading-snug text-[var(--ink)]">
                                     {mod.title}
                                   </span>
                                   {mod.status === "draft" && (
-                                    <span className="rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface)] px-1.5 py-0.5 text-[12px] font-semibold text-[var(--muted)]">
+                                    <span className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--muted)]">
                                       Draft
                                     </span>
                                   )}
                                 </div>
-                                <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px] sm:text-[14px] leading-snug text-[var(--muted)] tabular-nums">
+                                <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12.5px] leading-snug text-[var(--muted)] tabular-nums">
                                   <span>
                                     {modResources.length}{" "}
                                     {modResources.length === 1 ? "material" : "materials"}
@@ -1289,7 +1409,7 @@ export function ModulesPage() {
                                       </span>
                                     </>
                                   )}
-                                  {mod.number === 14 && (
+                                  {isCurrentWeek && (
                                     <>
                                       <span className="sm:hidden" aria-hidden="true">·</span>
                                       <span className="font-semibold text-[var(--primary)] sm:hidden">
@@ -1308,30 +1428,30 @@ export function ModulesPage() {
                                         ? "var(--success)"
                                         : "var(--primary)"
                                     }
-                                    heightClass="mt-1.5 h-1 max-w-[180px]"
-                                    className={isExpanded ? "bg-[var(--powder)]/55" : undefined}
+                                    heightClass="mt-1 h-1 max-w-[160px]"
+                                    className={isExpanded ? "bg-[var(--border)]" : undefined}
                                   />
                                 )}
                               </div>
                             </div>
 
                             {/* Contextual Right Status (sm+) + Chevron */}
-                            <div className="flex shrink-0 items-center gap-2.5 sm:gap-3">
+                            <div className="flex shrink-0 items-center gap-2.5">
                               {correctionCount > 0 && (
-                                <span className="hidden sm:inline text-[13px] font-medium text-[var(--correction)] tabular-nums">
+                                <span className="hidden sm:inline text-[12px] font-medium text-[var(--correction)] tabular-nums">
                                   {correctionCount}{" "}
                                   {correctionCount === 1 ? "correction" : "corrections"}
                                 </span>
                               )}
-                              {mod.number === 14 && (
-                                <span className="hidden sm:inline text-[13px] font-semibold text-[var(--primary)]">
+                              {isCurrentWeek && (
+                                <span className="hidden sm:inline rounded-[4px] bg-[var(--mist)] px-2 py-0.5 text-[11.5px] font-semibold text-[var(--primary)]">
                                   Current week
                                 </span>
                               )}
                               <ChevronDown
                                 className={cn(
-                                  "h-4 w-4 text-[var(--ink)] transition-transform duration-[180ms]",
-                                  isExpanded && "rotate-180"
+                                  "h-4 w-4 text-[var(--muted)] transition-transform duration-[180ms]",
+                                  isExpanded && "rotate-180 text-[var(--ink)]"
                                 )}
                                 aria-hidden="true"
                               />
@@ -1736,6 +1856,8 @@ export function ModulesPage() {
         factChanges={state.factChanges}
         announcements={publishedCourseAnnouncements}
         onOpenResource={(r) => setPassportResource(r)}
+        onCorrectFact={(r) => setCorrectionResource(r)}
+        onReplaceFile={(r) => setReplaceResource(r)}
       />
 
       {/* Professor Create/Edit Module Modal */}

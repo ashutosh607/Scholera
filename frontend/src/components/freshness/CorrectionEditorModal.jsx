@@ -295,7 +295,7 @@ function EditDraftFactForm({ resource, fact, linkPage, onClose }) {
   );
 }
 
-function CorrectionEditorBody({ resource, onClose }) {
+function CorrectionEditorBody({ resource, onClose, onPublished }) {
   const {
     getLinkedFactsForEntity,
     calculateFactImpact,
@@ -401,6 +401,7 @@ function CorrectionEditorBody({ resource, onClose }) {
         });
         setSubmitting(false);
         setSuccessInfo(res);
+        onPublished?.(res);
       } catch (err) {
         setSubmitting(false);
         setError(err.message || "Failed to publish correction.");
@@ -690,7 +691,7 @@ function CorrectionEditorBody({ resource, onClose }) {
   );
 }
 
-export function CorrectionEditorModal({ open, onClose, resource }) {
+export function CorrectionEditorModal({ open, onClose, resource, onPublished }) {
   const { getLinkedFactsForEntity } = useCourseFlow();
   const hasLinkedFact = resource ? getLinkedFactsForEntity("resource", resource.id).length > 0 : false;
   const title = !resource
@@ -713,6 +714,7 @@ export function CorrectionEditorModal({ open, onClose, resource }) {
         key={`${resource?.id || "none"}-${hasLinkedFact}-${open}`}
         resource={resource}
         onClose={onClose}
+        onPublished={onPublished}
       />
     </Modal>
   );

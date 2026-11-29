@@ -244,6 +244,39 @@ export function DesignRationalePage() {
           </li>
         </ol>
       </section>
+
+      {/* 8. Academic Learning Repair System */}
+      <section className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3">
+        <h2 className="text-[19px] font-semibold tracking-tight text-[var(--ink)]">
+          8. Academic Learning Repair System &amp; Evidence Scope
+        </h2>
+        <p className="text-sm leading-relaxed text-[var(--muted)]">
+          The Academic Learning Repair extension closes the loop between material updates, student confusion, targeted instructor clarification, and focused review without adding separate analytics routes or grading pressure.
+        </p>
+        <ul className="list-disc pl-5 space-y-1.5 text-sm text-[var(--ink)]">
+          <li>
+            <strong>Revision Delta (Targeted Change Review):</strong> Replaces opaque re-uploads with structured change types, format-aware section/page/timestamp anchors, and cumulative multi-version summaries (e.g., v1 → v3) while keeping original completion history separate from targeted revision review. Grounded in cognitive load reduction (Sweller, 1988,{" "}
+            <code className="rounded bg-[var(--surface-muted)] px-1 py-0.5 text-[13px]">10.1207/s15516709cog1202_4</code>).
+          </li>
+          <li>
+            <strong>Private Student Learning Repair Loop:</strong> Inside Resource Details, students can optionally mark understanding (<em>I understand it</em>, <em>I need to review it</em>, or <em>I need clarification</em>) and send contextual clarification requests that remain private to course instructors.
+          </li>
+          <li>
+            <strong>Professor Clarification Workspace:</strong> Deterministically groups difficulty reports by resource, version, normalized section, and category, separating unique student counts from total requests. Professors inspect, curate, publish version-aware clarifications (with optional 1-question ungraded self-checks), or reuse Freshness Layer corrections and file replacements. Informed by formative feedback research (Hattie &amp; Timperley, 2007,{" "}
+            <code className="rounded bg-[var(--surface-muted)] px-1 py-0.5 text-[13px]">10.3102/003465430298487</code>).
+          </li>
+          <li>
+            <strong>Personal Revision Queue &amp; Time-Budget Study Mode:</strong> Surfaces deduplicated review tasks inside <em>What&apos;s new</em> and supports 15 / 25 / 45-minute prioritized preparation sessions inside Prep Packs, supporting self-regulated pacing (Zimmerman, 2002,{" "}
+            <code className="rounded bg-[var(--surface-muted)] px-1 py-0.5 text-[13px]">10.1207/s15430421tip4102_2</code>).
+          </li>
+          <li>
+            <strong>Dedicated Clarifications Workspace (<code className="rounded bg-[var(--surface-muted)] px-1 py-0.5 text-[13px]">/clarifications</code>):</strong> Placed directly below Announcements in course navigation, giving students one place to submit general or resource-specific questions, track <em>Awaiting response</em> / <em>Answered</em> / <em>Resolved</em> states, ask follow-ups, and browse course-wide <em>Shared explanations</em> without searching individual modules — while giving professors a structured 200–300 student inbox with deterministic grouping, Freshness Layer / Revision Delta resolution links, and independent student resolution tracking.
+          </li>
+          <li>
+            <strong>Honest prototype limits:</strong> Cohort counts, difficulty submissions, and follow-up tallies operate locally in browser storage (<code className="rounded bg-[var(--surface-muted)] px-1 py-0.5 text-[13px]">scholera_courseflow_v1</code>) without backend authentication, server-side course permissions, or empirical mastery testing. Production deployment requires authenticated student/instructor accounts and server-enforced course isolation.
+          </li>
+        </ul>
+      </section>
     </div>
   );
 }

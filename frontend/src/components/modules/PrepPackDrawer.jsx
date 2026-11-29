@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { ArrowRight, CheckCircle2, Circle, Clock } from "lucide-react";
 import { Drawer } from "@/components/common/Drawer";
 import { FileTile } from "@/components/common/FileTile";
@@ -6,6 +7,7 @@ import { FreshnessNotice } from "@/components/freshness/FreshnessNotice";
 import { Button } from "@/components/ui/button";
 import { useCourseFlow } from "@/store/useCourseFlow";
 import { getPrepPackProgressSummary } from "@/utils/progress";
+import { buildTimeBudgetStudyPlan, getPublishedClarificationsForResource } from "@/utils/learningRepair";
 import { formatFactDate } from "@/utils/format";
 
 export function PrepPackDrawer({
@@ -16,6 +18,8 @@ export function PrepPackDrawer({
   onEditPrepPack,
 }) {
   const { state, getLinkedFactsForEntity, toggleComplete } = useCourseFlow();
+  const [studyPlannerOpen, setStudyPlannerOpen] = useState(false);
+  const [budgetMinutes, setBudgetMinutes] = useState(25);
 
   if (!prepPack) return null;
 
@@ -30,6 +34,12 @@ export function PrepPackDrawer({
   const linkedFacts = getLinkedFactsForEntity("prepPack", prepPack.id).filter(
     (item) => item.fact.id !== prepPack.prepFactId
   );
+  const studyPlan = buildTimeBudgetStudyPlan({
+    resources: [...requiredResources, ...optionalResources],
+    requiredResourceIds: prepPack.requiredResourceIds || [],
+    budgetMinutes,
+    state,
+  });
 
   const renderItem = (res) => {
     const isCompleted = state.completedResourceIds.includes(res.id);
@@ -80,6 +90,11 @@ export function PrepPackDrawer({
                   latestChange={resFacts[0].latestChange}
                 />
               </div>
+            )}
+            {getPublishedClarificationsForResource(state, res.id).length > 0 && (
+              <p className="mt-1 text-[12px] font-medium text-[var(--primary)]">
+                A professor&apos;s explanation is available for this reading.
+              </p>
             )}
           </div>
         </div>
@@ -136,21 +151,91 @@ export function PrepPackDrawer({
           <p className="mt-2 text-[13px] text-[var(--muted)]">
             A preparation pack selects key materials for a specific class. Visit the linked module for the complete topic collection and extra references.
           </p>
-          <div className="mt-3 flex flex-wrap items-center gap-4 text-[13px] text-[var(--muted)]">
-            <span className="inline-flex items-center gap-1">
-              <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{prepPack.estimatedMinutes} min estimated preparation</span>
-            </span>
-            {prepFact && (
-              <span>
-                Prep target:{" "}
-                <strong className="text-[var(--ink)] tabular-nums">
-                  {formatFactDate(prepFact.value)}
-                </strong>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-[13px] text-[var(--muted)]">
+            <div className="flex flex-wrap items-center gap-4">
+              <span className="inline-flex items-center gap-1">
+                <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{prepPack.estimatedMinutes} min estimated preparation</span>
               </span>
+              {prepFact && (
+                <span>
+                  Prep target:{" "}
+                  <strong className="text-[var(--ink)] tabular-nums">
+                    {formatFactDate(prepFact.value)}
+                  </strong>
+                </span>
+              )}
+            </div>
+            {state.role === "student" && (
+              <Button
+                variant="outline"
+                size="xs"
+                onClick={() => setStudyPlannerOpen((prev) => !prev)}
+                aria-expanded={studyPlannerOpen}
+              >
+                {studyPlannerOpen ? "Hide study session plan" : "Plan a study session"}
+              </Button>
             )}
           </div>
         </div>
+
+        {state.role === "student" && studyPlannerOpen && (
+          <div className="rounded-[var(--radius-md)] border border-[var(--primary)]/30 bg-[var(--selected)] p-3.5 text-sm space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="font-semibold text-[var(--ink)]">Time-budget study plan</p>
+              <div className="flex items-center gap-1.5">
+                {[15, 25, 45].map((mins) => (
+                  <Button
+                    key={mins}
+                    variant={budgetMinutes === mins ? "primary" : "outline"}
+                    size="xs"
+                    onClick={() => setBudgetMinutes(mins)}
+                  >
+                    {mins} min
+                  </Button>
+                ))}
+              </div>
+            </div>
+            {studyPlan.allDone ? (
+              <p className="text-[13px] text-[var(--success)] font-medium">
+                You have completed all required and updated materials in this preparation pack.
+              </p>
+            ) : (
+              <>
+                <p className="text-[12px] text-[var(--muted)]">
+                  Prioritizing required items and revision updates ({studyPlan.usedMinutes} min planned within {studyPlan.budgetMinutes} min):
+                </p>
+                <ul className="space-y-1.5">
+                  {studyPlan.selected.map((entry) => (
+                    <li
+                      key={entry.resource.id}
+                      className="flex items-center justify-between gap-2 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5 text-[13px]"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onClose();
+                          onOpenResource(entry.resource);
+                        }}
+                        className="text-left font-medium text-[var(--link)] hover:underline cursor-pointer"
+                      >
+                        {entry.resource.title}
+                      </button>
+                      <span className="shrink-0 text-[12px] text-[var(--muted)] tabular-nums">
+                        {entry.modeLabel} · ~{entry.minutes} min
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                {studyPlan.deferred.length > 0 && (
+                  <p className="text-[12px] text-[var(--muted)]">
+                    Remaining for next session: {studyPlan.deferred.map((d) => d.resource.title).join(", ")}
+                  </p>
+                )}
+              </>
+            )}
+          </div>
+        )}
 
         {linkedFacts.map((item) => (
           <FreshnessNotice

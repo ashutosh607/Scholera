@@ -60,7 +60,7 @@
       "detail": ""
     },
     {
-      "label": "Uploaded .docx and .ipynb automatically appear inside Documents and Code sections",
+      "label": "Uploaded .docx and .ipynb automatically appear inside Documents and Code sections with upload date and time",
       "pass": true,
       "detail": ""
     },

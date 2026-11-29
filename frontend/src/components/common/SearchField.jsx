@@ -40,7 +40,7 @@ export function SearchField({
         {label}
       </label>
       <Search
-        className="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-[var(--muted)]"
+        className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--muted)]"
         strokeWidth={1.85}
         aria-hidden="true"
       />
@@ -51,7 +51,7 @@ export function SearchField({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="h-11 w-full rounded-[var(--radius-md)] border border-[var(--border-control)] bg-[var(--surface)] pl-10 pr-14 text-[16px] sm:text-[15px] text-[var(--ink)] placeholder:text-[var(--muted)] transition-colors duration-120 hover:border-[var(--ink)]/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] [&::-webkit-search-cancel-button]:hidden"
+        className="h-11 sm:h-9 w-full rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] pl-9 pr-14 text-[16px] sm:text-[13.5px] text-[var(--ink)] placeholder:text-[var(--muted)] transition-colors duration-120 hover:border-[var(--border-control)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] [&::-webkit-search-cancel-button]:hidden"
       />
       <div className="absolute right-2 top-1/2 flex -translate-y-1/2 items-center gap-1.5">
         {value ? (

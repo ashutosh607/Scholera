@@ -30,6 +30,8 @@ import {
   getResourcePurposeLabel,
 } from "@/utils/format";
 import { getCourseStudents, getResourceStudyState } from "@/utils/progress";
+import { getResourceRevisionDelta } from "@/utils/learningRepair";
+import { ResourceLearningRepairPanel } from "./ResourceLearningRepairPanel";
 
 function ResourcePassportBody({
   resource,
@@ -49,6 +51,7 @@ function ResourcePassportBody({
     toggleComplete,
     recordAccess,
     acknowledgeCorrection,
+    markRevisionReviewed,
   } = useCourseFlow();
 
   const [previewUrl, setPreviewUrl] = useState(null);
@@ -68,10 +71,13 @@ function ResourcePassportBody({
   const linkedFacts = getLinkedFactsForEntity("resource", resource.id);
   const { staleFacts, staleFileVersion } = getStaleAccessInfo(resource.id);
 
+  const mod = state.modules.find((m) => m.id === resource.moduleId) || null;
   const isBookmarked = state.bookmarkedResourceIds.includes(resource.id);
   const isCompleted = state.completedResourceIds.includes(resource.id);
   const demoStudent = getCourseStudents(state, resource.courseId)[0];
   const studyState = getResourceStudyState(resource, demoStudent);
+  const revisionDelta = getResourceRevisionDelta(resource, state);
+  const [deltaExpanded, setDeltaExpanded] = useState(true);
 
   const relatedAnnouncement = state.announcements.find(
     (a) =>
@@ -198,11 +204,11 @@ function ResourcePassportBody({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {studyState.updatedSinceCompletion && (
+            {studyState.updatedSinceCompletion && !revisionDelta.hasReviewedLatest && (
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => toggleComplete(resource.id, true)}
+                onClick={() => markRevisionReviewed(resource.id)}
               >
                 <CheckCircle2 className="h-4 w-4 text-[var(--success)]" aria-hidden="true" />
                 <span>Mark v{resource.version} reviewed</span>
@@ -321,8 +327,16 @@ function ResourcePassportBody({
               )}
             </div>
             {studyState.updatedSinceCompletion && (
-              <span className="font-medium text-[var(--correction)]">
-                Updated since you completed this material (v{studyState.completedVersion} → v{resource.version})
+              <span
+                className={
+                  revisionDelta.hasReviewedLatest
+                    ? "font-medium text-[var(--success)]"
+                    : "font-medium text-[var(--correction)]"
+                }
+              >
+                {revisionDelta.hasReviewedLatest
+                  ? `Revision v${resource.version} reviewed`
+                  : `Updated since you completed this material (v${studyState.completedVersion} → v${resource.version})`}
               </span>
             )}
           </div>
@@ -352,23 +366,106 @@ function ResourcePassportBody({
           );
         })}
 
-        {/* Version update notice if file was replaced */}
-        {resource.version > 1 && (
-          <div className="rounded-[var(--radius-md)] border border-[var(--success)]/25 bg-[var(--success-bg)] p-3.5 text-sm">
-            <div className="flex items-center justify-between gap-2 font-semibold text-[var(--success)]">
+        {/* Version update & Revision Delta notice if file was replaced */}
+        {(resource.version > 1 || revisionDelta.hasCumulativeDelta) && (
+          <div className="rounded-[var(--radius-md)] border border-[var(--success)]/25 bg-[var(--success-bg)] p-3.5 text-sm space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 font-semibold text-[var(--success)]">
               <span className="flex items-center gap-1.5">
                 <History className="h-4 w-4" aria-hidden="true" />
-                <span>Updated file · Version {resource.version}</span>
+                <span>
+                  {revisionDelta.hasCumulativeDelta
+                    ? `Updated since v${revisionDelta.completedVersion} · Now Version ${resource.version}`
+                    : `Updated file · Version ${resource.version}`}
+                </span>
               </span>
               <span className="text-[13px] font-normal text-[var(--muted)] tabular-nums">
                 {formatDateTime(resource.updatedAt)}
               </span>
             </div>
-            {resource.versionNote && (
-              <p className="mt-1 text-sm text-[var(--ink)]">{resource.versionNote}</p>
+
+            {revisionDelta.summaryLines.length > 0 ? (
+              <div className="space-y-1">
+                {revisionDelta.summaryLines.map((line) => (
+                  <p key={line.version} className="text-sm text-[var(--ink)]">
+                    <strong className="font-semibold">v{line.version}:</strong> {line.summary}
+                  </p>
+                ))}
+              </div>
+            ) : (
+              resource.versionNote && <p className="text-sm text-[var(--ink)]">{resource.versionNote}</p>
             )}
+
+            {(revisionDelta.changedSections.length > 0 ||
+              revisionDelta.reviewInstructions ||
+              revisionDelta.hasCumulativeDelta) && (
+              <div className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] p-3 space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setDeltaExpanded((prev) => !prev)}
+                    className="text-[13px] font-semibold text-[var(--primary)] hover:underline cursor-pointer"
+                    aria-expanded={deltaExpanded}
+                  >
+                    {deltaExpanded ? "Hide changed sections" : "Review changed sections"}
+                  </button>
+                  {revisionDelta.estimatedReviewMinutes > 0 && (
+                    <span className="text-[12px] text-[var(--muted)] tabular-nums">
+                      ~{revisionDelta.estimatedReviewMinutes} min targeted review
+                    </span>
+                  )}
+                </div>
+
+                {deltaExpanded && (
+                  <div className="space-y-2">
+                    {revisionDelta.changedSections.length > 0 && (
+                      <div>
+                        <span className="sr-only">Changed areas: </span>
+                        <div className="flex flex-wrap gap-1.5">
+                          {revisionDelta.changedSections.map((sec) => (
+                            <span
+                              key={sec}
+                              className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-muted)] px-2 py-0.5 text-[12px] font-medium text-[var(--ink)]"
+                            >
+                              {sec}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    {revisionDelta.reviewInstructions && (
+                      <p className="text-[13px] text-[var(--ink)]">
+                        <strong className="font-medium">Focus:</strong>{" "}
+                        {revisionDelta.reviewInstructions}
+                      </p>
+                    )}
+                    {state.role === "student" && revisionDelta.hasCumulativeDelta && (
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                        {revisionDelta.hasReviewedLatest ? (
+                          <span className="inline-flex items-center gap-1 text-[13px] font-medium text-[var(--success)]">
+                            <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                            <span>
+                              Revision reviewed (completion from v{revisionDelta.completedVersion} preserved)
+                            </span>
+                          </span>
+                        ) : (
+                          <Button
+                            variant="primary"
+                            size="xs"
+                            onClick={() => markRevisionReviewed(resource.id)}
+                          >
+                            <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Mark revision reviewed</span>
+                          </Button>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+
             {staleFileVersion && (
-              <p className="mt-1.5 text-[13px] font-medium text-[var(--correction)]">
+              <p className="text-[13px] font-medium text-[var(--correction)]">
                 You previously opened Version {staleFileVersion.previousVersion}. Please use Version{" "}
                 {staleFileVersion.currentVersion} below.
               </p>
@@ -452,6 +549,8 @@ function ResourcePassportBody({
             This demo does not bundle full MP4 recordings. You can read or download the text transcript above.
           </div>
         )}
+
+        <ResourceLearningRepairPanel resource={resource} mod={mod} />
 
         {/* On-demand preview area */}
         {previewLoaded && previewUrl && (

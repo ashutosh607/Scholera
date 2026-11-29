@@ -1,0 +1,6824 @@
+{
+  "baseline": "ad5864db5af242b003a904c61e9e1746ba76087b",
+  "browser": {
+    "Browser": "Chrome/158.0.8127.88",
+    "File-Path-Style": "windows",
+    "Protocol-Version": "1.3",
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "V8-Version": "15.8.62.31",
+    "WebKit-Version": "537.36 (@0cefb18236a23db1ebb6b2bc040fbbaf8cbe759e)",
+    "webSocketDebuggerUrl": "ws://127.0.0.1:9247/devtools/browser/e6f8990c-b5e2-4886-a784-75b126ac110d"
+  },
+  "results": [
+    {
+      "label": "No horizontal overflow Student modules 320",
+      "pass": true,
+      "detail": {
+        "label": "Student modules 320",
+        "width": 320,
+        "scrollWidth": 320,
+        "headings": [
+          {
+            "tag": "H1",
+            "text": "Data Structures & Algorithms"
+          },
+          {
+            "tag": "H2",
+            "text": "Graph Algorithms"
+          },
+          {
+            "tag": "H2",
+            "text": "Course content"
+          },
+          {
+            "tag": "H3",
+            "text": "Learning materials"
+          }
+        ],
+        "unnamed": [],
+        "smallTargets": [
+          {
+            "name": "Jump to Week 14",
+            "tag": "BUTTON",
+            "width": 101.984375,
+            "height": 20.140625
+          },
+          {
+            "name": "Expand all",
+            "tag": "BUTTON",
+            "width": 61.546875,
+            "height": 20.140625
+          }
+        ],
+        "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+        "loadedManrope": true,
+        "tokens": [
+          [
+            "--powder",
+            "#b3cce0"
+          ],
+          [
+            "--ink",
+            "#2f3b4b"
+          ],
+          [
+            "--canvas",
+            "#f4f4f4"
+          ],
+          [
+            "--mist",
+            "#ddebf7"
+          ]
+        ]
+      }
+    },
+    {
+      "label": "No horizontal overflow Student modules 360",
+      "pass": true,
+      "detail": {
+        "label": "Student modules 360",
+        "width": 360,
+        "scrollWidth": 360,
+        "headings": [
+          {
+            "tag": "H1",
+            "text": "Data Structures & Algorithms"
+          },
+          {
+            "tag": "H2",
+            "text": "Graph Algorithms"
+          },
+          {
+            "tag": "H2",
+            "text": "Course content"
+          },
+          {
+            "tag": "H3",
+            "text": "Learning materials"
+          }
+        ],
+        "unnamed": [],
+        "smallTargets": [
+          {
+            "name": "Jump to Week 14",
+            "tag": "BUTTON",
+            "width": 101.984375,
+            "height": 20.140625
+          },
+          {
+            "name": "Expand all",
+            "tag": "BUTTON",
+            "width": 61.546875,
+            "height": 20.140625
+          }
+        ],
+        "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+        "loadedManrope": true,
+        "tokens": [
+          [
+            "--powder",
+            "#b3cce0"
+          ],
+          [
+            "--ink",
+            "#2f3b4b"
+          ],
+          [
+            "--canvas",
+            "#f4f4f4"
+          ],
+          [
+            "--mist",
+            "#ddebf7"
+          ]
+        ]
+      }
+    },
+    {
+      "label": "No horizontal overflow Student modules 390",
+      "pass": true,
+      "detail": {
+        "label": "Student modules 390",
+        "width": 390,
+        "scrollWidth": 390,
+        "headings": [
+          {
+            "tag": "H1",
+            "text": "Data Structures & Algorithms"
+          },
+          {
+            "tag": "H2",
+            "text": "Graph Algorithms"
+          },
+          {
+            "tag": "H2",
+            "text": "Course content"
+          },
+          {
+            "tag": "H3",
+            "text": "Learning materials"
+          }
+        ],
+        "unnamed": [],
+        "smallTargets": [
+          {
+            "name": "Jump to Week 14",
+            "tag": "BUTTON",
+            "width": 101.984375,
+            "height": 20.140625
+          },
+          {
+            "name": "Expand all",
+            "tag": "BUTTON",
+            "width": 61.546875,
+            "height": 20.140625
+          }
+        ],
+        "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+        "loadedManrope": true,
+        "tokens": [
+          [
+            "--powder",
+            "#b3cce0"
+          ],
+          [
+            "--ink",
+            "#2f3b4b"
+          ],
+          [
+            "--canvas",
+            "#f4f4f4"
+          ],
+          [
+            "--mist",
+            "#ddebf7"
+          ]
+        ]
+      }
+    },
+    {
+      "label": "No horizontal overflow Student modules 430",
+      "pass": true,
+      "detail": {
+        "label": "Student modules 430",
+        "width": 430,
+        "scrollWidth": 430,
+        "headings": [
+          {
+            "tag": "H1",
+            "text": "Data Structures & Algorithms"
+          },
+          {
+            "tag": "H2",
+            "text": "Graph Algorithms"
+          },
+          {
+            "tag": "H2",
+            "text": "Course content"
+          },
+          {
+            "tag": "H3",
+            "text": "Learning materials"
+          }
+        ],
+        "unnamed": [],
+        "smallTargets": [
+          {
+            "name": "Jump to Week 14",
+            "tag": "BUTTON",
+            "width": 101.984375,
+            "height": 20.140625
+          },
+          {
+            "name": "Expand all",
+            "tag": "BUTTON",
+            "width": 61.546875,
+            "height": 20.140625
+          }
+        ],
+        "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+        "loadedManrope": true,
+        "tokens": [
+          [
+            "--powder",
+            "#b3cce0"
+          ],
+          [
+            "--ink",
+            "#2f3b4b"
+          ],
+          [
+            "--canvas",
+            "#f4f4f4"
+          ],
+          [
+            "--mist",
+            "#ddebf7"
+          ]
+        ]
+      }
+    },
+    {
+      "label": "No horizontal overflow Student modules 768",
+      "pass": true,
+      "detail": {
+        "label": "Student modules 768",
+        "width": 768,
+        "scrollWidth": 753,
+        "headings": [
+          {
+            "tag": "H1",
+            "text": "Data Structures & Algorithms"
+          },
+          {
+            "tag": "H2",
+            "text": "Graph Algorithms"
+          },
+          {
+            "tag": "H2",
+            "text": "Course content"
+          },
+          {
+            "tag": "H3",
+            "text": "Learning materials"
+          }
+        ],
+        "unnamed": [],
+        "smallTargets": [
+          {
+            "name": "CS201 · Data Structures & Algorithms\nCS305 · Computer Networks",
+            "tag": "SELECT",
+            "width": 555.84375,
+            "height": 20
+          },
+          {
+            "name": "Jump to Week 14",
+            "tag": "BUTTON",
+            "width": 101.984375,
+            "height": 20.140625
+          },
+          {
+            "name": "Expand all",
+            "tag": "BUTTON",
+            "width": 61.546875,
+            "height": 20.140625
+          }
+        ],
+        "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+        "loadedManrope": true,
+        "tokens": [
+          [
+            "--powder",
+            "#b3cce0"
+          ],
+          [
+            "--ink",
+            "#2f3b4b"
+          ],
+          [
+            "--canvas",
+            "#f4f4f4"
+          ],
+          [
+            "--mist",
+            "#ddebf7"
+          ]
+        ]
+      }
+    },
+    {
+      "label": "No horizontal overflow Student modules 820",
+      "pass": true,
+      "detail": {
+        "label": "Student modules 820",
+        "width": 820,
+        "scrollWidth": 805,
+        "headings": [
+          {
+            "tag": "H1",
+            "text": "Data Structures & Algorithms"
+          },
+          {
+            "tag": "H2",
+            "text": "Graph Algorithms"
+          },
+          {
+            "tag": "H2",
+            "text": "Course content"
+          },
+          {
+            "tag": "H3",
+            "text": "Learning materials"
+          }
+        ],
+        "unnamed": [],
+        "smallTargets": [
+          {
+            "name": "CS201 · Data Structures & Algorithms\nCS305 · Computer Networks",
+            "tag": "SELECT",
+            "width": 607.84375,
+            "height": 20
+          },
+          {
+            "name": "Jump to Week 14",
+            "tag": "BUTTON",
+            "width": 101.984375,
+            "height": 20.140625
+          },
+          {
+            "name": "Expand all",
+            "tag": "BUTTON",
+            "width": 61.546875,
+            "height": 20.140625
+          }
+        ],
+        "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+        "loadedManrope": true,
+        "tokens": [
+          [
+            "--powder",
+            "#b3cce0"
+          ],
+          [
+            "--ink",
+            "#2f3b4b"
+          ],
+          [
+            "--canvas",
+            "#f4f4f4"
+          ],
+          [
+            "--mist",
+            "#ddebf7"
+          ]
+        ]
+      }
+    },
+    {
+      "label": "No horizontal overflow Student modules 1024",
+      "pass": true,
+      "detail": {
+        "label": "Student modules 1024",
+        "width": 1024,
+        "scrollWidth": 1009,
+        "headings": [
+          {
+            "tag": "H1",
+            "text": "Data Structures & Algorithms"
+          },
+          {
+            "tag": "H2",
+            "text": "Graph Algorithms"
+          },
+          {
+            "tag": "H2",
+            "text": "Course content"
+          },
+          {
+            "tag": "H3",
+            "text": "Learning materials"
+          }
+        ],
+        "unnamed": [],
+        "smallTargets": [
+          {
+            "name": "Design rationale",
+            "tag": "A",
+            "width": 117.34375,
+            "height": 20.140625
+          },
+          {
+            "name": "Reset",
+            "tag": "BUTTON",
+            "width": 51.4375,
+            "height": 20.140625
+          },
+          {
+            "name": "Jump to Week 14",
+            "tag": "BUTTON",
+            "width": 101.984375,
+            "height": 20.140625
+          },
+          {
+            "name": "Expand all",
+            "tag": "BUTTON",
+            "width": 61.546875,
+            "height": 20.140625
+          }
+        ],
+        "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+        "loadedManrope": true,
+        "tokens": [
+          [
+            "--powder",
+            "#b3cce0"
+          ],
+          [
+            "--ink",
+            "#2f3b4b"
+          ],
+          [
+            "--canvas",
+            "#f4f4f4"
+          ],
+          [
+            "--mist",
+            "#ddebf7"
+          ]
+        ]
+      }
+    },
+    {
+      "label": "No horizontal overflow Student modules 1280",
+      "pass": true,
+      "detail": {
+        "label": "Student modules 1280",
+        "width": 1280,
+        "scrollWidth": 1265,
+        "headings": [
+          {
+            "tag": "H1",
+            "text": "Data Structures & Algorithms"
+          },
+          {
+            "tag": "H2",
+            "text": "Graph Algorithms"
+          },
+          {
+            "tag": "H2",
+            "text": "Course content"
+          },
+          {
+            "tag": "H3",
+            "text": "Learning materials"
+          }
+        ],
+        "unnamed": [],
+        "smallTargets": [
+          {
+            "name": "Design rationale",
+            "tag": "A",
+            "width": 117.34375,
+            "height": 20.140625
+          },
+          {
+            "name": "Reset",
+            "tag": "BUTTON",
+            "width": 51.4375,
+            "height": 20.140625
+          },
+          {
+            "name": "Jump to Week 14",
+            "tag": "BUTTON",
+            "width": 101.984375,
+            "height": 20.140625
+          },
+          {
+            "name": "Expand all",
+            "tag": "BUTTON",
+            "width": 61.546875,
+            "height": 20.140625
+          }
+        ],
+        "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+        "loadedManrope": true,
+        "tokens": [
+          [
+            "--powder",
+            "#b3cce0"
+          ],
+          [
+            "--ink",
+            "#2f3b4b"
+          ],
+          [
+            "--canvas",
+            "#f4f4f4"
+          ],
+          [
+            "--mist",
+            "#ddebf7"
+          ]
+        ]
+      }
+    },
+    {
+      "label": "No horizontal overflow Student modules 1366",
+      "pass": true,
+      "detail": {
+        "label": "Student modules 1366",
+        "width": 1366,
+        "scrollWidth": 1351,
+        "headings": [
+          {
+            "tag": "H1",
+            "text": "Data Structures & Algorithms"
+          },
+          {
+            "tag": "H2",
+            "text": "Graph Algorithms"
+          },
+          {
+            "tag": "H3",
+            "text": "Your learning progress"
+          },
+          {
+            "tag": "H3",
+            "text": "Module completion"
+          },
+          {
+            "tag": "H3",
+            "text": "Upcoming deadline"
+          },
+          {
+            "tag": "H3",
+            "text": "Recent course changes"
+          },
+          {
+            "tag": "H3",
+            "text": "Quick access"
+          },
+          {
+            "tag": "H2",
+            "text": "Course content"
+          },
+          {
+            "tag": "H3",
+            "text": "Learning materials"
+          }
+        ],
+        "unnamed": [],
+        "smallTargets": [
+          {
+            "name": "Design rationale",
+            "tag": "A",
+            "width": 117.34375,
+            "height": 20.140625
+          },
+          {
+            "name": "Reset",
+            "tag": "BUTTON",
+            "width": 51.4375,
+            "height": 20.140625
+          },
+          {
+            "name": "AVL Tree Lecture Notes (v2)",
+            "tag": "BUTTON",
+            "width": 158.109375,
+            "height": 18.59375
+          },
+          {
+            "name": "3 new materials",
+            "tag": "BUTTON",
+            "width": 88.96875,
+            "height": 18.59375
+          },
+          {
+            "name": "Jump to Week 14",
+            "tag": "BUTTON",
+            "width": 101.984375,
+            "height": 20.140625
+          },
+          {
+            "name": "Expand all",
+            "tag": "BUTTON",
+            "width": 61.546875,
+            "height": 20.140625
+          }
+        ],
+        "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+        "loadedManrope": true,
+        "tokens": [
+          [
+            "--powder",
+            "#b3cce0"
+          ],
+          [
+            "--ink",
+            "#2f3b4b"
+          ],
+          [
+            "--canvas",
+            "#f4f4f4"
+          ],
+          [
+            "--mist",
+            "#ddebf7"
+          ]
+        ]
+      }
+    },
+    {
+      "label": "No horizontal overflow Student modules 1440",
+      "pass": true,
+      "detail": {
+        "label": "Student modules 1440",
+        "width": 1440,
+        "scrollWidth": 1425,
+        "headings": [
+          {
+            "tag": "H1",
+            "text": "Data Structures & Algorithms"
+          },
+          {
+            "tag": "H2",
+            "text": "Graph Algorithms"
+          },
+          {
+            "tag": "H3",
+            "text": "Your learning progress"
+          },
+          {
+            "tag": "H3",
+            "text": "Module completion"
+          },
+          {
+            "tag": "H3",
+            "text": "Upcoming deadline"
+          },
+          {
+            "tag": "H3",
+            "text": "Recent course changes"
+          },
+          {
+            "tag": "H3",
+            "text": "Quick access"
+          },
+          {
+            "tag": "H2",
+            "text": "Course content"
+          },
+          {
+            "tag": "H3",
+            "text": "Learning materials"
+          }
+        ],
+        "unnamed": [],
+        "smallTargets": [
+          {
+            "name": "Design rationale",
+            "tag": "A",
+            "width": 117.34375,
+            "height": 20.140625
+          },
+          {
+            "name": "Reset",
+            "tag": "BUTTON",
+            "width": 51.4375,
+            "height": 20.140625
+          },
+          {
+            "name": "AVL Tree Lecture Notes (v2)",
+            "tag": "BUTTON",
+            "width": 158.109375,
+            "height": 18.59375
+          },
+          {
+            "name": "3 new materials",
+            "tag": "BUTTON",
+            "width": 88.96875,
+            "height": 18.59375
+          },
+          {
+            "name": "Jump to Week 14",
+            "tag": "BUTTON",
+            "width": 101.984375,
+            "height": 20.140625
+          },
+          {
+            "name": "Expand all",
+            "tag": "BUTTON",
+            "width": 61.546875,
+            "height": 20.140625
+          }
+        ],
+        "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+        "loadedManrope": true,
+        "tokens": [
+          [
+            "--powder",
+            "#b3cce0"
+          ],
+          [
+            "--ink",
+            "#2f3b4b"
+          ],
+          [
+            "--canvas",
+            "#f4f4f4"
+          ],
+          [
+            "--mist",
+            "#ddebf7"
+          ]
+        ]
+      }
+    },
+    {
+      "label": "No horizontal overflow Student modules 1920",
+      "pass": true,
+      "detail": {
+        "label": "Student modules 1920",
+        "width": 1920,
+        "scrollWidth": 1905,
+        "headings": [
+          {
+            "tag": "H1",
+            "text": "Data Structures & Algorithms"
+          },
+          {
+            "tag": "H2",
+            "text": "Graph Algorithms"
+          },
+          {
+            "tag": "H3",
+            "text": "Your learning progress"
+          },
+          {
+            "tag": "H3",
+            "text": "Module completion"
+          },
+          {
+            "tag": "H3",
+            "text": "Upcoming deadline"
+          },
+          {
+            "tag": "H3",
+            "text": "Recent course changes"
+          },
+          {
+            "tag": "H3",
+            "text": "Quick access"
+          },
+          {
+            "tag": "H2",
+            "text": "Course content"
+          },
+          {
+            "tag": "H3",
+            "text": "Learning materials"
+          }
+        ],
+        "unnamed": [],
+        "smallTargets": [
+          {
+            "name": "Design rationale",
+            "tag": "A",
+            "width": 117.34375,
+            "height": 20.140625
+          },
+          {
+            "name": "Reset",
+            "tag": "BUTTON",
+            "width": 51.4375,
+            "height": 20.140625
+          },
+          {
+            "name": "AVL Tree Lecture Notes (v2)",
+            "tag": "BUTTON",
+            "width": 158.109375,
+            "height": 18.59375
+          },
+          {
+            "name": "3 new materials",
+            "tag": "BUTTON",
+            "width": 88.96875,
+            "height": 18.59375
+          },
+          {
+            "name": "Jump to Week 14",
+            "tag": "BUTTON",
+            "width": 101.984375,
+            "height": 20.140625
+          },
+          {
+            "name": "Expand all",
+            "tag": "BUTTON",
+            "width": 61.546875,
+            "height": 20.140625
+          }
+        ],
+        "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+        "loadedManrope": true,
+        "tokens": [
+          [
+            "--powder",
+            "#b3cce0"
+          ],
+          [
+            "--ink",
+            "#2f3b4b"
+          ],
+          [
+            "--canvas",
+            "#f4f4f4"
+          ],
+          [
+            "--mist",
+            "#ddebf7"
+          ]
+        ]
+      }
+    },
+    {
+      "label": "No horizontal overflow Student modules landscape",
+      "pass": true,
+      "detail": {
+        "label": "Student modules landscape",
+        "width": 844,
+        "scrollWidth": 844,
+        "headings": [
+          {
+            "tag": "H1",
+            "text": "Data Structures & Algorithms"
+          },
+          {
+            "tag": "H2",
+            "text": "Graph Algorithms"
+          },
+          {
+            "tag": "H2",
+            "text": "Course content"
+          },
+          {
+            "tag": "H3",
+            "text": "Learning materials"
+          }
+        ],
+        "unnamed": [],
+        "smallTargets": [
+          {
+            "name": "CS201 · Data Structures & Algorithms\nCS305 · Computer Networks",
+            "tag": "SELECT",
+            "width": 646.84375,
+            "height": 20
+          },
+          {
+            "name": "Jump to Week 14",
+            "tag": "BUTTON",
+            "width": 101.984375,
+            "height": 20.140625
+          },
+          {
+            "name": "Expand all",
+            "tag": "BUTTON",
+            "width": 61.546875,
+            "height": 20.140625
+          }
+        ],
+        "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+        "loadedManrope": true,
+        "tokens": [
+          [
+            "--powder",
+            "#b3cce0"
+          ],
+          [
+            "--ink",
+            "#2f3b4b"
+          ],
+          [
+            "--canvas",
+            "#f4f4f4"
+          ],
+          [
+            "--mist",
+            "#ddebf7"
+          ]
+        ]
+      }
+    },
+    {
+      "label": "No horizontal overflow Student announcements 320",
+      "pass": true,
+      "detail": {
+        "label": "Student announcements 320",
+        "width": 320,
+        "scrollWidth": 320,
+        "headings": [
+          {
+            "tag": "H1",
+            "text": "Announcements"
+          },
+          {
+            "tag": "H3",
+            "text": "Final examination schedule & revision scope"
+          },
+          {
+            "tag": "H3",
+            "text": "Week 14 preparation: Graph Algorithms (Dijkstra & Kruskal)"
+          },
+          {
+            "tag": "H3",
+            "text": "Updated AVL Tree Lecture Notes (Version 2)"
+          },
+          {
+            "tag": "H3",
+            "text": "Reminder: Lab 7 office hours & submission window"
+          },
+          {
+            "tag": "H3",
+            "text": "Lab 7 released: Tree Traversal & AVL Balancing"
+          }
+        ],
+        "unnamed": [],
+        "smallTargets": [],
+        "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+        "loadedManrope": true,
+        "tokens": [
+          [
+            "--powder",
+            "#b3cce0"
+          ],
+          [
+            "--ink",
+            "#2f3b4b"
+          ],
+          [
+            "--canvas",
+            "#f4f4f4"
+          ],
+          [
+            "--mist",
+            "#ddebf7"
+          ]
+        ]
+      }
+    },
+    {
+      "label": "No horizontal overflow Student announcements 360",
+      "pass": true,
+      "detail": {
+        "label": "Student announcements 360",
+        "width": 360,
+        "scrollWidth": 360,
+        "headings": [
+          {
+            "tag": "H1",
+            "text": "Announcements"
+          },
+          {
+            "tag": "H3",
+            "text": "Final examination schedule & revision scope"
+          },
+          {
+            "tag": "H3",
+            "text": "Week 14 preparation: Graph Algorithms (Dijkstra & Kruskal)"
+          },
+          {
+            "tag": "H3",
+            "text": "Updated AVL Tree Lecture Notes (Version 2)"
+          },
+          {
+            "tag": "H3",
+            "text": "Reminder: Lab 7 office hours & submission window"
+          },
+          {
+            "tag": "H3",
+            "text": "Lab 7 released: Tree Traversal & AVL Balancing"
+          }
+        ],
+        "unnamed": [],
+        "smallTargets": [],
+        "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+        "loadedManrope": true,
+        "tokens": [
+          [
+            "--powder",
+            "#b3cce0"
+          ],
+          [
+            "--ink",
+            "#2f3b4b"
+          ],
+          [
+            "--canvas",
+            "#f4f4f4"
+          ],
+          [
+            "--mist",
+            "#ddebf7"
+          ]
+        ]
+      }
+    },
+    {
+      "label": "No horizontal overflow Student announcements 390",
+      "pass": true,
+      "detail": {
+        "label": "Student announcements 390",
+        "width": 390,
+        "scrollWidth": 390,
+        "headings": [
+          {
+            "tag": "H1",
+            "text": "Announcements"
+          },
+          {
+            "tag": "H3",
+            "text": "Final examination schedule & revision scope"
+          },
+          {
+            "tag": "H3",
+            "text": "Week 14 preparation: Graph Algorithms (Dijkstra & Kruskal)"
+          },
+          {
+            "tag": "H3",
+            "text": "Updated AVL Tree Lecture Notes (Version 2)"
+          },
+          {
+            "tag": "H3",
+            "text": "Reminder: Lab 7 office hours & submission window"
+          },
+          {
+            "tag": "H3",
+            "text": "Lab 7 released: Tree Traversal & AVL Balancing"
+          }
+        ],
+        "unnamed": [],
+        "smallTargets": [],
+        "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+        "loadedManrope": true,
+        "tokens": [
+          [
+            "--powder",
+            "#b3cce0"
+          ],
+          [
+            "--ink",
+            "#2f3b4b"
+          ],
+          [
+            "--canvas",
+            "#f4f4f4"
+          ],
+          [
+            "--mist",
+            "#ddebf7"
+          ]
+        ]
+      }
+    },
+    {
+      "label": "No horizontal overflow Student announcements 430",
+      "pass": true,
+      "detail": {
+        "label": "Student announcements 430",
+        "width": 430,
+        "scrollWidth": 430,
+        "headings": [
+          {
+            "tag": "H1",
+            "text": "Announcements"
+          },
+          {
+            "tag": "H3",
+            "text": "Final examination schedule & revision scope"
+          },
+          {
+            "tag": "H3",
+            "text": "Week 14 preparation: Graph Algorithms (Dijkstra & Kruskal)"
+          },
+          {
+            "tag": "H3",
+            "text": "Updated AVL Tree Lecture Notes (Version 2)"
+          },
+          {
+            "tag": "H3",
+            "text": "Reminder: Lab 7 office hours & submission window"
+          },
+          {
+            "tag": "H3",
+            "text": "Lab 7 released: Tree Traversal & AVL Balancing"
+          }
+        ],
+        "unnamed": [],
+        "smallTargets": [],
+        "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+        "loadedManrope": true,
+        "tokens": [
+          [
+            "--powder",
+            "#b3cce0"
+          ],
+          [
+            "--ink",
+            "#2f3b4b"
+          ],
+          [
+            "--canvas",
+            "#f4f4f4"
+          ],
+          [
+            "--mist",
+            "#ddebf7"
+          ]
+        ]
+      }
+    },
+    {
+      "label": "No horizontal overflow Student announcements 768",
+      "pass": true,
+      "detail": {
+        "label": "Student announcements 768",
+        "width": 768,
+        "scrollWidth": 753,
+        "headings": [
+          {
+            "tag": "H1",
+            "text": "Announcements"
+          },
+          {
+            "tag": "H3",
+            "text": "Final examination schedule & revision scope"
+          },
+          {
+            "tag": "H3",
+            "text": "Week 14 preparation: Graph Algorithms (Dijkstra & Kruskal)"
+          },
+          {
+            "tag": "H3",
+            "text": "Updated AVL Tree Lecture Notes (Version 2)"
+          },
+          {
+            "tag": "H3",
+            "text": "Reminder: Lab 7 office hours & submission window"
+          },
+          {
+            "tag": "H3",
+            "text": "Lab 7 released: Tree Traversal & AVL Balancing"
+          }
+        ],
+        "unnamed": [],
+        "smallTargets": [
+          {
+            "name": "CS201 · Data Structures & Algorithms\nCS305 · Computer Networks",
+            "tag": "SELECT",
+            "width": 555.84375,
+            "height": 20
+          }
+        ],
+        "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+        "loadedManrope": true,
+        "tokens": [
+          [
+            "--powder",
+            "#b3cce0"
+          ],
+          [
+            "--ink",
+            "#2f3b4b"
+          ],
+          [
+            "--canvas",
+            "#f4f4f4"
+          ],
+          [
+            "--mist",
+            "#ddebf7"
+          ]
+        ]
+      }
+    },
+    {
+      "label": "No horizontal overflow Student announcements 820",
+      "pass": true,
+      "detail": {
+        "label": "Student announcements 820",
+        "width": 820,
+        "scrollWidth": 805,
+        "headings": [
+          {
+            "tag": "H1",
+            "text": "Announcements"
+          },
+          {
+            "tag": "H3",
+            "text": "Final examination schedule & revision scope"
+          },
+          {
+            "tag": "H3",
+            "text": "Week 14 preparation: Graph Algorithms (Dijkstra & Kruskal)"
+          },
+          {
+            "tag": "H3",
+            "text": "Updated AVL Tree Lecture Notes (Version 2)"
+          },
+          {
+            "tag": "H3",
+            "text": "Reminder: Lab 7 office hours & submission window"
+          },
+          {
+            "tag": "H3",
+            "text": "Lab 7 released: Tree Traversal & AVL Balancing"
+          }
+        ],
+        "unnamed": [],
+        "smallTargets": [
+          {
+            "name": "CS201 · Data Structures & Algorithms\nCS305 · Computer Networks",
+            "tag": "SELECT",
+            "width": 607.84375,
+            "height": 20
+          }
+        ],
+        "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+        "loadedManrope": true,
+        "tokens": [
+          [
+            "--powder",
+            "#b3cce0"
+          ],
+          [
+            "--ink",
+            "#2f3b4b"
+          ],
+          [
+            "--canvas",
+            "#f4f4f4"
+          ],
+          [
+            "--mist",
+            "#ddebf7"
+          ]
+        ]
+      }
+    },
+    {
+      "label": "No horizontal overflow Student announcements 1024",
+      "pass": true,
+      "detail": {
+        "label": "Student announcements 1024",
+        "width": 1024,
+        "scrollWidth": 1009,
+        "headings": [
+          {
+            "tag": "H1",
+            "text": "Announcements"
+          },
+          {
+            "tag": "H3",
+            "text": "Final examination schedule & revision scope"
+          },
+          {
+            "tag": "H3",
+            "text": "Week 14 preparation: Graph Algorithms (Dijkstra & Kruskal)"
+          },
+          {
+            "tag": "H3",
+            "text": "Updated AVL Tree Lecture Notes (Version 2)"
+          },
+          {
+            "tag": "H3",
+            "text": "Reminder: Lab 7 office hours & submission window"
+          },
+          {
+            "tag": "H3",
+            "text": "Lab 7 released: Tree Traversal & AVL Balancing"
+          }
+        ],
+        "unnamed": [],
+        "smallTargets": [
+          {
+            "name": "Design rationale",
+            "tag": "A",
+            "width": 117.34375,
+            "height": 20.140625
+          },
+          {
+            "name": "Reset",
+            "tag": "BUTTON",
+            "width": 51.4375,
+            "height": 20.140625
+          }
+        ],
+        "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+        "loadedManrope": true,
+        "tokens": [
+          [
+            "--powder",
+            "#b3cce0"
+          ],
+          [
+            "--ink",
+            "#2f3b4b"
+          ],
+          [
+            "--canvas",
+            "#f4f4f4"
+          ],
+          [
+            "--mist",
+            "#ddebf7"
+          ]
+        ]
+      }
+    },
+    {
+      "label": "No horizontal overflow Student announcements 1280",
+      "pass": true,
+      "detail": {
+        "label": "Student announcements 1280",
+        "width": 1280,
+        "scrollWidth": 1265,
+        "headings": [
+          {
+            "tag": "H1",
+            "text": "Announcements"
+          },
+          {
+            "tag": "H3",
+            "text": "Final examination schedule & revision scope"
+          },
+          {
+            "tag": "H3",
+            "text": "Week 14 preparation: Graph Algorithms (Dijkstra & Kruskal)"
+          },
+          {
+            "tag": "H3",
+            "text": "Updated AVL Tree Lecture Notes (Version 2)"
+          },
+          {
+            "tag": "H3",
+            "text": "Reminder: Lab 7 office hours & submission window"
+          },
+          {
+            "tag": "H3",
+            "text": "Lab 7 released: Tree Traversal & AVL Balancing"
+          }
+        ],
+        "unnamed": [],
+        "smallTargets": [
+          {
+            "name": "Design rationale",
+            "tag": "A",
+            "width": 117.34375,
+            "height": 20.140625
+          },
+          {
+            "name": "Reset",
+            "tag": "BUTTON",
+            "width": 51.4375,
+            "height": 20.140625
+          }
+        ],
+        "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+        "loadedManrope": true,
+        "tokens": [
+          [
+            "--powder",
+            "#b3cce0"
+          ],
+          [
+            "--ink",
+            "#2f3b4b"
+          ],
+          [
+            "--canvas",
+            "#f4f4f4"
+          ],
+          [
+            "--mist",
+            "#ddebf7"
+          ]
+        ]
+      }
+    },
+    {
+      "label": "No horizontal overflow Student announcements 1366",
+      "pass": true,
+      "detail": {
+        "label": "Student announcements 1366",
+        "width": 1366,
+        "scrollWidth": 1351,
+        "headings": [
+          {
+            "tag": "H1",
+            "text": "Announcements"
+          },
+          {
+            "tag": "H3",
+            "text": "Final examination schedule & revision scope"
+          },
+          {
+            "tag": "H3",
+            "text": "Week 14 preparation: Graph Algorithms (Dijkstra & Kruskal)"
+          },
+          {
+            "tag": "H3",
+            "text": "Updated AVL Tree Lecture Notes (Version 2)"
+          },
+          {
+            "tag": "H3",
+            "text": "Reminder: Lab 7 office hours & submission window"
+          },
+          {
+            "tag": "H3",
+            "text": "Lab 7 released: Tree Traversal & AVL Balancing"
+          }
+        ],
+        "unnamed": [],
+        "smallTargets": [
+          {
+            "name": "Design rationale",
+            "tag": "A",
+            "width": 117.34375,
+            "height": 20.140625
+          },
+          {
+            "name": "Reset",
+            "tag": "BUTTON",
+            "width": 51.4375,
+            "height": 20.140625
+          }
+        ],
+        "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+        "loadedManrope": true,
+        "tokens": [
+          [
+            "--powder",
+            "#b3cce0"
+          ],
+          [
+            "--ink",
+            "#2f3b4b"
+          ],
+          [
+            "--canvas",
+            "#f4f4f4"
+          ],
+          [
+            "--mist",
+            "#ddebf7"
+          ]
+        ]
+      }
+    },
+    {
+      "label": "No horizontal overflow Student announcements 1440",
+      "pass": true,
+      "detail": {
+        "label": "Student announcements 1440",
+        "width": 1440,
+        "scrollWidth": 1425,
+        "headings": [
+          {
+            "tag": "H1",
+            "text": "Announcements"
+          },
+          {
+            "tag": "H3",
+            "text": "Final examination schedule & revision scope"
+          },
+          {
+            "tag": "H3",
+            "text": "Week 14 preparation: Graph Algorithms (Dijkstra & Kruskal)"
+          },
+          {
+            "tag": "H3",
+            "text": "Updated AVL Tree Lecture Notes (Version 2)"
+          },
+          {
+            "tag": "H3",
+            "text": "Reminder: Lab 7 office hours & submission window"
+          },
+          {
+            "tag": "H3",
+            "text": "Lab 7 released: Tree Traversal & AVL Balancing"
+          }
+        ],
+        "unnamed": [],
+        "smallTargets": [
+          {
+            "name": "Design rationale",
+            "tag": "A",
+            "width": 117.34375,
+            "height": 20.140625
+          },
+          {
+            "name": "Reset",
+            "tag": "BUTTON",
+            "width": 51.4375,
+            "height": 20.140625
+          }
+        ],
+        "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+        "loadedManrope": true,
+        "tokens": [
+          [
+            "--powder",
+            "#b3cce0"
+          ],
+          [
+            "--ink",
+            "#2f3b4b"
+          ],
+          [
+            "--canvas",
+            "#f4f4f4"
+          ],
+          [
+            "--mist",
+            "#ddebf7"
+          ]
+        ]
+      }
+    },
+    {
+      "label": "No horizontal overflow Student announcements 1920",
+      "pass": true,
+      "detail": {
+        "label": "Student announcements 1920",
+        "width": 1920,
+        "scrollWidth": 1905,
+        "headings": [
+          {
+            "tag": "H1",
+            "text": "Announcements"
+          },
+          {
+            "tag": "H3",
+            "text": "Final examination schedule & revision scope"
+          },
+          {
+            "tag": "H3",
+            "text": "Week 14 preparation: Graph Algorithms (Dijkstra & Kruskal)"
+          },
+          {
+            "tag": "H3",
+            "text": "Updated AVL Tree Lecture Notes (Version 2)"
+          },
+          {
+            "tag": "H3",
+            "text": "Reminder: Lab 7 office hours & submission window"
+          },
+          {
+            "tag": "H3",
+            "text": "Lab 7 released: Tree Traversal & AVL Balancing"
+          }
+        ],
+        "unnamed": [],
+        "smallTargets": [
+          {
+            "name": "Design rationale",
+            "tag": "A",
+            "width": 117.34375,
+            "height": 20.140625
+          },
+          {
+            "name": "Reset",
+            "tag": "BUTTON",
+            "width": 51.4375,
+            "height": 20.140625
+          }
+        ],
+        "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+        "loadedManrope": true,
+        "tokens": [
+          [
+            "--powder",
+            "#b3cce0"
+          ],
+          [
+            "--ink",
+            "#2f3b4b"
+          ],
+          [
+            "--canvas",
+            "#f4f4f4"
+          ],
+          [
+            "--mist",
+            "#ddebf7"
+          ]
+        ]
+      }
+    },
+    {
+      "label": "No horizontal overflow Student announcements landscape",
+      "pass": true,
+      "detail": {
+        "label": "Student announcements landscape",
+        "width": 844,
+        "scrollWidth": 844,
+        "headings": [
+          {
+            "tag": "H1",
+            "text": "Announcements"
+          },
+          {
+            "tag": "H3",
+            "text": "Final examination schedule & revision scope"
+          },
+          {
+            "tag": "H3",
+            "text": "Week 14 preparation: Graph Algorithms (Dijkstra & Kruskal)"
+          },
+          {
+            "tag": "H3",
+            "text": "Updated AVL Tree Lecture Notes (Version 2)"
+          },
+          {
+            "tag": "H3",
+            "text": "Reminder: Lab 7 office hours & submission window"
+          },
+          {
+            "tag": "H3",
+            "text": "Lab 7 released: Tree Traversal & AVL Balancing"
+          }
+        ],
+        "unnamed": [],
+        "smallTargets": [
+          {
+            "name": "CS201 · Data Structures & Algorithms\nCS305 · Computer Networks",
+            "tag": "SELECT",
+            "width": 646.84375,
+            "height": 20
+          }
+        ],
+        "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+        "loadedManrope": true,
+        "tokens": [
+          [
+            "--powder",
+            "#b3cce0"
+          ],
+          [
+            "--ink",
+            "#2f3b4b"
+          ],
+          [
+            "--canvas",
+            "#f4f4f4"
+          ],
+          [
+            "--mist",
+            "#ddebf7"
+          ]
+        ]
+      }
+    },
+    {
+      "label": "No horizontal overflow Professor modules 320",
+      "pass": true,
+      "detail": {
+        "label": "Professor modules 320",
+        "width": 320,
+        "scrollWidth": 320,
+        "headings": [
+          {
+            "tag": "H1",
+            "text": "Data Structures & Algorithms"
+          },
+          {
+            "tag": "H2",
+            "text": "Course content"
+          },
+          {
+            "tag": "H3",
+            "text": "Learning materials"
+          }
+        ],
+        "unnamed": [],
+        "smallTargets": [
+          {
+            "name": "Jump to Week 14",
+            "tag": "BUTTON",
+            "width": 101.984375,
+            "height": 20.140625
+          },
+          {
+            "name": "Expand all",
+            "tag": "BUTTON",
+            "width": 61.546875,
+            "height": 20.140625
+          }
+        ],
+        "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+        "loadedManrope": true,
+        "tokens": [
+          [
+            "--powder",
+            "#b3cce0"
+          ],
+          [
+            "--ink",
+            "#2f3b4b"
+          ],
+          [
+            "--canvas",
+            "#f4f4f4"
+          ],
+          [
+            "--mist",
+            "#ddebf7"
+          ]
+        ]
+      }
+    },
+    {
+      "label": "No horizontal overflow Professor modules 360",
+      "pass": true,
+      "detail": {
+        "label": "Professor modules 360",
+        "width": 360,
+        "scrollWidth": 360,
+        "headings": [
+          {
+            "tag": "H1",
+            "text": "Data Structures & Algorithms"
+          },
+          {
+            "tag": "H2",
+            "text": "Course content"
+          },
+          {
+            "tag": "H3",
+            "text": "Learning materials"
+          }
+        ],
+        "unnamed": [],
+        "smallTargets": [
+          {
+            "name": "Jump to Week 14",
+            "tag": "BUTTON",
+            "width": 101.984375,
+            "height": 20.140625
+          },
+          {
+            "name": "Expand all",
+            "tag": "BUTTON",
+            "width": 61.546875,
+            "height": 20.140625
+          }
+        ],
+        "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+        "loadedManrope": true,
+        "tokens": [
+          [
+            "--powder",
+            "#b3cce0"
+          ],
+          [
+            "--ink",
+            "#2f3b4b"
+          ],
+          [
+            "--canvas",
+            "#f4f4f4"
+          ],
+          [
+            "--mist",
+            "#ddebf7"
+          ]
+        ]
+      }
+    },
+    {
+      "label": "No horizontal overflow Professor modules 390",
+      "pass": true,
+      "detail": {
+        "label": "Professor modules 390",
+        "width": 390,
+        "scrollWidth": 390,
+        "headings": [
+          {
+            "tag": "H1",
+            "text": "Data Structures & Algorithms"
+          },
+          {
+            "tag": "H2",
+            "text": "Course content"
+          },
+          {
+            "tag": "H3",
+            "text": "Learning materials"
+          }
+        ],
+        "unnamed": [],
+        "smallTargets": [
+          {
+            "name": "Jump to Week 14",
+            "tag": "BUTTON",
+            "width": 101.984375,
+            "height": 20.140625
+          },
+          {
+            "name": "Expand all",
+            "tag": "BUTTON",
+            "width": 61.546875,
+            "height": 20.140625
+          }
+        ],
+        "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+        "loadedManrope": true,
+        "tokens": [
+          [
+            "--powder",
+            "#b3cce0"
+          ],
+          [
+            "--ink",
+            "#2f3b4b"
+          ],
+          [
+            "--canvas",
+            "#f4f4f4"
+          ],
+          [
+            "--mist",
+            "#ddebf7"
+          ]
+        ]
+      }
+    },
+    {
+      "label": "No horizontal overflow Professor modules 430",
+      "pass": true,
+      "detail": {
+        "label": "Professor modules 430",
+        "width": 430,
+        "scrollWidth": 430,
+        "headings": [
+          {
+            "tag": "H1",
+            "text": "Data Structures & Algorithms"
+          },
+          {
+            "tag": "H2",
+            "text": "Course content"
+          },
+          {
+            "tag": "H3",
+            "text": "Learning materials"
+          }
+        ],
+        "unnamed": [],
+        "smallTargets": [
+          {
+            "name": "Jump to Week 14",
+            "tag": "BUTTON",
+            "width": 101.984375,
+            "height": 20.140625
+          },
+          {
+            "name": "Expand all",
+            "tag": "BUTTON",
+            "width": 61.546875,
+            "height": 20.140625
+          }
+        ],
+        "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+        "loadedManrope": true,
+        "tokens": [
+          [
+            "--powder",
+            "#b3cce0"
+          ],
+          [
+            "--ink",
+            "#2f3b4b"
+          ],
+          [
+            "--canvas",
+            "#f4f4f4"
+          ],
+          [
+            "--mist",
+            "#ddebf7"
+          ]
+        ]
+      }
+    },
+    {
+      "label": "No horizontal overflow Professor modules 768",
+      "pass": true,
+      "detail": {
+        "label": "Professor modules 768",
+        "width": 768,
+        "scrollWidth": 753,
+        "headings": [
+          {
+            "tag": "H1",
+            "text": "Data Structures & Algorithms"
+          },
+          {
+            "tag": "H2",
+            "text": "Course content"
+          },
+          {
+            "tag": "H3",
+            "text": "Learning materials"
+          }
+        ],
+        "unnamed": [],
+        "smallTargets": [
+          {
+            "name": "CS201 · Data Structures & Algorithms\nCS305 · Computer Networks",
+            "tag": "SELECT",
+            "width": 555.84375,
+            "height": 20
+          },
+          {
+            "name": "Jump to Week 14",
+            "tag": "BUTTON",
+            "width": 101.984375,
+            "height": 20.140625
+          },
+          {
+            "name": "Expand all",
+            "tag": "BUTTON",
+            "width": 61.546875,
+            "height": 20.140625
+          }
+        ],
+        "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+        "loadedManrope": true,
+        "tokens": [
+          [
+            "--powder",
+            "#b3cce0"
+          ],
+          [
+            "--ink",
+            "#2f3b4b"
+          ],
+          [
+            "--canvas",
+            "#f4f4f4"
+          ],
+          [
+            "--mist",
+            "#ddebf7"
+          ]
+        ]
+      }
+    },
+    {
+      "label": "No horizontal overflow Professor modules 820",
+      "pass": true,
+      "detail": {
+        "label": "Professor modules 820",
+        "width": 820,
+        "scrollWidth": 805,
+        "headings": [
+          {
+            "tag": "H1",
+            "text": "Data Structures & Algorithms"
+          },
+          {
+            "tag": "H2",
+            "text": "Course content"
+          },
+          {
+            "tag": "H3",
+            "text": "Learning materials"
+          }
+        ],
+        "unnamed": [],
+        "smallTargets": [
+          {
+            "name": "CS201 · Data Structures & Algorithms\nCS305 · Computer Networks",
+            "tag": "SELECT",
+            "width": 607.84375,
+            "height": 20
+          },
+          {
+            "name": "Jump to Week 14",
+            "tag": "BUTTON",
+            "width": 101.984375,
+            "height": 20.140625
+          },
+          {
+            "name": "Expand all",
+            "tag": "BUTTON",
+            "width": 61.546875,
+            "height": 20.140625
+          }
+        ],
+        "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+        "loadedManrope": true,
+        "tokens": [
+          [
+            "--powder",
+            "#b3cce0"
+          ],
+          [
+            "--ink",
+            "#2f3b4b"
+          ],
+          [
+            "--canvas",
+            "#f4f4f4"
+          ],
+          [
+            "--mist",
+            "#ddebf7"
+          ]
+        ]
+      }
+    },
+    {
+      "label": "No horizontal overflow Professor modules 1024",
+      "pass": true,
+      "detail": {
+        "label": "Professor modules 1024",
+        "width": 1024,
+        "scrollWidth": 1009,
+        "headings": [
+          {
+            "tag": "H1",
+            "text": "Data Structures & Algorithms"
+          },
+          {
+            "tag": "H2",
+            "text": "Course content"
+          },
+          {
+            "tag": "H3",
+            "text": "Learning materials"
+          }
+        ],
+        "unnamed": [],
+        "smallTargets": [
+          {
+            "name": "Design rationale",
+            "tag": "A",
+            "width": 117.34375,
+            "height": 20.140625
+          },
+          {
+            "name": "Reset",
+            "tag": "BUTTON",
+            "width": 51.4375,
+            "height": 20.140625
+          },
+          {
+            "name": "Jump to Week 14",
+            "tag": "BUTTON",
+            "width": 101.984375,
+            "height": 20.140625
+          },
+          {
+            "name": "Expand all",
+            "tag": "BUTTON",
+            "width": 61.546875,
+            "height": 20.140625
+          }
+        ],
+        "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+        "loadedManrope": true,
+        "tokens": [
+          [
+            "--powder",
+            "#b3cce0"
+          ],
+          [
+            "--ink",
+            "#2f3b4b"
+          ],
+          [
+            "--canvas",
+            "#f4f4f4"
+          ],
+          [
+            "--mist",
+            "#ddebf7"
+          ]
+        ]
+      }
+    },
+    {
+      "label": "No horizontal overflow Professor modules 1280",
+      "pass": true,
+      "detail": {
+        "label": "Professor modules 1280",
+        "width": 1280,
+        "scrollWidth": 1265,
+        "headings": [
+          {
+            "tag": "H1",
+            "text": "Data Structures & Algorithms"
+          },
+          {
+            "tag": "H2",
+            "text": "Course content"
+          },
+          {
+            "tag": "H3",
+            "text": "Learning materials"
+          }
+        ],
+        "unnamed": [],
+        "smallTargets": [
+          {
+            "name": "Design rationale",
+            "tag": "A",
+            "width": 117.34375,
+            "height": 20.140625
+          },
+          {
+            "name": "Reset",
+            "tag": "BUTTON",
+            "width": 51.4375,
+            "height": 20.140625
+          },
+          {
+            "name": "Jump to Week 14",
+            "tag": "BUTTON",
+            "width": 101.984375,
+            "height": 20.140625
+          },
+          {
+            "name": "Expand all",
+            "tag": "BUTTON",
+            "width": 61.546875,
+            "height": 20.140625
+          }
+        ],
+        "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+        "loadedManrope": true,
+        "tokens": [
+          [
+            "--powder",
+            "#b3cce0"
+          ],
+          [
+            "--ink",
+            "#2f3b4b"
+          ],
+          [
+            "--canvas",
+            "#f4f4f4"
+          ],
+          [
+            "--mist",
+            "#ddebf7"
+          ]
+        ]
+      }
+    },
+    {
+      "label": "No horizontal overflow Professor modules 1366",
+      "pass": true,
+      "detail": {
+        "label": "Professor modules 1366",
+        "width": 1366,
+        "scrollWidth": 1351,
+        "headings": [
+          {
+            "tag": "H1",
+            "text": "Data Structures & Algorithms"
+          },
+          {
+            "tag": "H3",
+            "text": "Course overview"
+          },
+          {
+            "tag": "H3",
+            "text": "Module insights"
+          },
+          {
+            "tag": "H3",
+            "text": "Upcoming deadline"
+          },
+          {
+            "tag": "H3",
+            "text": "Publishing tools"
+          },
+          {
+            "tag": "H2",
+            "text": "Course content"
+          },
+          {
+            "tag": "H3",
+            "text": "Learning materials"
+          }
+        ],
+        "unnamed": [],
+        "smallTargets": [
+          {
+            "name": "Design rationale",
+            "tag": "A",
+            "width": 117.34375,
+            "height": 20.140625
+          },
+          {
+            "name": "Reset",
+            "tag": "BUTTON",
+            "width": 51.4375,
+            "height": 20.140625
+          },
+          {
+            "name": "Jump to Week 14",
+            "tag": "BUTTON",
+            "width": 101.984375,
+            "height": 20.140625
+          },
+          {
+            "name": "Expand all",
+            "tag": "BUTTON",
+            "width": 61.546875,
+            "height": 20.140625
+          }
+        ],
+        "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+        "loadedManrope": true,
+        "tokens": [
+          [
+            "--powder",
+            "#b3cce0"
+          ],
+          [
+            "--ink",
+            "#2f3b4b"
+          ],
+          [
+            "--canvas",
+            "#f4f4f4"
+          ],
+          [
+            "--mist",
+            "#ddebf7"
+          ]
+        ]
+      }
+    },
+    {
+      "label": "No horizontal overflow Professor modules 1440",
+      "pass": true,
+      "detail": {
+        "label": "Professor modules 1440",
+        "width": 1440,
+        "scrollWidth": 1425,
+        "headings": [
+          {
+            "tag": "H1",
+            "text": "Data Structures & Algorithms"
+          },
+          {
+            "tag": "H3",
+            "text": "Course overview"
+          },
+          {
+            "tag": "H3",
+            "text": "Module insights"
+          },
+          {
+            "tag": "H3",
+            "text": "Upcoming deadline"
+          },
+          {
+            "tag": "H3",
+            "text": "Publishing tools"
+          },
+          {
+            "tag": "H2",
+            "text": "Course content"
+          },
+          {
+            "tag": "H3",
+            "text": "Learning materials"
+          }
+        ],
+        "unnamed": [],
+        "smallTargets": [
+          {
+            "name": "Design rationale",
+            "tag": "A",
+            "width": 117.34375,
+            "height": 20.140625
+          },
+          {
+            "name": "Reset",
+            "tag": "BUTTON",
+            "width": 51.4375,
+            "height": 20.140625
+          },
+          {
+            "name": "Jump to Week 14",
+            "tag": "BUTTON",
+            "width": 101.984375,
+            "height": 20.140625
+          },
+          {
+            "name": "Expand all",
+            "tag": "BUTTON",
+            "width": 61.546875,
+            "height": 20.140625
+          }
+        ],
+        "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+        "loadedManrope": true,
+        "tokens": [
+          [
+            "--powder",
+            "#b3cce0"
+          ],
+          [
+            "--ink",
+            "#2f3b4b"
+          ],
+          [
+            "--canvas",
+            "#f4f4f4"
+          ],
+          [
+            "--mist",
+            "#ddebf7"
+          ]
+        ]
+      }
+    },
+    {
+      "label": "No horizontal overflow Professor modules 1920",
+      "pass": true,
+      "detail": {
+        "label": "Professor modules 1920",
+        "width": 1920,
+        "scrollWidth": 1905,
+        "headings": [
+          {
+            "tag": "H1",
+            "text": "Data Structures & Algorithms"
+          },
+          {
+            "tag": "H3",
+            "text": "Course overview"
+          },
+          {
+            "tag": "H3",
+            "text": "Module insights"
+          },
+          {
+            "tag": "H3",
+            "text": "Upcoming deadline"
+          },
+          {
+            "tag": "H3",
+            "text": "Publishing tools"
+          },
+          {
+            "tag": "H2",
+            "text": "Course content"
+          },
+          {
+            "tag": "H3",
+            "text": "Learning materials"
+          }
+        ],
+        "unnamed": [],
+        "smallTargets": [
+          {
+            "name": "Design rationale",
+            "tag": "A",
+            "width": 117.34375,
+            "height": 20.140625
+          },
+          {
+            "name": "Reset",
+            "tag": "BUTTON",
+            "width": 51.4375,
+            "height": 20.140625
+          },
+          {
+            "name": "Jump to Week 14",
+            "tag": "BUTTON",
+            "width": 101.984375,
+            "height": 20.140625
+          },
+          {
+            "name": "Expand all",
+            "tag": "BUTTON",
+            "width": 61.546875,
+            "height": 20.140625
+          }
+        ],
+        "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+        "loadedManrope": true,
+        "tokens": [
+          [
+            "--powder",
+            "#b3cce0"
+          ],
+          [
+            "--ink",
+            "#2f3b4b"
+          ],
+          [
+            "--canvas",
+            "#f4f4f4"
+          ],
+          [
+            "--mist",
+            "#ddebf7"
+          ]
+        ]
+      }
+    },
+    {
+      "label": "No horizontal overflow Professor modules landscape",
+      "pass": true,
+      "detail": {
+        "label": "Professor modules landscape",
+        "width": 844,
+        "scrollWidth": 844,
+        "headings": [
+          {
+            "tag": "H1",
+            "text": "Data Structures & Algorithms"
+          },
+          {
+            "tag": "H2",
+            "text": "Course content"
+          },
+          {
+            "tag": "H3",
+            "text": "Learning materials"
+          }
+        ],
+        "unnamed": [],
+        "smallTargets": [
+          {
+            "name": "CS201 · Data Structures & Algorithms\nCS305 · Computer Networks",
+            "tag": "SELECT",
+            "width": 646.84375,
+            "height": 20
+          },
+          {
+            "name": "Jump to Week 14",
+            "tag": "BUTTON",
+            "width": 101.984375,
+            "height": 20.140625
+          },
+          {
+            "name": "Expand all",
+            "tag": "BUTTON",
+            "width": 61.546875,
+            "height": 20.140625
+          }
+        ],
+        "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+        "loadedManrope": true,
+        "tokens": [
+          [
+            "--powder",
+            "#b3cce0"
+          ],
+          [
+            "--ink",
+            "#2f3b4b"
+          ],
+          [
+            "--canvas",
+            "#f4f4f4"
+          ],
+          [
+            "--mist",
+            "#ddebf7"
+          ]
+        ]
+      }
+    },
+    {
+      "label": "No horizontal overflow Professor announcements 320",
+      "pass": true,
+      "detail": {
+        "label": "Professor announcements 320",
+        "width": 320,
+        "scrollWidth": 320,
+        "headings": [
+          {
+            "tag": "H1",
+            "text": "Announcements"
+          },
+          {
+            "tag": "H3",
+            "text": "Final examination schedule & revision scope"
+          },
+          {
+            "tag": "H3",
+            "text": "Week 14 preparation: Graph Algorithms (Dijkstra & Kruskal)"
+          },
+          {
+            "tag": "H3",
+            "text": "Updated AVL Tree Lecture Notes (Version 2)"
+          },
+          {
+            "tag": "H3",
+            "text": "Reminder: Lab 7 office hours & submission window"
+          },
+          {
+            "tag": "H3",
+            "text": "Lab 7 released: Tree Traversal & AVL Balancing"
+          }
+        ],
+        "unnamed": [],
+        "smallTargets": [],
+        "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+        "loadedManrope": true,
+        "tokens": [
+          [
+            "--powder",
+            "#b3cce0"
+          ],
+          [
+            "--ink",
+            "#2f3b4b"
+          ],
+          [
+            "--canvas",
+            "#f4f4f4"
+          ],
+          [
+            "--mist",
+            "#ddebf7"
+          ]
+        ]
+      }
+    },
+    {
+      "label": "No horizontal overflow Professor announcements 360",
+      "pass": true,
+      "detail": {
+        "label": "Professor announcements 360",
+        "width": 360,
+        "scrollWidth": 360,
+        "headings": [
+          {
+            "tag": "H1",
+            "text": "Announcements"
+          },
+          {
+            "tag": "H3",
+            "text": "Final examination schedule & revision scope"
+          },
+          {
+            "tag": "H3",
+            "text": "Week 14 preparation: Graph Algorithms (Dijkstra & Kruskal)"
+          },
+          {
+            "tag": "H3",
+            "text": "Updated AVL Tree Lecture Notes (Version 2)"
+          },
+          {
+            "tag": "H3",
+            "text": "Reminder: Lab 7 office hours & submission window"
+          },
+          {
+            "tag": "H3",
+            "text": "Lab 7 released: Tree Traversal & AVL Balancing"
+          }
+        ],
+        "unnamed": [],
+        "smallTargets": [],
+        "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+        "loadedManrope": true,
+        "tokens": [
+          [
+            "--powder",
+            "#b3cce0"
+          ],
+          [
+            "--ink",
+            "#2f3b4b"
+          ],
+          [
+            "--canvas",
+            "#f4f4f4"
+          ],
+          [
+            "--mist",
+            "#ddebf7"
+          ]
+        ]
+      }
+    },
+    {
+      "label": "No horizontal overflow Professor announcements 390",
+      "pass": true,
+      "detail": {
+        "label": "Professor announcements 390",
+        "width": 390,
+        "scrollWidth": 390,
+        "headings": [
+          {
+            "tag": "H1",
+            "text": "Announcements"
+          },
+          {
+            "tag": "H3",
+            "text": "Final examination schedule & revision scope"
+          },
+          {
+            "tag": "H3",
+            "text": "Week 14 preparation: Graph Algorithms (Dijkstra & Kruskal)"
+          },
+          {
+            "tag": "H3",
+            "text": "Updated AVL Tree Lecture Notes (Version 2)"
+          },
+          {
+            "tag": "H3",
+            "text": "Reminder: Lab 7 office hours & submission window"
+          },
+          {
+            "tag": "H3",
+            "text": "Lab 7 released: Tree Traversal & AVL Balancing"
+          }
+        ],
+        "unnamed": [],
+        "smallTargets": [],
+        "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+        "loadedManrope": true,
+        "tokens": [
+          [
+            "--powder",
+            "#b3cce0"
+          ],
+          [
+            "--ink",
+            "#2f3b4b"
+          ],
+          [
+            "--canvas",
+            "#f4f4f4"
+          ],
+          [
+            "--mist",
+            "#ddebf7"
+          ]
+        ]
+      }
+    },
+    {
+      "label": "No horizontal overflow Professor announcements 430",
+      "pass": true,
+      "detail": {
+        "label": "Professor announcements 430",
+        "width": 430,
+        "scrollWidth": 430,
+        "headings": [
+          {
+            "tag": "H1",
+            "text": "Announcements"
+          },
+          {
+            "tag": "H3",
+            "text": "Final examination schedule & revision scope"
+          },
+          {
+            "tag": "H3",
+            "text": "Week 14 preparation: Graph Algorithms (Dijkstra & Kruskal)"
+          },
+          {
+            "tag": "H3",
+            "text": "Updated AVL Tree Lecture Notes (Version 2)"
+          },
+          {
+            "tag": "H3",
+            "text": "Reminder: Lab 7 office hours & submission window"
+          },
+          {
+            "tag": "H3",
+            "text": "Lab 7 released: Tree Traversal & AVL Balancing"
+          }
+        ],
+        "unnamed": [],
+        "smallTargets": [],
+        "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+        "loadedManrope": true,
+        "tokens": [
+          [
+            "--powder",
+            "#b3cce0"
+          ],
+          [
+            "--ink",
+            "#2f3b4b"
+          ],
+          [
+            "--canvas",
+            "#f4f4f4"
+          ],
+          [
+            "--mist",
+            "#ddebf7"
+          ]
+        ]
+      }
+    },
+    {
+      "label": "No horizontal overflow Professor announcements 768",
+      "pass": true,
+      "detail": {
+        "label": "Professor announcements 768",
+        "width": 768,
+        "scrollWidth": 753,
+        "headings": [
+          {
+            "tag": "H1",
+            "text": "Announcements"
+          },
+          {
+            "tag": "H3",
+            "text": "Final examination schedule & revision scope"
+          },
+          {
+            "tag": "H3",
+            "text": "Week 14 preparation: Graph Algorithms (Dijkstra & Kruskal)"
+          },
+          {
+            "tag": "H3",
+            "text": "Updated AVL Tree Lecture Notes (Version 2)"
+          },
+          {
+            "tag": "H3",
+            "text": "Reminder: Lab 7 office hours & submission window"
+          },
+          {
+            "tag": "H3",
+            "text": "Lab 7 released: Tree Traversal & AVL Balancing"
+          }
+        ],
+        "unnamed": [],
+        "smallTargets": [
+          {
+            "name": "CS201 · Data Structures & Algorithms\nCS305 · Computer Networks",
+            "tag": "SELECT",
+            "width": 555.84375,
+            "height": 20
+          }
+        ],
+        "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+        "loadedManrope": true,
+        "tokens": [
+          [
+            "--powder",
+            "#b3cce0"
+          ],
+          [
+            "--ink",
+            "#2f3b4b"
+          ],
+          [
+            "--canvas",
+            "#f4f4f4"
+          ],
+          [
+            "--mist",
+            "#ddebf7"
+          ]
+        ]
+      }
+    },
+    {
+      "label": "No horizontal overflow Professor announcements 820",
+      "pass": true,
+      "detail": {
+        "label": "Professor announcements 820",
+        "width": 820,
+        "scrollWidth": 805,
+        "headings": [
+          {
+            "tag": "H1",
+            "text": "Announcements"
+          },
+          {
+            "tag": "H3",
+            "text": "Final examination schedule & revision scope"
+          },
+          {
+            "tag": "H3",
+            "text": "Week 14 preparation: Graph Algorithms (Dijkstra & Kruskal)"
+          },
+          {
+            "tag": "H3",
+            "text": "Updated AVL Tree Lecture Notes (Version 2)"
+          },
+          {
+            "tag": "H3",
+            "text": "Reminder: Lab 7 office hours & submission window"
+          },
+          {
+            "tag": "H3",
+            "text": "Lab 7 released: Tree Traversal & AVL Balancing"
+          }
+        ],
+        "unnamed": [],
+        "smallTargets": [
+          {
+            "name": "CS201 · Data Structures & Algorithms\nCS305 · Computer Networks",
+            "tag": "SELECT",
+            "width": 607.84375,
+            "height": 20
+          }
+        ],
+        "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+        "loadedManrope": true,
+        "tokens": [
+          [
+            "--powder",
+            "#b3cce0"
+          ],
+          [
+            "--ink",
+            "#2f3b4b"
+          ],
+          [
+            "--canvas",
+            "#f4f4f4"
+          ],
+          [
+            "--mist",
+            "#ddebf7"
+          ]
+        ]
+      }
+    },
+    {
+      "label": "No horizontal overflow Professor announcements 1024",
+      "pass": true,
+      "detail": {
+        "label": "Professor announcements 1024",
+        "width": 1024,
+        "scrollWidth": 1009,
+        "headings": [
+          {
+            "tag": "H1",
+            "text": "Announcements"
+          },
+          {
+            "tag": "H3",
+            "text": "Final examination schedule & revision scope"
+          },
+          {
+            "tag": "H3",
+            "text": "Week 14 preparation: Graph Algorithms (Dijkstra & Kruskal)"
+          },
+          {
+            "tag": "H3",
+            "text": "Updated AVL Tree Lecture Notes (Version 2)"
+          },
+          {
+            "tag": "H3",
+            "text": "Reminder: Lab 7 office hours & submission window"
+          },
+          {
+            "tag": "H3",
+            "text": "Lab 7 released: Tree Traversal & AVL Balancing"
+          }
+        ],
+        "unnamed": [],
+        "smallTargets": [
+          {
+            "name": "Design rationale",
+            "tag": "A",
+            "width": 117.34375,
+            "height": 20.140625
+          },
+          {
+            "name": "Reset",
+            "tag": "BUTTON",
+            "width": 51.4375,
+            "height": 20.140625
+          }
+        ],
+        "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+        "loadedManrope": true,
+        "tokens": [
+          [
+            "--powder",
+            "#b3cce0"
+          ],
+          [
+            "--ink",
+            "#2f3b4b"
+          ],
+          [
+            "--canvas",
+            "#f4f4f4"
+          ],
+          [
+            "--mist",
+            "#ddebf7"
+          ]
+        ]
+      }
+    },
+    {
+      "label": "No horizontal overflow Professor announcements 1280",
+      "pass": true,
+      "detail": {
+        "label": "Professor announcements 1280",
+        "width": 1280,
+        "scrollWidth": 1265,
+        "headings": [
+          {
+            "tag": "H1",
+            "text": "Announcements"
+          },
+          {
+            "tag": "H3",
+            "text": "Final examination schedule & revision scope"
+          },
+          {
+            "tag": "H3",
+            "text": "Week 14 preparation: Graph Algorithms (Dijkstra & Kruskal)"
+          },
+          {
+            "tag": "H3",
+            "text": "Updated AVL Tree Lecture Notes (Version 2)"
+          },
+          {
+            "tag": "H3",
+            "text": "Reminder: Lab 7 office hours & submission window"
+          },
+          {
+            "tag": "H3",
+            "text": "Lab 7 released: Tree Traversal & AVL Balancing"
+          }
+        ],
+        "unnamed": [],
+        "smallTargets": [
+          {
+            "name": "Design rationale",
+            "tag": "A",
+            "width": 117.34375,
+            "height": 20.140625
+          },
+          {
+            "name": "Reset",
+            "tag": "BUTTON",
+            "width": 51.4375,
+            "height": 20.140625
+          }
+        ],
+        "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+        "loadedManrope": true,
+        "tokens": [
+          [
+            "--powder",
+            "#b3cce0"
+          ],
+          [
+            "--ink",
+            "#2f3b4b"
+          ],
+          [
+            "--canvas",
+            "#f4f4f4"
+          ],
+          [
+            "--mist",
+            "#ddebf7"
+          ]
+        ]
+      }
+    },
+    {
+      "label": "No horizontal overflow Professor announcements 1366",
+      "pass": true,
+      "detail": {
+        "label": "Professor announcements 1366",
+        "width": 1366,
+        "scrollWidth": 1351,
+        "headings": [
+          {
+            "tag": "H1",
+            "text": "Announcements"
+          },
+          {
+            "tag": "H3",
+            "text": "Final examination schedule & revision scope"
+          },
+          {
+            "tag": "H3",
+            "text": "Week 14 preparation: Graph Algorithms (Dijkstra & Kruskal)"
+          },
+          {
+            "tag": "H3",
+            "text": "Updated AVL Tree Lecture Notes (Version 2)"
+          },
+          {
+            "tag": "H3",
+            "text": "Reminder: Lab 7 office hours & submission window"
+          },
+          {
+            "tag": "H3",
+            "text": "Lab 7 released: Tree Traversal & AVL Balancing"
+          }
+        ],
+        "unnamed": [],
+        "smallTargets": [
+          {
+            "name": "Design rationale",
+            "tag": "A",
+            "width": 117.34375,
+            "height": 20.140625
+          },
+          {
+            "name": "Reset",
+            "tag": "BUTTON",
+            "width": 51.4375,
+            "height": 20.140625
+          }
+        ],
+        "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+        "loadedManrope": true,
+        "tokens": [
+          [
+            "--powder",
+            "#b3cce0"
+          ],
+          [
+            "--ink",
+            "#2f3b4b"
+          ],
+          [
+            "--canvas",
+            "#f4f4f4"
+          ],
+          [
+            "--mist",
+            "#ddebf7"
+          ]
+        ]
+      }
+    },
+    {
+      "label": "No horizontal overflow Professor announcements 1440",
+      "pass": true,
+      "detail": {
+        "label": "Professor announcements 1440",
+        "width": 1440,
+        "scrollWidth": 1425,
+        "headings": [
+          {
+            "tag": "H1",
+            "text": "Announcements"
+          },
+          {
+            "tag": "H3",
+            "text": "Final examination schedule & revision scope"
+          },
+          {
+            "tag": "H3",
+            "text": "Week 14 preparation: Graph Algorithms (Dijkstra & Kruskal)"
+          },
+          {
+            "tag": "H3",
+            "text": "Updated AVL Tree Lecture Notes (Version 2)"
+          },
+          {
+            "tag": "H3",
+            "text": "Reminder: Lab 7 office hours & submission window"
+          },
+          {
+            "tag": "H3",
+            "text": "Lab 7 released: Tree Traversal & AVL Balancing"
+          }
+        ],
+        "unnamed": [],
+        "smallTargets": [
+          {
+            "name": "Design rationale",
+            "tag": "A",
+            "width": 117.34375,
+            "height": 20.140625
+          },
+          {
+            "name": "Reset",
+            "tag": "BUTTON",
+            "width": 51.4375,
+            "height": 20.140625
+          }
+        ],
+        "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+        "loadedManrope": true,
+        "tokens": [
+          [
+            "--powder",
+            "#b3cce0"
+          ],
+          [
+            "--ink",
+            "#2f3b4b"
+          ],
+          [
+            "--canvas",
+            "#f4f4f4"
+          ],
+          [
+            "--mist",
+            "#ddebf7"
+          ]
+        ]
+      }
+    },
+    {
+      "label": "No horizontal overflow Professor announcements 1920",
+      "pass": true,
+      "detail": {
+        "label": "Professor announcements 1920",
+        "width": 1920,
+        "scrollWidth": 1905,
+        "headings": [
+          {
+            "tag": "H1",
+            "text": "Announcements"
+          },
+          {
+            "tag": "H3",
+            "text": "Final examination schedule & revision scope"
+          },
+          {
+            "tag": "H3",
+            "text": "Week 14 preparation: Graph Algorithms (Dijkstra & Kruskal)"
+          },
+          {
+            "tag": "H3",
+            "text": "Updated AVL Tree Lecture Notes (Version 2)"
+          },
+          {
+            "tag": "H3",
+            "text": "Reminder: Lab 7 office hours & submission window"
+          },
+          {
+            "tag": "H3",
+            "text": "Lab 7 released: Tree Traversal & AVL Balancing"
+          }
+        ],
+        "unnamed": [],
+        "smallTargets": [
+          {
+            "name": "Design rationale",
+            "tag": "A",
+            "width": 117.34375,
+            "height": 20.140625
+          },
+          {
+            "name": "Reset",
+            "tag": "BUTTON",
+            "width": 51.4375,
+            "height": 20.140625
+          }
+        ],
+        "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+        "loadedManrope": true,
+        "tokens": [
+          [
+            "--powder",
+            "#b3cce0"
+          ],
+          [
+            "--ink",
+            "#2f3b4b"
+          ],
+          [
+            "--canvas",
+            "#f4f4f4"
+          ],
+          [
+            "--mist",
+            "#ddebf7"
+          ]
+        ]
+      }
+    },
+    {
+      "label": "No horizontal overflow Professor announcements landscape",
+      "pass": true,
+      "detail": {
+        "label": "Professor announcements landscape",
+        "width": 844,
+        "scrollWidth": 844,
+        "headings": [
+          {
+            "tag": "H1",
+            "text": "Announcements"
+          },
+          {
+            "tag": "H3",
+            "text": "Final examination schedule & revision scope"
+          },
+          {
+            "tag": "H3",
+            "text": "Week 14 preparation: Graph Algorithms (Dijkstra & Kruskal)"
+          },
+          {
+            "tag": "H3",
+            "text": "Updated AVL Tree Lecture Notes (Version 2)"
+          },
+          {
+            "tag": "H3",
+            "text": "Reminder: Lab 7 office hours & submission window"
+          },
+          {
+            "tag": "H3",
+            "text": "Lab 7 released: Tree Traversal & AVL Balancing"
+          }
+        ],
+        "unnamed": [],
+        "smallTargets": [
+          {
+            "name": "CS201 · Data Structures & Algorithms\nCS305 · Computer Networks",
+            "tag": "SELECT",
+            "width": 646.84375,
+            "height": 20
+          }
+        ],
+        "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+        "loadedManrope": true,
+        "tokens": [
+          [
+            "--powder",
+            "#b3cce0"
+          ],
+          [
+            "--ink",
+            "#2f3b4b"
+          ],
+          [
+            "--canvas",
+            "#f4f4f4"
+          ],
+          [
+            "--mist",
+            "#ddebf7"
+          ]
+        ]
+      }
+    },
+    {
+      "label": "Dialog receives keyboard focus",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Dialog tab cycle remains inside",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Escape closes dialog and restores initiating focus",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Search reaches Lab 7 resource details",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "No horizontal overflow Passport 320",
+      "pass": true,
+      "detail": {
+        "label": "Passport 320",
+        "width": 320,
+        "scrollWidth": 320,
+        "headings": [
+          {
+            "tag": "H1",
+            "text": "Data Structures & Algorithms"
+          },
+          {
+            "tag": "H2",
+            "text": "Search results"
+          },
+          {
+            "tag": "H3",
+            "text": "Lab (2)"
+          },
+          {
+            "tag": "H3",
+            "text": "PDF (1)"
+          },
+          {
+            "tag": "H3",
+            "text": "Code (1)"
+          },
+          {
+            "tag": "H3",
+            "text": "Video (1)"
+          },
+          {
+            "tag": "H3",
+            "text": "Matching announcements (2)"
+          },
+          {
+            "tag": "H2",
+            "text": "Lab 7 — Tree Traversal Handout"
+          },
+          {
+            "tag": "H3",
+            "text": "Resource details"
+          }
+        ],
+        "unnamed": [],
+        "smallTargets": [
+          {
+            "name": "",
+            "tag": "INPUT",
+            "width": 14,
+            "height": 14
+          },
+          {
+            "name": "Reset filters",
+            "tag": "BUTTON",
+            "width": 74.140625,
+            "height": 20.140625
+          },
+          {
+            "name": "AVL Tree Lecture Notes",
+            "tag": "BUTTON",
+            "width": 164.4375,
+            "height": 20.625
+          }
+        ],
+        "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+        "loadedManrope": true,
+        "tokens": [
+          [
+            "--powder",
+            "#b3cce0"
+          ],
+          [
+            "--ink",
+            "#2f3b4b"
+          ],
+          [
+            "--canvas",
+            "#f4f4f4"
+          ],
+          [
+            "--mist",
+            "#ddebf7"
+          ]
+        ]
+      }
+    },
+    {
+      "label": "No horizontal overflow Text resize 200 percent 640",
+      "pass": true,
+      "detail": {
+        "label": "Text resize 200 percent 640",
+        "width": 640,
+        "scrollWidth": 625,
+        "headings": [
+          {
+            "tag": "H1",
+            "text": "Data Structures & Algorithms"
+          },
+          {
+            "tag": "H2",
+            "text": "Search results"
+          },
+          {
+            "tag": "H3",
+            "text": "Lab (2)"
+          },
+          {
+            "tag": "H3",
+            "text": "PDF (1)"
+          },
+          {
+            "tag": "H3",
+            "text": "Code (1)"
+          },
+          {
+            "tag": "H3",
+            "text": "Video (1)"
+          },
+          {
+            "tag": "H3",
+            "text": "Matching announcements (2)"
+          }
+        ],
+        "unnamed": [],
+        "smallTargets": [
+          {
+            "name": "Reset filters",
+            "tag": "BUTTON",
+            "width": 74.140625,
+            "height": 20.140625
+          },
+          {
+            "name": "Lab 7 — Tree Traversal Handout",
+            "tag": "BUTTON",
+            "width": 6.609375,
+            "height": 550
+          },
+          {
+            "name": "Sorting Algorithms — Lab Exercises",
+            "tag": "BUTTON",
+            "width": 6.609375,
+            "height": 660
+          },
+          {
+            "name": "AVL Tree Lecture Notes",
+            "tag": "BUTTON",
+            "width": 6.609375,
+            "height": 418
+          },
+          {
+            "name": "AVL Insertion & Rotation Starter Code",
+            "tag": "BUTTON",
+            "width": 6.609375,
+            "height": 704
+          },
+          {
+            "name": "Sorting Algorithms — Guided Walkthrough",
+            "tag": "BUTTON",
+            "width": 4.640625,
+            "height": 770
+          }
+        ],
+        "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+        "loadedManrope": true,
+        "tokens": [
+          [
+            "--powder",
+            "#b3cce0"
+          ],
+          [
+            "--ink",
+            "#2f3b4b"
+          ],
+          [
+            "--canvas",
+            "#f4f4f4"
+          ],
+          [
+            "--mist",
+            "#ddebf7"
+          ]
+        ]
+      }
+    },
+    {
+      "label": "Real file published",
+      "pass": true,
+      "detail": "res-up-1795957570784-3wke"
+    },
+    {
+      "label": "IndexedDB stores exact selected bytes",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "File bytes survive refresh",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Quota failure reached application error state",
+      "pass": true,
+      "detail": {
+        "bytes": "QUALITY REPLACEMENT BYTES 456",
+        "version": 1,
+        "alert": "Unable to save changes. Browser storage may be full or restricted. Your published data is unchanged; retry after freeing space."
+      }
+    },
+    {
+      "label": "QR-D02 failed replacement retains original file bytes",
+      "pass": false,
+      "detail": {
+        "bytes": "QUALITY REPLACEMENT BYTES 456",
+        "version": 1,
+        "alert": "Unable to save changes. Browser storage may be full or restricted. Your published data is unchanged; retry after freeing space."
+      }
+    }
+  ],
+  "metrics": [
+    {
+      "label": "Student modules 320",
+      "width": 320,
+      "scrollWidth": 320,
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Data Structures & Algorithms"
+        },
+        {
+          "tag": "H2",
+          "text": "Graph Algorithms"
+        },
+        {
+          "tag": "H2",
+          "text": "Course content"
+        },
+        {
+          "tag": "H3",
+          "text": "Learning materials"
+        }
+      ],
+      "unnamed": [],
+      "smallTargets": [
+        {
+          "name": "Jump to Week 14",
+          "tag": "BUTTON",
+          "width": 101.984375,
+          "height": 20.140625
+        },
+        {
+          "name": "Expand all",
+          "tag": "BUTTON",
+          "width": 61.546875,
+          "height": 20.140625
+        }
+      ],
+      "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+      "loadedManrope": true,
+      "tokens": [
+        [
+          "--powder",
+          "#b3cce0"
+        ],
+        [
+          "--ink",
+          "#2f3b4b"
+        ],
+        [
+          "--canvas",
+          "#f4f4f4"
+        ],
+        [
+          "--mist",
+          "#ddebf7"
+        ]
+      ]
+    },
+    {
+      "label": "Student modules 360",
+      "width": 360,
+      "scrollWidth": 360,
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Data Structures & Algorithms"
+        },
+        {
+          "tag": "H2",
+          "text": "Graph Algorithms"
+        },
+        {
+          "tag": "H2",
+          "text": "Course content"
+        },
+        {
+          "tag": "H3",
+          "text": "Learning materials"
+        }
+      ],
+      "unnamed": [],
+      "smallTargets": [
+        {
+          "name": "Jump to Week 14",
+          "tag": "BUTTON",
+          "width": 101.984375,
+          "height": 20.140625
+        },
+        {
+          "name": "Expand all",
+          "tag": "BUTTON",
+          "width": 61.546875,
+          "height": 20.140625
+        }
+      ],
+      "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+      "loadedManrope": true,
+      "tokens": [
+        [
+          "--powder",
+          "#b3cce0"
+        ],
+        [
+          "--ink",
+          "#2f3b4b"
+        ],
+        [
+          "--canvas",
+          "#f4f4f4"
+        ],
+        [
+          "--mist",
+          "#ddebf7"
+        ]
+      ]
+    },
+    {
+      "label": "Student modules 390",
+      "width": 390,
+      "scrollWidth": 390,
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Data Structures & Algorithms"
+        },
+        {
+          "tag": "H2",
+          "text": "Graph Algorithms"
+        },
+        {
+          "tag": "H2",
+          "text": "Course content"
+        },
+        {
+          "tag": "H3",
+          "text": "Learning materials"
+        }
+      ],
+      "unnamed": [],
+      "smallTargets": [
+        {
+          "name": "Jump to Week 14",
+          "tag": "BUTTON",
+          "width": 101.984375,
+          "height": 20.140625
+        },
+        {
+          "name": "Expand all",
+          "tag": "BUTTON",
+          "width": 61.546875,
+          "height": 20.140625
+        }
+      ],
+      "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+      "loadedManrope": true,
+      "tokens": [
+        [
+          "--powder",
+          "#b3cce0"
+        ],
+        [
+          "--ink",
+          "#2f3b4b"
+        ],
+        [
+          "--canvas",
+          "#f4f4f4"
+        ],
+        [
+          "--mist",
+          "#ddebf7"
+        ]
+      ]
+    },
+    {
+      "label": "Student modules 430",
+      "width": 430,
+      "scrollWidth": 430,
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Data Structures & Algorithms"
+        },
+        {
+          "tag": "H2",
+          "text": "Graph Algorithms"
+        },
+        {
+          "tag": "H2",
+          "text": "Course content"
+        },
+        {
+          "tag": "H3",
+          "text": "Learning materials"
+        }
+      ],
+      "unnamed": [],
+      "smallTargets": [
+        {
+          "name": "Jump to Week 14",
+          "tag": "BUTTON",
+          "width": 101.984375,
+          "height": 20.140625
+        },
+        {
+          "name": "Expand all",
+          "tag": "BUTTON",
+          "width": 61.546875,
+          "height": 20.140625
+        }
+      ],
+      "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+      "loadedManrope": true,
+      "tokens": [
+        [
+          "--powder",
+          "#b3cce0"
+        ],
+        [
+          "--ink",
+          "#2f3b4b"
+        ],
+        [
+          "--canvas",
+          "#f4f4f4"
+        ],
+        [
+          "--mist",
+          "#ddebf7"
+        ]
+      ]
+    },
+    {
+      "label": "Student modules 768",
+      "width": 768,
+      "scrollWidth": 753,
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Data Structures & Algorithms"
+        },
+        {
+          "tag": "H2",
+          "text": "Graph Algorithms"
+        },
+        {
+          "tag": "H2",
+          "text": "Course content"
+        },
+        {
+          "tag": "H3",
+          "text": "Learning materials"
+        }
+      ],
+      "unnamed": [],
+      "smallTargets": [
+        {
+          "name": "CS201 · Data Structures & Algorithms\nCS305 · Computer Networks",
+          "tag": "SELECT",
+          "width": 555.84375,
+          "height": 20
+        },
+        {
+          "name": "Jump to Week 14",
+          "tag": "BUTTON",
+          "width": 101.984375,
+          "height": 20.140625
+        },
+        {
+          "name": "Expand all",
+          "tag": "BUTTON",
+          "width": 61.546875,
+          "height": 20.140625
+        }
+      ],
+      "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+      "loadedManrope": true,
+      "tokens": [
+        [
+          "--powder",
+          "#b3cce0"
+        ],
+        [
+          "--ink",
+          "#2f3b4b"
+        ],
+        [
+          "--canvas",
+          "#f4f4f4"
+        ],
+        [
+          "--mist",
+          "#ddebf7"
+        ]
+      ]
+    },
+    {
+      "label": "Student modules 820",
+      "width": 820,
+      "scrollWidth": 805,
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Data Structures & Algorithms"
+        },
+        {
+          "tag": "H2",
+          "text": "Graph Algorithms"
+        },
+        {
+          "tag": "H2",
+          "text": "Course content"
+        },
+        {
+          "tag": "H3",
+          "text": "Learning materials"
+        }
+      ],
+      "unnamed": [],
+      "smallTargets": [
+        {
+          "name": "CS201 · Data Structures & Algorithms\nCS305 · Computer Networks",
+          "tag": "SELECT",
+          "width": 607.84375,
+          "height": 20
+        },
+        {
+          "name": "Jump to Week 14",
+          "tag": "BUTTON",
+          "width": 101.984375,
+          "height": 20.140625
+        },
+        {
+          "name": "Expand all",
+          "tag": "BUTTON",
+          "width": 61.546875,
+          "height": 20.140625
+        }
+      ],
+      "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+      "loadedManrope": true,
+      "tokens": [
+        [
+          "--powder",
+          "#b3cce0"
+        ],
+        [
+          "--ink",
+          "#2f3b4b"
+        ],
+        [
+          "--canvas",
+          "#f4f4f4"
+        ],
+        [
+          "--mist",
+          "#ddebf7"
+        ]
+      ]
+    },
+    {
+      "label": "Student modules 1024",
+      "width": 1024,
+      "scrollWidth": 1009,
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Data Structures & Algorithms"
+        },
+        {
+          "tag": "H2",
+          "text": "Graph Algorithms"
+        },
+        {
+          "tag": "H2",
+          "text": "Course content"
+        },
+        {
+          "tag": "H3",
+          "text": "Learning materials"
+        }
+      ],
+      "unnamed": [],
+      "smallTargets": [
+        {
+          "name": "Design rationale",
+          "tag": "A",
+          "width": 117.34375,
+          "height": 20.140625
+        },
+        {
+          "name": "Reset",
+          "tag": "BUTTON",
+          "width": 51.4375,
+          "height": 20.140625
+        },
+        {
+          "name": "Jump to Week 14",
+          "tag": "BUTTON",
+          "width": 101.984375,
+          "height": 20.140625
+        },
+        {
+          "name": "Expand all",
+          "tag": "BUTTON",
+          "width": 61.546875,
+          "height": 20.140625
+        }
+      ],
+      "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+      "loadedManrope": true,
+      "tokens": [
+        [
+          "--powder",
+          "#b3cce0"
+        ],
+        [
+          "--ink",
+          "#2f3b4b"
+        ],
+        [
+          "--canvas",
+          "#f4f4f4"
+        ],
+        [
+          "--mist",
+          "#ddebf7"
+        ]
+      ]
+    },
+    {
+      "label": "Student modules 1280",
+      "width": 1280,
+      "scrollWidth": 1265,
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Data Structures & Algorithms"
+        },
+        {
+          "tag": "H2",
+          "text": "Graph Algorithms"
+        },
+        {
+          "tag": "H2",
+          "text": "Course content"
+        },
+        {
+          "tag": "H3",
+          "text": "Learning materials"
+        }
+      ],
+      "unnamed": [],
+      "smallTargets": [
+        {
+          "name": "Design rationale",
+          "tag": "A",
+          "width": 117.34375,
+          "height": 20.140625
+        },
+        {
+          "name": "Reset",
+          "tag": "BUTTON",
+          "width": 51.4375,
+          "height": 20.140625
+        },
+        {
+          "name": "Jump to Week 14",
+          "tag": "BUTTON",
+          "width": 101.984375,
+          "height": 20.140625
+        },
+        {
+          "name": "Expand all",
+          "tag": "BUTTON",
+          "width": 61.546875,
+          "height": 20.140625
+        }
+      ],
+      "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+      "loadedManrope": true,
+      "tokens": [
+        [
+          "--powder",
+          "#b3cce0"
+        ],
+        [
+          "--ink",
+          "#2f3b4b"
+        ],
+        [
+          "--canvas",
+          "#f4f4f4"
+        ],
+        [
+          "--mist",
+          "#ddebf7"
+        ]
+      ]
+    },
+    {
+      "label": "Student modules 1366",
+      "width": 1366,
+      "scrollWidth": 1351,
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Data Structures & Algorithms"
+        },
+        {
+          "tag": "H2",
+          "text": "Graph Algorithms"
+        },
+        {
+          "tag": "H3",
+          "text": "Your learning progress"
+        },
+        {
+          "tag": "H3",
+          "text": "Module completion"
+        },
+        {
+          "tag": "H3",
+          "text": "Upcoming deadline"
+        },
+        {
+          "tag": "H3",
+          "text": "Recent course changes"
+        },
+        {
+          "tag": "H3",
+          "text": "Quick access"
+        },
+        {
+          "tag": "H2",
+          "text": "Course content"
+        },
+        {
+          "tag": "H3",
+          "text": "Learning materials"
+        }
+      ],
+      "unnamed": [],
+      "smallTargets": [
+        {
+          "name": "Design rationale",
+          "tag": "A",
+          "width": 117.34375,
+          "height": 20.140625
+        },
+        {
+          "name": "Reset",
+          "tag": "BUTTON",
+          "width": 51.4375,
+          "height": 20.140625
+        },
+        {
+          "name": "AVL Tree Lecture Notes (v2)",
+          "tag": "BUTTON",
+          "width": 158.109375,
+          "height": 18.59375
+        },
+        {
+          "name": "3 new materials",
+          "tag": "BUTTON",
+          "width": 88.96875,
+          "height": 18.59375
+        },
+        {
+          "name": "Jump to Week 14",
+          "tag": "BUTTON",
+          "width": 101.984375,
+          "height": 20.140625
+        },
+        {
+          "name": "Expand all",
+          "tag": "BUTTON",
+          "width": 61.546875,
+          "height": 20.140625
+        }
+      ],
+      "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+      "loadedManrope": true,
+      "tokens": [
+        [
+          "--powder",
+          "#b3cce0"
+        ],
+        [
+          "--ink",
+          "#2f3b4b"
+        ],
+        [
+          "--canvas",
+          "#f4f4f4"
+        ],
+        [
+          "--mist",
+          "#ddebf7"
+        ]
+      ]
+    },
+    {
+      "label": "Student modules 1440",
+      "width": 1440,
+      "scrollWidth": 1425,
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Data Structures & Algorithms"
+        },
+        {
+          "tag": "H2",
+          "text": "Graph Algorithms"
+        },
+        {
+          "tag": "H3",
+          "text": "Your learning progress"
+        },
+        {
+          "tag": "H3",
+          "text": "Module completion"
+        },
+        {
+          "tag": "H3",
+          "text": "Upcoming deadline"
+        },
+        {
+          "tag": "H3",
+          "text": "Recent course changes"
+        },
+        {
+          "tag": "H3",
+          "text": "Quick access"
+        },
+        {
+          "tag": "H2",
+          "text": "Course content"
+        },
+        {
+          "tag": "H3",
+          "text": "Learning materials"
+        }
+      ],
+      "unnamed": [],
+      "smallTargets": [
+        {
+          "name": "Design rationale",
+          "tag": "A",
+          "width": 117.34375,
+          "height": 20.140625
+        },
+        {
+          "name": "Reset",
+          "tag": "BUTTON",
+          "width": 51.4375,
+          "height": 20.140625
+        },
+        {
+          "name": "AVL Tree Lecture Notes (v2)",
+          "tag": "BUTTON",
+          "width": 158.109375,
+          "height": 18.59375
+        },
+        {
+          "name": "3 new materials",
+          "tag": "BUTTON",
+          "width": 88.96875,
+          "height": 18.59375
+        },
+        {
+          "name": "Jump to Week 14",
+          "tag": "BUTTON",
+          "width": 101.984375,
+          "height": 20.140625
+        },
+        {
+          "name": "Expand all",
+          "tag": "BUTTON",
+          "width": 61.546875,
+          "height": 20.140625
+        }
+      ],
+      "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+      "loadedManrope": true,
+      "tokens": [
+        [
+          "--powder",
+          "#b3cce0"
+        ],
+        [
+          "--ink",
+          "#2f3b4b"
+        ],
+        [
+          "--canvas",
+          "#f4f4f4"
+        ],
+        [
+          "--mist",
+          "#ddebf7"
+        ]
+      ]
+    },
+    {
+      "label": "Student modules 1920",
+      "width": 1920,
+      "scrollWidth": 1905,
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Data Structures & Algorithms"
+        },
+        {
+          "tag": "H2",
+          "text": "Graph Algorithms"
+        },
+        {
+          "tag": "H3",
+          "text": "Your learning progress"
+        },
+        {
+          "tag": "H3",
+          "text": "Module completion"
+        },
+        {
+          "tag": "H3",
+          "text": "Upcoming deadline"
+        },
+        {
+          "tag": "H3",
+          "text": "Recent course changes"
+        },
+        {
+          "tag": "H3",
+          "text": "Quick access"
+        },
+        {
+          "tag": "H2",
+          "text": "Course content"
+        },
+        {
+          "tag": "H3",
+          "text": "Learning materials"
+        }
+      ],
+      "unnamed": [],
+      "smallTargets": [
+        {
+          "name": "Design rationale",
+          "tag": "A",
+          "width": 117.34375,
+          "height": 20.140625
+        },
+        {
+          "name": "Reset",
+          "tag": "BUTTON",
+          "width": 51.4375,
+          "height": 20.140625
+        },
+        {
+          "name": "AVL Tree Lecture Notes (v2)",
+          "tag": "BUTTON",
+          "width": 158.109375,
+          "height": 18.59375
+        },
+        {
+          "name": "3 new materials",
+          "tag": "BUTTON",
+          "width": 88.96875,
+          "height": 18.59375
+        },
+        {
+          "name": "Jump to Week 14",
+          "tag": "BUTTON",
+          "width": 101.984375,
+          "height": 20.140625
+        },
+        {
+          "name": "Expand all",
+          "tag": "BUTTON",
+          "width": 61.546875,
+          "height": 20.140625
+        }
+      ],
+      "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+      "loadedManrope": true,
+      "tokens": [
+        [
+          "--powder",
+          "#b3cce0"
+        ],
+        [
+          "--ink",
+          "#2f3b4b"
+        ],
+        [
+          "--canvas",
+          "#f4f4f4"
+        ],
+        [
+          "--mist",
+          "#ddebf7"
+        ]
+      ]
+    },
+    {
+      "label": "Student modules landscape",
+      "width": 844,
+      "scrollWidth": 844,
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Data Structures & Algorithms"
+        },
+        {
+          "tag": "H2",
+          "text": "Graph Algorithms"
+        },
+        {
+          "tag": "H2",
+          "text": "Course content"
+        },
+        {
+          "tag": "H3",
+          "text": "Learning materials"
+        }
+      ],
+      "unnamed": [],
+      "smallTargets": [
+        {
+          "name": "CS201 · Data Structures & Algorithms\nCS305 · Computer Networks",
+          "tag": "SELECT",
+          "width": 646.84375,
+          "height": 20
+        },
+        {
+          "name": "Jump to Week 14",
+          "tag": "BUTTON",
+          "width": 101.984375,
+          "height": 20.140625
+        },
+        {
+          "name": "Expand all",
+          "tag": "BUTTON",
+          "width": 61.546875,
+          "height": 20.140625
+        }
+      ],
+      "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+      "loadedManrope": true,
+      "tokens": [
+        [
+          "--powder",
+          "#b3cce0"
+        ],
+        [
+          "--ink",
+          "#2f3b4b"
+        ],
+        [
+          "--canvas",
+          "#f4f4f4"
+        ],
+        [
+          "--mist",
+          "#ddebf7"
+        ]
+      ]
+    },
+    {
+      "label": "Student announcements 320",
+      "width": 320,
+      "scrollWidth": 320,
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Announcements"
+        },
+        {
+          "tag": "H3",
+          "text": "Final examination schedule & revision scope"
+        },
+        {
+          "tag": "H3",
+          "text": "Week 14 preparation: Graph Algorithms (Dijkstra & Kruskal)"
+        },
+        {
+          "tag": "H3",
+          "text": "Updated AVL Tree Lecture Notes (Version 2)"
+        },
+        {
+          "tag": "H3",
+          "text": "Reminder: Lab 7 office hours & submission window"
+        },
+        {
+          "tag": "H3",
+          "text": "Lab 7 released: Tree Traversal & AVL Balancing"
+        }
+      ],
+      "unnamed": [],
+      "smallTargets": [],
+      "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+      "loadedManrope": true,
+      "tokens": [
+        [
+          "--powder",
+          "#b3cce0"
+        ],
+        [
+          "--ink",
+          "#2f3b4b"
+        ],
+        [
+          "--canvas",
+          "#f4f4f4"
+        ],
+        [
+          "--mist",
+          "#ddebf7"
+        ]
+      ]
+    },
+    {
+      "label": "Student announcements 360",
+      "width": 360,
+      "scrollWidth": 360,
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Announcements"
+        },
+        {
+          "tag": "H3",
+          "text": "Final examination schedule & revision scope"
+        },
+        {
+          "tag": "H3",
+          "text": "Week 14 preparation: Graph Algorithms (Dijkstra & Kruskal)"
+        },
+        {
+          "tag": "H3",
+          "text": "Updated AVL Tree Lecture Notes (Version 2)"
+        },
+        {
+          "tag": "H3",
+          "text": "Reminder: Lab 7 office hours & submission window"
+        },
+        {
+          "tag": "H3",
+          "text": "Lab 7 released: Tree Traversal & AVL Balancing"
+        }
+      ],
+      "unnamed": [],
+      "smallTargets": [],
+      "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+      "loadedManrope": true,
+      "tokens": [
+        [
+          "--powder",
+          "#b3cce0"
+        ],
+        [
+          "--ink",
+          "#2f3b4b"
+        ],
+        [
+          "--canvas",
+          "#f4f4f4"
+        ],
+        [
+          "--mist",
+          "#ddebf7"
+        ]
+      ]
+    },
+    {
+      "label": "Student announcements 390",
+      "width": 390,
+      "scrollWidth": 390,
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Announcements"
+        },
+        {
+          "tag": "H3",
+          "text": "Final examination schedule & revision scope"
+        },
+        {
+          "tag": "H3",
+          "text": "Week 14 preparation: Graph Algorithms (Dijkstra & Kruskal)"
+        },
+        {
+          "tag": "H3",
+          "text": "Updated AVL Tree Lecture Notes (Version 2)"
+        },
+        {
+          "tag": "H3",
+          "text": "Reminder: Lab 7 office hours & submission window"
+        },
+        {
+          "tag": "H3",
+          "text": "Lab 7 released: Tree Traversal & AVL Balancing"
+        }
+      ],
+      "unnamed": [],
+      "smallTargets": [],
+      "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+      "loadedManrope": true,
+      "tokens": [
+        [
+          "--powder",
+          "#b3cce0"
+        ],
+        [
+          "--ink",
+          "#2f3b4b"
+        ],
+        [
+          "--canvas",
+          "#f4f4f4"
+        ],
+        [
+          "--mist",
+          "#ddebf7"
+        ]
+      ]
+    },
+    {
+      "label": "Student announcements 430",
+      "width": 430,
+      "scrollWidth": 430,
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Announcements"
+        },
+        {
+          "tag": "H3",
+          "text": "Final examination schedule & revision scope"
+        },
+        {
+          "tag": "H3",
+          "text": "Week 14 preparation: Graph Algorithms (Dijkstra & Kruskal)"
+        },
+        {
+          "tag": "H3",
+          "text": "Updated AVL Tree Lecture Notes (Version 2)"
+        },
+        {
+          "tag": "H3",
+          "text": "Reminder: Lab 7 office hours & submission window"
+        },
+        {
+          "tag": "H3",
+          "text": "Lab 7 released: Tree Traversal & AVL Balancing"
+        }
+      ],
+      "unnamed": [],
+      "smallTargets": [],
+      "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+      "loadedManrope": true,
+      "tokens": [
+        [
+          "--powder",
+          "#b3cce0"
+        ],
+        [
+          "--ink",
+          "#2f3b4b"
+        ],
+        [
+          "--canvas",
+          "#f4f4f4"
+        ],
+        [
+          "--mist",
+          "#ddebf7"
+        ]
+      ]
+    },
+    {
+      "label": "Student announcements 768",
+      "width": 768,
+      "scrollWidth": 753,
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Announcements"
+        },
+        {
+          "tag": "H3",
+          "text": "Final examination schedule & revision scope"
+        },
+        {
+          "tag": "H3",
+          "text": "Week 14 preparation: Graph Algorithms (Dijkstra & Kruskal)"
+        },
+        {
+          "tag": "H3",
+          "text": "Updated AVL Tree Lecture Notes (Version 2)"
+        },
+        {
+          "tag": "H3",
+          "text": "Reminder: Lab 7 office hours & submission window"
+        },
+        {
+          "tag": "H3",
+          "text": "Lab 7 released: Tree Traversal & AVL Balancing"
+        }
+      ],
+      "unnamed": [],
+      "smallTargets": [
+        {
+          "name": "CS201 · Data Structures & Algorithms\nCS305 · Computer Networks",
+          "tag": "SELECT",
+          "width": 555.84375,
+          "height": 20
+        }
+      ],
+      "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+      "loadedManrope": true,
+      "tokens": [
+        [
+          "--powder",
+          "#b3cce0"
+        ],
+        [
+          "--ink",
+          "#2f3b4b"
+        ],
+        [
+          "--canvas",
+          "#f4f4f4"
+        ],
+        [
+          "--mist",
+          "#ddebf7"
+        ]
+      ]
+    },
+    {
+      "label": "Student announcements 820",
+      "width": 820,
+      "scrollWidth": 805,
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Announcements"
+        },
+        {
+          "tag": "H3",
+          "text": "Final examination schedule & revision scope"
+        },
+        {
+          "tag": "H3",
+          "text": "Week 14 preparation: Graph Algorithms (Dijkstra & Kruskal)"
+        },
+        {
+          "tag": "H3",
+          "text": "Updated AVL Tree Lecture Notes (Version 2)"
+        },
+        {
+          "tag": "H3",
+          "text": "Reminder: Lab 7 office hours & submission window"
+        },
+        {
+          "tag": "H3",
+          "text": "Lab 7 released: Tree Traversal & AVL Balancing"
+        }
+      ],
+      "unnamed": [],
+      "smallTargets": [
+        {
+          "name": "CS201 · Data Structures & Algorithms\nCS305 · Computer Networks",
+          "tag": "SELECT",
+          "width": 607.84375,
+          "height": 20
+        }
+      ],
+      "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+      "loadedManrope": true,
+      "tokens": [
+        [
+          "--powder",
+          "#b3cce0"
+        ],
+        [
+          "--ink",
+          "#2f3b4b"
+        ],
+        [
+          "--canvas",
+          "#f4f4f4"
+        ],
+        [
+          "--mist",
+          "#ddebf7"
+        ]
+      ]
+    },
+    {
+      "label": "Student announcements 1024",
+      "width": 1024,
+      "scrollWidth": 1009,
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Announcements"
+        },
+        {
+          "tag": "H3",
+          "text": "Final examination schedule & revision scope"
+        },
+        {
+          "tag": "H3",
+          "text": "Week 14 preparation: Graph Algorithms (Dijkstra & Kruskal)"
+        },
+        {
+          "tag": "H3",
+          "text": "Updated AVL Tree Lecture Notes (Version 2)"
+        },
+        {
+          "tag": "H3",
+          "text": "Reminder: Lab 7 office hours & submission window"
+        },
+        {
+          "tag": "H3",
+          "text": "Lab 7 released: Tree Traversal & AVL Balancing"
+        }
+      ],
+      "unnamed": [],
+      "smallTargets": [
+        {
+          "name": "Design rationale",
+          "tag": "A",
+          "width": 117.34375,
+          "height": 20.140625
+        },
+        {
+          "name": "Reset",
+          "tag": "BUTTON",
+          "width": 51.4375,
+          "height": 20.140625
+        }
+      ],
+      "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+      "loadedManrope": true,
+      "tokens": [
+        [
+          "--powder",
+          "#b3cce0"
+        ],
+        [
+          "--ink",
+          "#2f3b4b"
+        ],
+        [
+          "--canvas",
+          "#f4f4f4"
+        ],
+        [
+          "--mist",
+          "#ddebf7"
+        ]
+      ]
+    },
+    {
+      "label": "Student announcements 1280",
+      "width": 1280,
+      "scrollWidth": 1265,
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Announcements"
+        },
+        {
+          "tag": "H3",
+          "text": "Final examination schedule & revision scope"
+        },
+        {
+          "tag": "H3",
+          "text": "Week 14 preparation: Graph Algorithms (Dijkstra & Kruskal)"
+        },
+        {
+          "tag": "H3",
+          "text": "Updated AVL Tree Lecture Notes (Version 2)"
+        },
+        {
+          "tag": "H3",
+          "text": "Reminder: Lab 7 office hours & submission window"
+        },
+        {
+          "tag": "H3",
+          "text": "Lab 7 released: Tree Traversal & AVL Balancing"
+        }
+      ],
+      "unnamed": [],
+      "smallTargets": [
+        {
+          "name": "Design rationale",
+          "tag": "A",
+          "width": 117.34375,
+          "height": 20.140625
+        },
+        {
+          "name": "Reset",
+          "tag": "BUTTON",
+          "width": 51.4375,
+          "height": 20.140625
+        }
+      ],
+      "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+      "loadedManrope": true,
+      "tokens": [
+        [
+          "--powder",
+          "#b3cce0"
+        ],
+        [
+          "--ink",
+          "#2f3b4b"
+        ],
+        [
+          "--canvas",
+          "#f4f4f4"
+        ],
+        [
+          "--mist",
+          "#ddebf7"
+        ]
+      ]
+    },
+    {
+      "label": "Student announcements 1366",
+      "width": 1366,
+      "scrollWidth": 1351,
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Announcements"
+        },
+        {
+          "tag": "H3",
+          "text": "Final examination schedule & revision scope"
+        },
+        {
+          "tag": "H3",
+          "text": "Week 14 preparation: Graph Algorithms (Dijkstra & Kruskal)"
+        },
+        {
+          "tag": "H3",
+          "text": "Updated AVL Tree Lecture Notes (Version 2)"
+        },
+        {
+          "tag": "H3",
+          "text": "Reminder: Lab 7 office hours & submission window"
+        },
+        {
+          "tag": "H3",
+          "text": "Lab 7 released: Tree Traversal & AVL Balancing"
+        }
+      ],
+      "unnamed": [],
+      "smallTargets": [
+        {
+          "name": "Design rationale",
+          "tag": "A",
+          "width": 117.34375,
+          "height": 20.140625
+        },
+        {
+          "name": "Reset",
+          "tag": "BUTTON",
+          "width": 51.4375,
+          "height": 20.140625
+        }
+      ],
+      "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+      "loadedManrope": true,
+      "tokens": [
+        [
+          "--powder",
+          "#b3cce0"
+        ],
+        [
+          "--ink",
+          "#2f3b4b"
+        ],
+        [
+          "--canvas",
+          "#f4f4f4"
+        ],
+        [
+          "--mist",
+          "#ddebf7"
+        ]
+      ]
+    },
+    {
+      "label": "Student announcements 1440",
+      "width": 1440,
+      "scrollWidth": 1425,
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Announcements"
+        },
+        {
+          "tag": "H3",
+          "text": "Final examination schedule & revision scope"
+        },
+        {
+          "tag": "H3",
+          "text": "Week 14 preparation: Graph Algorithms (Dijkstra & Kruskal)"
+        },
+        {
+          "tag": "H3",
+          "text": "Updated AVL Tree Lecture Notes (Version 2)"
+        },
+        {
+          "tag": "H3",
+          "text": "Reminder: Lab 7 office hours & submission window"
+        },
+        {
+          "tag": "H3",
+          "text": "Lab 7 released: Tree Traversal & AVL Balancing"
+        }
+      ],
+      "unnamed": [],
+      "smallTargets": [
+        {
+          "name": "Design rationale",
+          "tag": "A",
+          "width": 117.34375,
+          "height": 20.140625
+        },
+        {
+          "name": "Reset",
+          "tag": "BUTTON",
+          "width": 51.4375,
+          "height": 20.140625
+        }
+      ],
+      "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+      "loadedManrope": true,
+      "tokens": [
+        [
+          "--powder",
+          "#b3cce0"
+        ],
+        [
+          "--ink",
+          "#2f3b4b"
+        ],
+        [
+          "--canvas",
+          "#f4f4f4"
+        ],
+        [
+          "--mist",
+          "#ddebf7"
+        ]
+      ]
+    },
+    {
+      "label": "Student announcements 1920",
+      "width": 1920,
+      "scrollWidth": 1905,
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Announcements"
+        },
+        {
+          "tag": "H3",
+          "text": "Final examination schedule & revision scope"
+        },
+        {
+          "tag": "H3",
+          "text": "Week 14 preparation: Graph Algorithms (Dijkstra & Kruskal)"
+        },
+        {
+          "tag": "H3",
+          "text": "Updated AVL Tree Lecture Notes (Version 2)"
+        },
+        {
+          "tag": "H3",
+          "text": "Reminder: Lab 7 office hours & submission window"
+        },
+        {
+          "tag": "H3",
+          "text": "Lab 7 released: Tree Traversal & AVL Balancing"
+        }
+      ],
+      "unnamed": [],
+      "smallTargets": [
+        {
+          "name": "Design rationale",
+          "tag": "A",
+          "width": 117.34375,
+          "height": 20.140625
+        },
+        {
+          "name": "Reset",
+          "tag": "BUTTON",
+          "width": 51.4375,
+          "height": 20.140625
+        }
+      ],
+      "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+      "loadedManrope": true,
+      "tokens": [
+        [
+          "--powder",
+          "#b3cce0"
+        ],
+        [
+          "--ink",
+          "#2f3b4b"
+        ],
+        [
+          "--canvas",
+          "#f4f4f4"
+        ],
+        [
+          "--mist",
+          "#ddebf7"
+        ]
+      ]
+    },
+    {
+      "label": "Student announcements landscape",
+      "width": 844,
+      "scrollWidth": 844,
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Announcements"
+        },
+        {
+          "tag": "H3",
+          "text": "Final examination schedule & revision scope"
+        },
+        {
+          "tag": "H3",
+          "text": "Week 14 preparation: Graph Algorithms (Dijkstra & Kruskal)"
+        },
+        {
+          "tag": "H3",
+          "text": "Updated AVL Tree Lecture Notes (Version 2)"
+        },
+        {
+          "tag": "H3",
+          "text": "Reminder: Lab 7 office hours & submission window"
+        },
+        {
+          "tag": "H3",
+          "text": "Lab 7 released: Tree Traversal & AVL Balancing"
+        }
+      ],
+      "unnamed": [],
+      "smallTargets": [
+        {
+          "name": "CS201 · Data Structures & Algorithms\nCS305 · Computer Networks",
+          "tag": "SELECT",
+          "width": 646.84375,
+          "height": 20
+        }
+      ],
+      "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+      "loadedManrope": true,
+      "tokens": [
+        [
+          "--powder",
+          "#b3cce0"
+        ],
+        [
+          "--ink",
+          "#2f3b4b"
+        ],
+        [
+          "--canvas",
+          "#f4f4f4"
+        ],
+        [
+          "--mist",
+          "#ddebf7"
+        ]
+      ]
+    },
+    {
+      "label": "Professor modules 320",
+      "width": 320,
+      "scrollWidth": 320,
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Data Structures & Algorithms"
+        },
+        {
+          "tag": "H2",
+          "text": "Course content"
+        },
+        {
+          "tag": "H3",
+          "text": "Learning materials"
+        }
+      ],
+      "unnamed": [],
+      "smallTargets": [
+        {
+          "name": "Jump to Week 14",
+          "tag": "BUTTON",
+          "width": 101.984375,
+          "height": 20.140625
+        },
+        {
+          "name": "Expand all",
+          "tag": "BUTTON",
+          "width": 61.546875,
+          "height": 20.140625
+        }
+      ],
+      "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+      "loadedManrope": true,
+      "tokens": [
+        [
+          "--powder",
+          "#b3cce0"
+        ],
+        [
+          "--ink",
+          "#2f3b4b"
+        ],
+        [
+          "--canvas",
+          "#f4f4f4"
+        ],
+        [
+          "--mist",
+          "#ddebf7"
+        ]
+      ]
+    },
+    {
+      "label": "Professor modules 360",
+      "width": 360,
+      "scrollWidth": 360,
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Data Structures & Algorithms"
+        },
+        {
+          "tag": "H2",
+          "text": "Course content"
+        },
+        {
+          "tag": "H3",
+          "text": "Learning materials"
+        }
+      ],
+      "unnamed": [],
+      "smallTargets": [
+        {
+          "name": "Jump to Week 14",
+          "tag": "BUTTON",
+          "width": 101.984375,
+          "height": 20.140625
+        },
+        {
+          "name": "Expand all",
+          "tag": "BUTTON",
+          "width": 61.546875,
+          "height": 20.140625
+        }
+      ],
+      "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+      "loadedManrope": true,
+      "tokens": [
+        [
+          "--powder",
+          "#b3cce0"
+        ],
+        [
+          "--ink",
+          "#2f3b4b"
+        ],
+        [
+          "--canvas",
+          "#f4f4f4"
+        ],
+        [
+          "--mist",
+          "#ddebf7"
+        ]
+      ]
+    },
+    {
+      "label": "Professor modules 390",
+      "width": 390,
+      "scrollWidth": 390,
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Data Structures & Algorithms"
+        },
+        {
+          "tag": "H2",
+          "text": "Course content"
+        },
+        {
+          "tag": "H3",
+          "text": "Learning materials"
+        }
+      ],
+      "unnamed": [],
+      "smallTargets": [
+        {
+          "name": "Jump to Week 14",
+          "tag": "BUTTON",
+          "width": 101.984375,
+          "height": 20.140625
+        },
+        {
+          "name": "Expand all",
+          "tag": "BUTTON",
+          "width": 61.546875,
+          "height": 20.140625
+        }
+      ],
+      "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+      "loadedManrope": true,
+      "tokens": [
+        [
+          "--powder",
+          "#b3cce0"
+        ],
+        [
+          "--ink",
+          "#2f3b4b"
+        ],
+        [
+          "--canvas",
+          "#f4f4f4"
+        ],
+        [
+          "--mist",
+          "#ddebf7"
+        ]
+      ]
+    },
+    {
+      "label": "Professor modules 430",
+      "width": 430,
+      "scrollWidth": 430,
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Data Structures & Algorithms"
+        },
+        {
+          "tag": "H2",
+          "text": "Course content"
+        },
+        {
+          "tag": "H3",
+          "text": "Learning materials"
+        }
+      ],
+      "unnamed": [],
+      "smallTargets": [
+        {
+          "name": "Jump to Week 14",
+          "tag": "BUTTON",
+          "width": 101.984375,
+          "height": 20.140625
+        },
+        {
+          "name": "Expand all",
+          "tag": "BUTTON",
+          "width": 61.546875,
+          "height": 20.140625
+        }
+      ],
+      "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+      "loadedManrope": true,
+      "tokens": [
+        [
+          "--powder",
+          "#b3cce0"
+        ],
+        [
+          "--ink",
+          "#2f3b4b"
+        ],
+        [
+          "--canvas",
+          "#f4f4f4"
+        ],
+        [
+          "--mist",
+          "#ddebf7"
+        ]
+      ]
+    },
+    {
+      "label": "Professor modules 768",
+      "width": 768,
+      "scrollWidth": 753,
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Data Structures & Algorithms"
+        },
+        {
+          "tag": "H2",
+          "text": "Course content"
+        },
+        {
+          "tag": "H3",
+          "text": "Learning materials"
+        }
+      ],
+      "unnamed": [],
+      "smallTargets": [
+        {
+          "name": "CS201 · Data Structures & Algorithms\nCS305 · Computer Networks",
+          "tag": "SELECT",
+          "width": 555.84375,
+          "height": 20
+        },
+        {
+          "name": "Jump to Week 14",
+          "tag": "BUTTON",
+          "width": 101.984375,
+          "height": 20.140625
+        },
+        {
+          "name": "Expand all",
+          "tag": "BUTTON",
+          "width": 61.546875,
+          "height": 20.140625
+        }
+      ],
+      "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+      "loadedManrope": true,
+      "tokens": [
+        [
+          "--powder",
+          "#b3cce0"
+        ],
+        [
+          "--ink",
+          "#2f3b4b"
+        ],
+        [
+          "--canvas",
+          "#f4f4f4"
+        ],
+        [
+          "--mist",
+          "#ddebf7"
+        ]
+      ]
+    },
+    {
+      "label": "Professor modules 820",
+      "width": 820,
+      "scrollWidth": 805,
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Data Structures & Algorithms"
+        },
+        {
+          "tag": "H2",
+          "text": "Course content"
+        },
+        {
+          "tag": "H3",
+          "text": "Learning materials"
+        }
+      ],
+      "unnamed": [],
+      "smallTargets": [
+        {
+          "name": "CS201 · Data Structures & Algorithms\nCS305 · Computer Networks",
+          "tag": "SELECT",
+          "width": 607.84375,
+          "height": 20
+        },
+        {
+          "name": "Jump to Week 14",
+          "tag": "BUTTON",
+          "width": 101.984375,
+          "height": 20.140625
+        },
+        {
+          "name": "Expand all",
+          "tag": "BUTTON",
+          "width": 61.546875,
+          "height": 20.140625
+        }
+      ],
+      "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+      "loadedManrope": true,
+      "tokens": [
+        [
+          "--powder",
+          "#b3cce0"
+        ],
+        [
+          "--ink",
+          "#2f3b4b"
+        ],
+        [
+          "--canvas",
+          "#f4f4f4"
+        ],
+        [
+          "--mist",
+          "#ddebf7"
+        ]
+      ]
+    },
+    {
+      "label": "Professor modules 1024",
+      "width": 1024,
+      "scrollWidth": 1009,
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Data Structures & Algorithms"
+        },
+        {
+          "tag": "H2",
+          "text": "Course content"
+        },
+        {
+          "tag": "H3",
+          "text": "Learning materials"
+        }
+      ],
+      "unnamed": [],
+      "smallTargets": [
+        {
+          "name": "Design rationale",
+          "tag": "A",
+          "width": 117.34375,
+          "height": 20.140625
+        },
+        {
+          "name": "Reset",
+          "tag": "BUTTON",
+          "width": 51.4375,
+          "height": 20.140625
+        },
+        {
+          "name": "Jump to Week 14",
+          "tag": "BUTTON",
+          "width": 101.984375,
+          "height": 20.140625
+        },
+        {
+          "name": "Expand all",
+          "tag": "BUTTON",
+          "width": 61.546875,
+          "height": 20.140625
+        }
+      ],
+      "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+      "loadedManrope": true,
+      "tokens": [
+        [
+          "--powder",
+          "#b3cce0"
+        ],
+        [
+          "--ink",
+          "#2f3b4b"
+        ],
+        [
+          "--canvas",
+          "#f4f4f4"
+        ],
+        [
+          "--mist",
+          "#ddebf7"
+        ]
+      ]
+    },
+    {
+      "label": "Professor modules 1280",
+      "width": 1280,
+      "scrollWidth": 1265,
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Data Structures & Algorithms"
+        },
+        {
+          "tag": "H2",
+          "text": "Course content"
+        },
+        {
+          "tag": "H3",
+          "text": "Learning materials"
+        }
+      ],
+      "unnamed": [],
+      "smallTargets": [
+        {
+          "name": "Design rationale",
+          "tag": "A",
+          "width": 117.34375,
+          "height": 20.140625
+        },
+        {
+          "name": "Reset",
+          "tag": "BUTTON",
+          "width": 51.4375,
+          "height": 20.140625
+        },
+        {
+          "name": "Jump to Week 14",
+          "tag": "BUTTON",
+          "width": 101.984375,
+          "height": 20.140625
+        },
+        {
+          "name": "Expand all",
+          "tag": "BUTTON",
+          "width": 61.546875,
+          "height": 20.140625
+        }
+      ],
+      "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+      "loadedManrope": true,
+      "tokens": [
+        [
+          "--powder",
+          "#b3cce0"
+        ],
+        [
+          "--ink",
+          "#2f3b4b"
+        ],
+        [
+          "--canvas",
+          "#f4f4f4"
+        ],
+        [
+          "--mist",
+          "#ddebf7"
+        ]
+      ]
+    },
+    {
+      "label": "Professor modules 1366",
+      "width": 1366,
+      "scrollWidth": 1351,
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Data Structures & Algorithms"
+        },
+        {
+          "tag": "H3",
+          "text": "Course overview"
+        },
+        {
+          "tag": "H3",
+          "text": "Module insights"
+        },
+        {
+          "tag": "H3",
+          "text": "Upcoming deadline"
+        },
+        {
+          "tag": "H3",
+          "text": "Publishing tools"
+        },
+        {
+          "tag": "H2",
+          "text": "Course content"
+        },
+        {
+          "tag": "H3",
+          "text": "Learning materials"
+        }
+      ],
+      "unnamed": [],
+      "smallTargets": [
+        {
+          "name": "Design rationale",
+          "tag": "A",
+          "width": 117.34375,
+          "height": 20.140625
+        },
+        {
+          "name": "Reset",
+          "tag": "BUTTON",
+          "width": 51.4375,
+          "height": 20.140625
+        },
+        {
+          "name": "Jump to Week 14",
+          "tag": "BUTTON",
+          "width": 101.984375,
+          "height": 20.140625
+        },
+        {
+          "name": "Expand all",
+          "tag": "BUTTON",
+          "width": 61.546875,
+          "height": 20.140625
+        }
+      ],
+      "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+      "loadedManrope": true,
+      "tokens": [
+        [
+          "--powder",
+          "#b3cce0"
+        ],
+        [
+          "--ink",
+          "#2f3b4b"
+        ],
+        [
+          "--canvas",
+          "#f4f4f4"
+        ],
+        [
+          "--mist",
+          "#ddebf7"
+        ]
+      ]
+    },
+    {
+      "label": "Professor modules 1440",
+      "width": 1440,
+      "scrollWidth": 1425,
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Data Structures & Algorithms"
+        },
+        {
+          "tag": "H3",
+          "text": "Course overview"
+        },
+        {
+          "tag": "H3",
+          "text": "Module insights"
+        },
+        {
+          "tag": "H3",
+          "text": "Upcoming deadline"
+        },
+        {
+          "tag": "H3",
+          "text": "Publishing tools"
+        },
+        {
+          "tag": "H2",
+          "text": "Course content"
+        },
+        {
+          "tag": "H3",
+          "text": "Learning materials"
+        }
+      ],
+      "unnamed": [],
+      "smallTargets": [
+        {
+          "name": "Design rationale",
+          "tag": "A",
+          "width": 117.34375,
+          "height": 20.140625
+        },
+        {
+          "name": "Reset",
+          "tag": "BUTTON",
+          "width": 51.4375,
+          "height": 20.140625
+        },
+        {
+          "name": "Jump to Week 14",
+          "tag": "BUTTON",
+          "width": 101.984375,
+          "height": 20.140625
+        },
+        {
+          "name": "Expand all",
+          "tag": "BUTTON",
+          "width": 61.546875,
+          "height": 20.140625
+        }
+      ],
+      "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+      "loadedManrope": true,
+      "tokens": [
+        [
+          "--powder",
+          "#b3cce0"
+        ],
+        [
+          "--ink",
+          "#2f3b4b"
+        ],
+        [
+          "--canvas",
+          "#f4f4f4"
+        ],
+        [
+          "--mist",
+          "#ddebf7"
+        ]
+      ]
+    },
+    {
+      "label": "Professor modules 1920",
+      "width": 1920,
+      "scrollWidth": 1905,
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Data Structures & Algorithms"
+        },
+        {
+          "tag": "H3",
+          "text": "Course overview"
+        },
+        {
+          "tag": "H3",
+          "text": "Module insights"
+        },
+        {
+          "tag": "H3",
+          "text": "Upcoming deadline"
+        },
+        {
+          "tag": "H3",
+          "text": "Publishing tools"
+        },
+        {
+          "tag": "H2",
+          "text": "Course content"
+        },
+        {
+          "tag": "H3",
+          "text": "Learning materials"
+        }
+      ],
+      "unnamed": [],
+      "smallTargets": [
+        {
+          "name": "Design rationale",
+          "tag": "A",
+          "width": 117.34375,
+          "height": 20.140625
+        },
+        {
+          "name": "Reset",
+          "tag": "BUTTON",
+          "width": 51.4375,
+          "height": 20.140625
+        },
+        {
+          "name": "Jump to Week 14",
+          "tag": "BUTTON",
+          "width": 101.984375,
+          "height": 20.140625
+        },
+        {
+          "name": "Expand all",
+          "tag": "BUTTON",
+          "width": 61.546875,
+          "height": 20.140625
+        }
+      ],
+      "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+      "loadedManrope": true,
+      "tokens": [
+        [
+          "--powder",
+          "#b3cce0"
+        ],
+        [
+          "--ink",
+          "#2f3b4b"
+        ],
+        [
+          "--canvas",
+          "#f4f4f4"
+        ],
+        [
+          "--mist",
+          "#ddebf7"
+        ]
+      ]
+    },
+    {
+      "label": "Professor modules landscape",
+      "width": 844,
+      "scrollWidth": 844,
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Data Structures & Algorithms"
+        },
+        {
+          "tag": "H2",
+          "text": "Course content"
+        },
+        {
+          "tag": "H3",
+          "text": "Learning materials"
+        }
+      ],
+      "unnamed": [],
+      "smallTargets": [
+        {
+          "name": "CS201 · Data Structures & Algorithms\nCS305 · Computer Networks",
+          "tag": "SELECT",
+          "width": 646.84375,
+          "height": 20
+        },
+        {
+          "name": "Jump to Week 14",
+          "tag": "BUTTON",
+          "width": 101.984375,
+          "height": 20.140625
+        },
+        {
+          "name": "Expand all",
+          "tag": "BUTTON",
+          "width": 61.546875,
+          "height": 20.140625
+        }
+      ],
+      "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+      "loadedManrope": true,
+      "tokens": [
+        [
+          "--powder",
+          "#b3cce0"
+        ],
+        [
+          "--ink",
+          "#2f3b4b"
+        ],
+        [
+          "--canvas",
+          "#f4f4f4"
+        ],
+        [
+          "--mist",
+          "#ddebf7"
+        ]
+      ]
+    },
+    {
+      "label": "Professor announcements 320",
+      "width": 320,
+      "scrollWidth": 320,
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Announcements"
+        },
+        {
+          "tag": "H3",
+          "text": "Final examination schedule & revision scope"
+        },
+        {
+          "tag": "H3",
+          "text": "Week 14 preparation: Graph Algorithms (Dijkstra & Kruskal)"
+        },
+        {
+          "tag": "H3",
+          "text": "Updated AVL Tree Lecture Notes (Version 2)"
+        },
+        {
+          "tag": "H3",
+          "text": "Reminder: Lab 7 office hours & submission window"
+        },
+        {
+          "tag": "H3",
+          "text": "Lab 7 released: Tree Traversal & AVL Balancing"
+        }
+      ],
+      "unnamed": [],
+      "smallTargets": [],
+      "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+      "loadedManrope": true,
+      "tokens": [
+        [
+          "--powder",
+          "#b3cce0"
+        ],
+        [
+          "--ink",
+          "#2f3b4b"
+        ],
+        [
+          "--canvas",
+          "#f4f4f4"
+        ],
+        [
+          "--mist",
+          "#ddebf7"
+        ]
+      ]
+    },
+    {
+      "label": "Professor announcements 360",
+      "width": 360,
+      "scrollWidth": 360,
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Announcements"
+        },
+        {
+          "tag": "H3",
+          "text": "Final examination schedule & revision scope"
+        },
+        {
+          "tag": "H3",
+          "text": "Week 14 preparation: Graph Algorithms (Dijkstra & Kruskal)"
+        },
+        {
+          "tag": "H3",
+          "text": "Updated AVL Tree Lecture Notes (Version 2)"
+        },
+        {
+          "tag": "H3",
+          "text": "Reminder: Lab 7 office hours & submission window"
+        },
+        {
+          "tag": "H3",
+          "text": "Lab 7 released: Tree Traversal & AVL Balancing"
+        }
+      ],
+      "unnamed": [],
+      "smallTargets": [],
+      "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+      "loadedManrope": true,
+      "tokens": [
+        [
+          "--powder",
+          "#b3cce0"
+        ],
+        [
+          "--ink",
+          "#2f3b4b"
+        ],
+        [
+          "--canvas",
+          "#f4f4f4"
+        ],
+        [
+          "--mist",
+          "#ddebf7"
+        ]
+      ]
+    },
+    {
+      "label": "Professor announcements 390",
+      "width": 390,
+      "scrollWidth": 390,
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Announcements"
+        },
+        {
+          "tag": "H3",
+          "text": "Final examination schedule & revision scope"
+        },
+        {
+          "tag": "H3",
+          "text": "Week 14 preparation: Graph Algorithms (Dijkstra & Kruskal)"
+        },
+        {
+          "tag": "H3",
+          "text": "Updated AVL Tree Lecture Notes (Version 2)"
+        },
+        {
+          "tag": "H3",
+          "text": "Reminder: Lab 7 office hours & submission window"
+        },
+        {
+          "tag": "H3",
+          "text": "Lab 7 released: Tree Traversal & AVL Balancing"
+        }
+      ],
+      "unnamed": [],
+      "smallTargets": [],
+      "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+      "loadedManrope": true,
+      "tokens": [
+        [
+          "--powder",
+          "#b3cce0"
+        ],
+        [
+          "--ink",
+          "#2f3b4b"
+        ],
+        [
+          "--canvas",
+          "#f4f4f4"
+        ],
+        [
+          "--mist",
+          "#ddebf7"
+        ]
+      ]
+    },
+    {
+      "label": "Professor announcements 430",
+      "width": 430,
+      "scrollWidth": 430,
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Announcements"
+        },
+        {
+          "tag": "H3",
+          "text": "Final examination schedule & revision scope"
+        },
+        {
+          "tag": "H3",
+          "text": "Week 14 preparation: Graph Algorithms (Dijkstra & Kruskal)"
+        },
+        {
+          "tag": "H3",
+          "text": "Updated AVL Tree Lecture Notes (Version 2)"
+        },
+        {
+          "tag": "H3",
+          "text": "Reminder: Lab 7 office hours & submission window"
+        },
+        {
+          "tag": "H3",
+          "text": "Lab 7 released: Tree Traversal & AVL Balancing"
+        }
+      ],
+      "unnamed": [],
+      "smallTargets": [],
+      "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+      "loadedManrope": true,
+      "tokens": [
+        [
+          "--powder",
+          "#b3cce0"
+        ],
+        [
+          "--ink",
+          "#2f3b4b"
+        ],
+        [
+          "--canvas",
+          "#f4f4f4"
+        ],
+        [
+          "--mist",
+          "#ddebf7"
+        ]
+      ]
+    },
+    {
+      "label": "Professor announcements 768",
+      "width": 768,
+      "scrollWidth": 753,
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Announcements"
+        },
+        {
+          "tag": "H3",
+          "text": "Final examination schedule & revision scope"
+        },
+        {
+          "tag": "H3",
+          "text": "Week 14 preparation: Graph Algorithms (Dijkstra & Kruskal)"
+        },
+        {
+          "tag": "H3",
+          "text": "Updated AVL Tree Lecture Notes (Version 2)"
+        },
+        {
+          "tag": "H3",
+          "text": "Reminder: Lab 7 office hours & submission window"
+        },
+        {
+          "tag": "H3",
+          "text": "Lab 7 released: Tree Traversal & AVL Balancing"
+        }
+      ],
+      "unnamed": [],
+      "smallTargets": [
+        {
+          "name": "CS201 · Data Structures & Algorithms\nCS305 · Computer Networks",
+          "tag": "SELECT",
+          "width": 555.84375,
+          "height": 20
+        }
+      ],
+      "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+      "loadedManrope": true,
+      "tokens": [
+        [
+          "--powder",
+          "#b3cce0"
+        ],
+        [
+          "--ink",
+          "#2f3b4b"
+        ],
+        [
+          "--canvas",
+          "#f4f4f4"
+        ],
+        [
+          "--mist",
+          "#ddebf7"
+        ]
+      ]
+    },
+    {
+      "label": "Professor announcements 820",
+      "width": 820,
+      "scrollWidth": 805,
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Announcements"
+        },
+        {
+          "tag": "H3",
+          "text": "Final examination schedule & revision scope"
+        },
+        {
+          "tag": "H3",
+          "text": "Week 14 preparation: Graph Algorithms (Dijkstra & Kruskal)"
+        },
+        {
+          "tag": "H3",
+          "text": "Updated AVL Tree Lecture Notes (Version 2)"
+        },
+        {
+          "tag": "H3",
+          "text": "Reminder: Lab 7 office hours & submission window"
+        },
+        {
+          "tag": "H3",
+          "text": "Lab 7 released: Tree Traversal & AVL Balancing"
+        }
+      ],
+      "unnamed": [],
+      "smallTargets": [
+        {
+          "name": "CS201 · Data Structures & Algorithms\nCS305 · Computer Networks",
+          "tag": "SELECT",
+          "width": 607.84375,
+          "height": 20
+        }
+      ],
+      "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+      "loadedManrope": true,
+      "tokens": [
+        [
+          "--powder",
+          "#b3cce0"
+        ],
+        [
+          "--ink",
+          "#2f3b4b"
+        ],
+        [
+          "--canvas",
+          "#f4f4f4"
+        ],
+        [
+          "--mist",
+          "#ddebf7"
+        ]
+      ]
+    },
+    {
+      "label": "Professor announcements 1024",
+      "width": 1024,
+      "scrollWidth": 1009,
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Announcements"
+        },
+        {
+          "tag": "H3",
+          "text": "Final examination schedule & revision scope"
+        },
+        {
+          "tag": "H3",
+          "text": "Week 14 preparation: Graph Algorithms (Dijkstra & Kruskal)"
+        },
+        {
+          "tag": "H3",
+          "text": "Updated AVL Tree Lecture Notes (Version 2)"
+        },
+        {
+          "tag": "H3",
+          "text": "Reminder: Lab 7 office hours & submission window"
+        },
+        {
+          "tag": "H3",
+          "text": "Lab 7 released: Tree Traversal & AVL Balancing"
+        }
+      ],
+      "unnamed": [],
+      "smallTargets": [
+        {
+          "name": "Design rationale",
+          "tag": "A",
+          "width": 117.34375,
+          "height": 20.140625
+        },
+        {
+          "name": "Reset",
+          "tag": "BUTTON",
+          "width": 51.4375,
+          "height": 20.140625
+        }
+      ],
+      "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+      "loadedManrope": true,
+      "tokens": [
+        [
+          "--powder",
+          "#b3cce0"
+        ],
+        [
+          "--ink",
+          "#2f3b4b"
+        ],
+        [
+          "--canvas",
+          "#f4f4f4"
+        ],
+        [
+          "--mist",
+          "#ddebf7"
+        ]
+      ]
+    },
+    {
+      "label": "Professor announcements 1280",
+      "width": 1280,
+      "scrollWidth": 1265,
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Announcements"
+        },
+        {
+          "tag": "H3",
+          "text": "Final examination schedule & revision scope"
+        },
+        {
+          "tag": "H3",
+          "text": "Week 14 preparation: Graph Algorithms (Dijkstra & Kruskal)"
+        },
+        {
+          "tag": "H3",
+          "text": "Updated AVL Tree Lecture Notes (Version 2)"
+        },
+        {
+          "tag": "H3",
+          "text": "Reminder: Lab 7 office hours & submission window"
+        },
+        {
+          "tag": "H3",
+          "text": "Lab 7 released: Tree Traversal & AVL Balancing"
+        }
+      ],
+      "unnamed": [],
+      "smallTargets": [
+        {
+          "name": "Design rationale",
+          "tag": "A",
+          "width": 117.34375,
+          "height": 20.140625
+        },
+        {
+          "name": "Reset",
+          "tag": "BUTTON",
+          "width": 51.4375,
+          "height": 20.140625
+        }
+      ],
+      "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+      "loadedManrope": true,
+      "tokens": [
+        [
+          "--powder",
+          "#b3cce0"
+        ],
+        [
+          "--ink",
+          "#2f3b4b"
+        ],
+        [
+          "--canvas",
+          "#f4f4f4"
+        ],
+        [
+          "--mist",
+          "#ddebf7"
+        ]
+      ]
+    },
+    {
+      "label": "Professor announcements 1366",
+      "width": 1366,
+      "scrollWidth": 1351,
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Announcements"
+        },
+        {
+          "tag": "H3",
+          "text": "Final examination schedule & revision scope"
+        },
+        {
+          "tag": "H3",
+          "text": "Week 14 preparation: Graph Algorithms (Dijkstra & Kruskal)"
+        },
+        {
+          "tag": "H3",
+          "text": "Updated AVL Tree Lecture Notes (Version 2)"
+        },
+        {
+          "tag": "H3",
+          "text": "Reminder: Lab 7 office hours & submission window"
+        },
+        {
+          "tag": "H3",
+          "text": "Lab 7 released: Tree Traversal & AVL Balancing"
+        }
+      ],
+      "unnamed": [],
+      "smallTargets": [
+        {
+          "name": "Design rationale",
+          "tag": "A",
+          "width": 117.34375,
+          "height": 20.140625
+        },
+        {
+          "name": "Reset",
+          "tag": "BUTTON",
+          "width": 51.4375,
+          "height": 20.140625
+        }
+      ],
+      "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+      "loadedManrope": true,
+      "tokens": [
+        [
+          "--powder",
+          "#b3cce0"
+        ],
+        [
+          "--ink",
+          "#2f3b4b"
+        ],
+        [
+          "--canvas",
+          "#f4f4f4"
+        ],
+        [
+          "--mist",
+          "#ddebf7"
+        ]
+      ]
+    },
+    {
+      "label": "Professor announcements 1440",
+      "width": 1440,
+      "scrollWidth": 1425,
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Announcements"
+        },
+        {
+          "tag": "H3",
+          "text": "Final examination schedule & revision scope"
+        },
+        {
+          "tag": "H3",
+          "text": "Week 14 preparation: Graph Algorithms (Dijkstra & Kruskal)"
+        },
+        {
+          "tag": "H3",
+          "text": "Updated AVL Tree Lecture Notes (Version 2)"
+        },
+        {
+          "tag": "H3",
+          "text": "Reminder: Lab 7 office hours & submission window"
+        },
+        {
+          "tag": "H3",
+          "text": "Lab 7 released: Tree Traversal & AVL Balancing"
+        }
+      ],
+      "unnamed": [],
+      "smallTargets": [
+        {
+          "name": "Design rationale",
+          "tag": "A",
+          "width": 117.34375,
+          "height": 20.140625
+        },
+        {
+          "name": "Reset",
+          "tag": "BUTTON",
+          "width": 51.4375,
+          "height": 20.140625
+        }
+      ],
+      "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+      "loadedManrope": true,
+      "tokens": [
+        [
+          "--powder",
+          "#b3cce0"
+        ],
+        [
+          "--ink",
+          "#2f3b4b"
+        ],
+        [
+          "--canvas",
+          "#f4f4f4"
+        ],
+        [
+          "--mist",
+          "#ddebf7"
+        ]
+      ]
+    },
+    {
+      "label": "Professor announcements 1920",
+      "width": 1920,
+      "scrollWidth": 1905,
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Announcements"
+        },
+        {
+          "tag": "H3",
+          "text": "Final examination schedule & revision scope"
+        },
+        {
+          "tag": "H3",
+          "text": "Week 14 preparation: Graph Algorithms (Dijkstra & Kruskal)"
+        },
+        {
+          "tag": "H3",
+          "text": "Updated AVL Tree Lecture Notes (Version 2)"
+        },
+        {
+          "tag": "H3",
+          "text": "Reminder: Lab 7 office hours & submission window"
+        },
+        {
+          "tag": "H3",
+          "text": "Lab 7 released: Tree Traversal & AVL Balancing"
+        }
+      ],
+      "unnamed": [],
+      "smallTargets": [
+        {
+          "name": "Design rationale",
+          "tag": "A",
+          "width": 117.34375,
+          "height": 20.140625
+        },
+        {
+          "name": "Reset",
+          "tag": "BUTTON",
+          "width": 51.4375,
+          "height": 20.140625
+        }
+      ],
+      "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+      "loadedManrope": true,
+      "tokens": [
+        [
+          "--powder",
+          "#b3cce0"
+        ],
+        [
+          "--ink",
+          "#2f3b4b"
+        ],
+        [
+          "--canvas",
+          "#f4f4f4"
+        ],
+        [
+          "--mist",
+          "#ddebf7"
+        ]
+      ]
+    },
+    {
+      "label": "Professor announcements landscape",
+      "width": 844,
+      "scrollWidth": 844,
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Announcements"
+        },
+        {
+          "tag": "H3",
+          "text": "Final examination schedule & revision scope"
+        },
+        {
+          "tag": "H3",
+          "text": "Week 14 preparation: Graph Algorithms (Dijkstra & Kruskal)"
+        },
+        {
+          "tag": "H3",
+          "text": "Updated AVL Tree Lecture Notes (Version 2)"
+        },
+        {
+          "tag": "H3",
+          "text": "Reminder: Lab 7 office hours & submission window"
+        },
+        {
+          "tag": "H3",
+          "text": "Lab 7 released: Tree Traversal & AVL Balancing"
+        }
+      ],
+      "unnamed": [],
+      "smallTargets": [
+        {
+          "name": "CS201 · Data Structures & Algorithms\nCS305 · Computer Networks",
+          "tag": "SELECT",
+          "width": 646.84375,
+          "height": 20
+        }
+      ],
+      "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+      "loadedManrope": true,
+      "tokens": [
+        [
+          "--powder",
+          "#b3cce0"
+        ],
+        [
+          "--ink",
+          "#2f3b4b"
+        ],
+        [
+          "--canvas",
+          "#f4f4f4"
+        ],
+        [
+          "--mist",
+          "#ddebf7"
+        ]
+      ]
+    },
+    {
+      "label": "Passport 320",
+      "width": 320,
+      "scrollWidth": 320,
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Data Structures & Algorithms"
+        },
+        {
+          "tag": "H2",
+          "text": "Search results"
+        },
+        {
+          "tag": "H3",
+          "text": "Lab (2)"
+        },
+        {
+          "tag": "H3",
+          "text": "PDF (1)"
+        },
+        {
+          "tag": "H3",
+          "text": "Code (1)"
+        },
+        {
+          "tag": "H3",
+          "text": "Video (1)"
+        },
+        {
+          "tag": "H3",
+          "text": "Matching announcements (2)"
+        },
+        {
+          "tag": "H2",
+          "text": "Lab 7 — Tree Traversal Handout"
+        },
+        {
+          "tag": "H3",
+          "text": "Resource details"
+        }
+      ],
+      "unnamed": [],
+      "smallTargets": [
+        {
+          "name": "",
+          "tag": "INPUT",
+          "width": 14,
+          "height": 14
+        },
+        {
+          "name": "Reset filters",
+          "tag": "BUTTON",
+          "width": 74.140625,
+          "height": 20.140625
+        },
+        {
+          "name": "AVL Tree Lecture Notes",
+          "tag": "BUTTON",
+          "width": 164.4375,
+          "height": 20.625
+        }
+      ],
+      "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+      "loadedManrope": true,
+      "tokens": [
+        [
+          "--powder",
+          "#b3cce0"
+        ],
+        [
+          "--ink",
+          "#2f3b4b"
+        ],
+        [
+          "--canvas",
+          "#f4f4f4"
+        ],
+        [
+          "--mist",
+          "#ddebf7"
+        ]
+      ]
+    },
+    {
+      "label": "Text resize 200 percent 640",
+      "width": 640,
+      "scrollWidth": 625,
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Data Structures & Algorithms"
+        },
+        {
+          "tag": "H2",
+          "text": "Search results"
+        },
+        {
+          "tag": "H3",
+          "text": "Lab (2)"
+        },
+        {
+          "tag": "H3",
+          "text": "PDF (1)"
+        },
+        {
+          "tag": "H3",
+          "text": "Code (1)"
+        },
+        {
+          "tag": "H3",
+          "text": "Video (1)"
+        },
+        {
+          "tag": "H3",
+          "text": "Matching announcements (2)"
+        }
+      ],
+      "unnamed": [],
+      "smallTargets": [
+        {
+          "name": "Reset filters",
+          "tag": "BUTTON",
+          "width": 74.140625,
+          "height": 20.140625
+        },
+        {
+          "name": "Lab 7 — Tree Traversal Handout",
+          "tag": "BUTTON",
+          "width": 6.609375,
+          "height": 550
+        },
+        {
+          "name": "Sorting Algorithms — Lab Exercises",
+          "tag": "BUTTON",
+          "width": 6.609375,
+          "height": 660
+        },
+        {
+          "name": "AVL Tree Lecture Notes",
+          "tag": "BUTTON",
+          "width": 6.609375,
+          "height": 418
+        },
+        {
+          "name": "AVL Insertion & Rotation Starter Code",
+          "tag": "BUTTON",
+          "width": 6.609375,
+          "height": 704
+        },
+        {
+          "name": "Sorting Algorithms — Guided Walkthrough",
+          "tag": "BUTTON",
+          "width": 4.640625,
+          "height": 770
+        }
+      ],
+      "font": "Manrope, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+      "loadedManrope": true,
+      "tokens": [
+        [
+          "--powder",
+          "#b3cce0"
+        ],
+        [
+          "--ink",
+          "#2f3b4b"
+        ],
+        [
+          "--canvas",
+          "#f4f4f4"
+        ],
+        [
+          "--mist",
+          "#ddebf7"
+        ]
+      ]
+    }
+  ],
+  "perf": {
+    "navigation": [
+      {
+        "duration": 1350.8999999910593,
+        "domContentLoaded": 1350.2999999970198,
+        "load": 1350.8999999910593,
+        "transferSize": 832
+      }
+    ],
+    "paint": [
+      {
+        "name": "first-paint",
+        "startTime": 496
+      },
+      {
+        "name": "first-contentful-paint",
+        "startTime": 1808
+      }
+    ],
+    "body": "Skip to main content\nScholera\nCourse workspace\nCS201\nData Structures & Algorithms\nSemester IV\nCurrent course\nCS201 — Data Structures & Algorithms\nCS30"
+  },
+  "consoleErrors": [],
+  "failedRequests": []
+}

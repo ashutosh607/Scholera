@@ -5,6 +5,7 @@ import { FileTile } from "@/components/common/FileTile";
 import { Button } from "@/components/ui/button";
 import { useCourseFlow } from "@/store/useCourseFlow";
 import { formatFactDate } from "@/utils/format";
+import { evaluatePublishingHealth } from "@/utils/learningRepair";
 
 function PrepPackEditorBody({
   courseId,
@@ -191,7 +192,25 @@ function PrepPackEditorBody({
           )}
         </div>
 
-        <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-[var(--border)] pt-3">
+        {(() => {
+        const health = evaluatePublishingHealth({
+          kind: "prepPack",
+          title,
+          estimatedMinutes: Number(estimatedOverride || 0),
+          instructions,
+        });
+        if (health.healthy) return null;
+        return (
+          <div className="rounded-[var(--radius-sm)] border border-[var(--correction-border)] bg-[var(--correction-bg)] px-3 py-2 text-[12px] text-[var(--correction)] space-y-0.5">
+            <p className="font-semibold">Publishing health check</p>
+            {health.warnings.map((w) => (
+              <p key={w}>• {w}</p>
+            ))}
+          </div>
+        );
+      })()}
+
+      <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-[var(--border)] pt-3">
           <Button variant="outline" onClick={() => setPreviewAsStudent(false)}>
             Edit details
           </Button>
@@ -422,6 +441,24 @@ function PrepPackEditorBody({
           Note: With zero required readings selected, students will see no required completion count until a required item is included.
         </p>
       )}
+
+      {(() => {
+        const health = evaluatePublishingHealth({
+          kind: "prepPack",
+          title,
+          estimatedMinutes: Number(estimatedOverride || 0),
+          instructions,
+        });
+        if (health.healthy) return null;
+        return (
+          <div className="rounded-[var(--radius-sm)] border border-[var(--correction-border)] bg-[var(--correction-bg)] px-3 py-2 text-[12px] text-[var(--correction)] space-y-0.5">
+            <p className="font-semibold">Publishing health check</p>
+            {health.warnings.map((w) => (
+              <p key={w}>• {w}</p>
+            ))}
+          </div>
+        );
+      })()}
 
       <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-[var(--border)] pt-3">
         <Button variant="outline" onClick={onClose}>
