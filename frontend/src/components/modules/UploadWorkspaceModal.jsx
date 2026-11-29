@@ -141,6 +141,7 @@ function UploadWorkspaceBody({
         fileType: inferFileTypeFromName(file.name),
         formatKey: detectedFormat.key,
         formatLabel: detectedFormat.label,
+        formatGroupHeading: detectedFormat.groupHeading,
         purpose: suggestedPurpose.purpose,
         purposeSuggested: true,
         size: formatFileSize(file.size),
@@ -200,6 +201,7 @@ function UploadWorkspaceBody({
         fileType: "reference",
         formatKey: "link",
         formatLabel: "Link",
+        formatGroupHeading: "Links",
         purpose: "reading",
         purposeSuggested: false,
         size: "Web link",
@@ -311,6 +313,9 @@ function UploadWorkspaceBody({
       count: readyItems.length,
       mode: publishMode,
       duplicate: result?.duplicate,
+      moduleIds: Array.from(
+        new Set(readyItems.map((q) => q.moduleId || destinationModuleId).filter(Boolean))
+      ),
     };
     setDoneResult(info);
     onDoneResult?.(info);
@@ -589,6 +594,9 @@ function UploadWorkspaceBody({
                         <span aria-hidden="true">·</span>
                         <span className="font-medium text-[var(--ink)]">
                           {item.formatLabel || item.fileType}
+                        </span>
+                        <span className="rounded bg-[var(--mist)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--primary)]">
+                          Section: {item.formatGroupHeading || "Other files"}
                         </span>
                         <span aria-hidden="true">·</span>
                         <span className="tabular-nums">{item.size}</span>
@@ -1027,6 +1035,7 @@ export function UploadWorkspaceModal({
   courseId,
   modules = [],
   defaultModuleId = "",
+  onDoneResult,
 }) {
   const { activeCourse } = useCourseFlow();
 
@@ -1043,6 +1052,7 @@ export function UploadWorkspaceModal({
         courseId={courseId}
         modules={modules}
         defaultModuleId={defaultModuleId}
+        onDoneResult={onDoneResult}
         onClose={onClose}
       />
     </Modal>

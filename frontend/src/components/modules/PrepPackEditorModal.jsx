@@ -11,6 +11,7 @@ function PrepPackEditorBody({
   modules = [],
   defaultModuleId = "",
   initialPack = null,
+  onPublished,
   onClose,
 }) {
   const { state, saveOrPublishPrepPack } = useCourseFlow();
@@ -110,7 +111,7 @@ function PrepPackEditorBody({
 
     setError("");
     try {
-      saveOrPublishPrepPack({
+      const saved = saveOrPublishPrepPack({
         id: initialPack?.id,
         courseId,
         moduleId,
@@ -123,6 +124,9 @@ function PrepPackEditorBody({
         estimatedMinutes: estimatedOverride ? Number(estimatedOverride) : computedMinutes,
         status: targetStatus,
       });
+      if (targetStatus === "published") {
+        onPublished?.({ id: saved?.packId, moduleId });
+      }
       onClose();
     } catch (err) {
       setError(err.message || "Unable to save preparation pack.");
@@ -442,6 +446,7 @@ export function PrepPackEditorModal({
   modules = [],
   defaultModuleId = "",
   initialPack = null,
+  onPublished,
 }) {
   return (
     <Modal
@@ -457,6 +462,7 @@ export function PrepPackEditorModal({
         modules={modules}
         defaultModuleId={defaultModuleId}
         initialPack={initialPack}
+        onPublished={onPublished}
         onClose={onClose}
       />
     </Modal>

@@ -22,6 +22,7 @@ import { useCourseFlow } from "@/store/useCourseFlow";
 import { getFileBlob } from "@/services/fileStorage";
 import { createSeededResourceBlob } from "@/utils/samplePdf";
 import {
+  formatDateTime,
   formatFactDisplayValue,
   formatTimestamp,
   getFileTypeLabel,
@@ -360,7 +361,7 @@ function ResourcePassportBody({
                 <span>Updated file · Version {resource.version}</span>
               </span>
               <span className="text-[13px] font-normal text-[var(--muted)] tabular-nums">
-                {formatTimestamp(resource.updatedAt)}
+                {formatDateTime(resource.updatedAt)}
               </span>
             </div>
             {resource.versionNote && (
@@ -549,6 +550,24 @@ function ResourcePassportBody({
                 <dt className="text-[13px] text-[var(--muted)]">Current version</dt>
                 <dd className="text-[var(--ink)] tabular-nums">Version {resource.version}</dd>
               </div>
+              {(resource.uploadedAt || resource.updatedAt) && (
+                <div>
+                  <dt className="text-[13px] text-[var(--muted)]">Uploaded</dt>
+                  <dd className="text-[var(--ink)] tabular-nums">
+                    {formatDateTime(resource.uploadedAt || resource.updatedAt)}
+                  </dd>
+                </div>
+              )}
+              {resource.updatedAt &&
+                resource.uploadedAt &&
+                resource.updatedAt !== resource.uploadedAt && (
+                  <div>
+                    <dt className="text-[13px] text-[var(--muted)]">Last updated</dt>
+                    <dd className="text-[var(--ink)] tabular-nums">
+                      {formatDateTime(resource.updatedAt)}
+                    </dd>
+                  </div>
+                )}
             </dl>
 
             {resource.whyItMatters && (

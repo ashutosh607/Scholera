@@ -196,3 +196,17 @@ button, a, input, select, textarea { scroll-margin: 88px 0; }
 @media (max-width: 1319px) {
   .overview-body { margin-top: 10px; max-height: min(640px, calc(100dvh - 180px)); overflow-y: auto; overscroll-behavior-y: contain; }
 }
+
+/* File groups read as one container: a disclosure header and inset file list. */
+.material-section { border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); }
+.material-section-trigger { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; padding: 10px 14px; border-radius: var(--radius-sm); color: var(--ink); font-size: 14px; font-weight: 600; cursor: pointer; }
+.material-section-trigger:hover { background: var(--surface-expanded); }
+.material-section[data-open="true"] { border-color: var(--powder); }
+.material-section[data-open="true"] .material-section-trigger { background: var(--mist); border-radius: var(--radius-sm) var(--radius-sm) 0 0; }
+.material-section-files { margin: 0 12px 0 18px; border-left: 2px solid var(--powder); }
+.material-section-files > :last-child { border-radius: 0 0 var(--radius-sm) 0; }
+@media (max-width: 639px) {
+  .material-section-trigger { gap: 8px; padding: 10px; }
+  .material-section-files { margin-right: 0; margin-left: 10px; }
+  .material-section-files > [data-resource-module] { padding: 12px; }
+}

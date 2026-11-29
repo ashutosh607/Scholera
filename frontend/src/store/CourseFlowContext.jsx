@@ -522,6 +522,7 @@ export function CourseFlowProvider({ children }) {
             externalUrl: item.externalUrl || undefined,
             tags: item.tags || [],
             hasLocalBlob: Boolean(item.hasLocalBlob),
+            uploadedAt: now,
             updatedAt: now,
             isNew: status === "published",
             addedAfterSeed: status === "published" && Boolean(item.required),
@@ -721,6 +722,7 @@ export function CourseFlowProvider({ children }) {
                 version: nextVersion,
                 versionNote: versionNote || `Updated to version ${nextVersion}`,
                 hasLocalBlob: hasLocalBlob ?? r.hasLocalBlob,
+                uploadedAt: r.uploadedAt || r.updatedAt,
                 updatedAt: now,
                 isNew: true,
               }

@@ -70,7 +70,7 @@
       "detail": ""
     },
     {
-      "label": "StudentProgressDrawer displays 15 modules breakdown & Remaining/Completed",
+      "label": "StudentProgressDrawer displays 15 modules completion & Remaining/Completed",
       "pass": true,
       "detail": ""
     },

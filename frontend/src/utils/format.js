@@ -41,6 +41,30 @@ export function formatTimestamp(isoString) {
   return formatFactDate(isoString);
 }
 
+function formatClockTime(d) {
+  const hours24 = d.getHours();
+  const period = hours24 >= 12 ? "PM" : "AM";
+  const hours12 = hours24 % 12 || 12;
+  const mins = String(d.getMinutes()).padStart(2, "0");
+  return `${hours12}:${mins} ${period}`;
+}
+
+export function formatDateTime(isoString) {
+  if (!isoString) return "";
+  const d = new Date(isoString);
+  if (Number.isNaN(d.getTime())) return formatFactDate(isoString);
+  const datePart = `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+  return `${datePart}, ${formatClockTime(d)}`;
+}
+
+export function formatShortDateTime(isoString) {
+  if (!isoString) return "";
+  const d = new Date(isoString);
+  if (Number.isNaN(d.getTime())) return formatShortDate(isoString);
+  const datePart = `${d.getDate()} ${MONTHS[d.getMonth()]}`;
+  return `${datePart}, ${formatClockTime(d)}`;
+}
+
 export function isDateFactKind(kind) {
   return !kind || kind === "deadline" || kind === "prep_date" || kind === "class_date";
 }
@@ -171,6 +195,7 @@ export function detectFileFormat(filename = "", mimeType = "", externalUrl = "")
     lower.endsWith(".h") ||
     lower.endsWith(".hpp") ||
     lower.endsWith(".py") ||
+    lower.endsWith(".ipynb") ||
     lower.endsWith(".java") ||
     lower.endsWith(".js") ||
     lower.endsWith(".jsx") ||
@@ -179,7 +204,11 @@ export function detectFileFormat(filename = "", mimeType = "", externalUrl = "")
     lower.endsWith(".html") ||
     lower.endsWith(".css") ||
     lower.endsWith(".json") ||
-    lower.endsWith(".sql")
+    lower.endsWith(".sql") ||
+    lower.endsWith(".sh") ||
+    lower.endsWith(".yaml") ||
+    lower.endsWith(".yml") ||
+    lower.endsWith(".xml")
   ) {
     return FILE_FORMAT_GROUPS[6];
   }
@@ -190,6 +219,8 @@ export function detectFileFormat(filename = "", mimeType = "", externalUrl = "")
     lower.endsWith(".gif") ||
     lower.endsWith(".webp") ||
     lower.endsWith(".svg") ||
+    lower.endsWith(".avif") ||
+    lower.endsWith(".bmp") ||
     mime.startsWith("image/")
   ) {
     return FILE_FORMAT_GROUPS[7];
@@ -262,6 +293,7 @@ export function inferFileTypeFromName(filename) {
     lower.endsWith(".cpp") ||
     lower.endsWith(".c") ||
     lower.endsWith(".py") ||
+    lower.endsWith(".ipynb") ||
     lower.endsWith(".js") ||
     lower.endsWith(".java") ||
     lower.endsWith(".ts")
@@ -289,7 +321,7 @@ export function suggestModulesForFilename(filename, modules) {
   if (!filename || !modules?.length) return { suggested: null, candidates: [] };
   const lower = filename.toLowerCase();
 
-  const numMatch = /(?:week|module|mod|w)[_ -]?0?(\d{1,2})\b/i.exec(lower);
+  const numMatch = /(?:week|module|mod|w)[_ -]?0?(\d{1,2})(?!\d)/i.exec(lower);
   if (numMatch) {
     const targetNum = Number(numMatch[1]);
     const exactByNum = modules.filter((m) => m.number === targetNum);

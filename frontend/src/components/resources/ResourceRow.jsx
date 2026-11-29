@@ -16,7 +16,7 @@ import {
 import { FileTile } from "@/components/common/FileTile";
 import { FreshnessNotice } from "@/components/freshness/FreshnessNotice";
 import { Button } from "@/components/ui/button";
-import { getPurposeLabel, getResourceFormatMeta } from "@/utils/format";
+import { formatShortDateTime, getPurposeLabel, getResourceFormatMeta } from "@/utils/format";
 import { cn } from "@/lib/utils";
 
 export function ResourceRow({
@@ -123,6 +123,14 @@ export function ResourceRow({
               <span className={resource.required ? "font-medium text-[var(--ink)]" : undefined}>
                 {resource.required ? "Required" : "Optional"}
               </span>
+              {(resource.uploadedAt || resource.updatedAt) && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span className="tabular-nums">
+                    Uploaded {formatShortDateTime(resource.uploadedAt || resource.updatedAt)}
+                  </span>
+                </>
+              )}
               {moduleName && (
                 <>
                   <span aria-hidden="true">·</span>

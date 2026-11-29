@@ -1,3 +1,4 @@
+import { openMaterialSections } from "./materialSections";
 import { describe, it, expect, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor, cleanup, within } from "@testing-library/react";
 import { createInitialSeedState } from "@/data/seed";
@@ -88,6 +89,7 @@ describe("End-to-End UI & Freshness Layer Workflows (Phases 2–5)", () => {
   it("supports student search, CS305 empty state, professor correction preview/cancel, atomic publish, and persistence", async () => {
     window.history.pushState({}, "", "/modules");
     const { unmount } = render(<App />);
+    openMaterialSections();
 
     // 1. Student view: 15 modules, 120 materials, Week 14 Graph Algorithms prep pack
     expect(screen.getByText(/15 modules · 120 materials/i)).toBeInTheDocument();
@@ -102,6 +104,7 @@ describe("End-to-End UI & Freshness Layer Workflows (Phases 2–5)", () => {
     expect(screen.getByText("Lab 7 — Tree Traversal Handout")).toBeInTheDocument();
     expect(screen.getByText("Due 30 Nov")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Clear search" }));
+    openMaterialSections();
 
     // 3. Switch to Professor view and open Freshness Layer Correction Editor on Lab 7
     const profButtons = screen.getAllByRole("button", { name: "Professor" });
@@ -173,6 +176,7 @@ describe("End-to-End UI & Freshness Layer Workflows (Phases 2–5)", () => {
     unmount();
     window.history.pushState({}, "", "/modules");
     render(<App />);
+    openMaterialSections();
     expect(screen.getByText(/Due 3 Dec/i)).toBeInTheDocument();
     expect(screen.getByText(/\(previously 30 Nov\)/i)).toBeInTheDocument();
 
@@ -193,6 +197,7 @@ describe("End-to-End UI & Freshness Layer Workflows (Phases 2–5)", () => {
   it("supports professor module creation and keeps drafts hidden from students", () => {
     window.history.pushState({}, "", "/modules");
     render(<App />);
+    openMaterialSections();
 
     // Switch to CS305 as Professor and create a Draft module
     fireEvent.change(screen.getByLabelText("Current course"), { target: { value: "cs305" } });
@@ -216,6 +221,7 @@ describe("End-to-End UI & Freshness Layer Workflows (Phases 2–5)", () => {
   it("handles announcement composer failure recovery and publishes to 200 demo students", async () => {
     window.history.pushState({}, "", "/announcements");
     render(<App />);
+    openMaterialSections();
 
     fireEvent.click(screen.getAllByRole("button", { name: "Professor" })[0]);
     fireEvent.click(screen.getByRole("button", { name: /New announcement/i }));
@@ -251,6 +257,7 @@ describe("End-to-End UI & Freshness Layer Workflows (Phases 2–5)", () => {
   it("opens professor More actions menu on a resource row and hides unpublished resource from student", () => {
     window.history.pushState({}, "", "/modules");
     render(<App />);
+    openMaterialSections();
 
     fireEvent.click(screen.getAllByRole("button", { name: "Professor" })[0]);
 
@@ -274,12 +281,14 @@ describe("End-to-End UI & Freshness Layer Workflows (Phases 2–5)", () => {
     // Seed state cleanly with NO prior download records so we verify open-only stays quiet
     window.history.pushState({}, "", "/modules");
     const firstRender = render(<App />);
+    openMaterialSections();
     const baseState = JSON.parse(localStorage.getItem("scholera_courseflow_v1"));
     baseState.accessRecords = [];
     localStorage.setItem("scholera_courseflow_v1", JSON.stringify(baseState));
     firstRender.unmount();
 
     const { unmount } = render(<App />);
+    openMaterialSections();
 
     // Open Lab 7 only (no download yet)
     fireEvent.click(screen.getByRole("button", { name: "Lab 7 — Tree Traversal Handout" }));
@@ -331,6 +340,7 @@ describe("End-to-End UI & Freshness Layer Workflows (Phases 2–5)", () => {
     unmount();
     window.history.pushState({}, "", "/modules");
     render(<App />);
+    openMaterialSections();
 
     // Saved materials & Recently opened both show Due 3 Dec
     fireEvent.click(screen.getAllByRole("button", { name: /Saved materials/i })[0]);
@@ -355,6 +365,7 @@ describe("End-to-End UI & Freshness Layer Workflows (Phases 2–5)", () => {
   it("shows honest unsupported-preview fallback for non-PDF uploads and missing-attachment notice on deleted announcement resources", async () => {
     window.history.pushState({}, "", "/modules");
     render(<App />);
+    openMaterialSections();
 
     // Upload a non-PDF file via UploadWorkspaceModal
     fireEvent.click(screen.getAllByRole("button", { name: "Professor" })[0]);
@@ -377,6 +388,7 @@ describe("End-to-End UI & Freshness Layer Workflows (Phases 2–5)", () => {
       expect(screen.getByText(/1 item\(s\) published to module/i)).toBeInTheDocument();
     });
     fireEvent.click(screen.getByRole("button", { name: "Done" }));
+    openMaterialSections();
 
     // Open All resources tab -> click uploaded non-PDF in Passport -> honest unsupported-preview notice
     fireEvent.click(screen.getByRole("tab", { name: /All resources/i }));
@@ -386,6 +398,7 @@ describe("End-to-End UI & Freshness Layer Workflows (Phases 2–5)", () => {
 
     // Switch back to All modules and delete Lab 7 -> announcement shows honest unavailable notice
     fireEvent.click(screen.getByRole("tab", { name: /All modules/i }));
+    openMaterialSections();
     fireEvent.click(
       screen.getByRole("button", { name: "More actions for Lab 7 — Tree Traversal Handout" })
     );
@@ -401,6 +414,7 @@ describe("End-to-End UI & Freshness Layer Workflows (Phases 2–5)", () => {
   it("renders zero-results empty state on search and resets cleanly", () => {
     window.history.pushState({}, "", "/modules");
     render(<App />);
+    openMaterialSections();
 
     const searchInput = screen.getByLabelText("Search course materials");
     fireEvent.change(searchInput, { target: { value: "nonexistent-quantum-topic-xyz" } });
@@ -418,6 +432,7 @@ describe("End-to-End UI & Freshness Layer Workflows (Phases 2–5)", () => {
 
     window.history.pushState({}, "", "/modules");
     render(<App />);
+    openMaterialSections();
 
     // Open Filters popover and dismiss with Escape
     const filterBtn = screen.getByRole("button", { name: /Filters \(0\)/i });

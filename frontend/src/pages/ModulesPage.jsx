@@ -20,6 +20,7 @@ import {
   X,
 } from "lucide-react";
 import { ActionDisclosure } from "@/components/common/ActionDisclosure";
+import { MaterialSection } from "@/components/modules/MaterialSection";
 import { HorizontalProgressBar } from "@/components/common/HorizontalProgressBar";
 import { SearchField } from "@/components/common/SearchField";
 import { Tabs } from "@/components/common/Tabs";
@@ -30,6 +31,7 @@ import { ResourceRow } from "@/components/resources/ResourceRow";
 import { ResourcePassport } from "@/components/resources/ResourcePassport";
 import { PrepPackPanel } from "@/components/modules/PrepPackPanel";
 import { PrepPackDrawer } from "@/components/modules/PrepPackDrawer";
+import { PrepPackEditorModal } from "@/components/modules/PrepPackEditorModal";
 import { CourseOverview } from "@/components/progress/CourseOverview";
 import { AnnouncementComposerModal } from "@/components/announcements/AnnouncementComposerModal";
 import { StudentProgressDrawer } from "@/components/progress/StudentProgressDrawer";
@@ -42,14 +44,18 @@ import { CorrectionEditorModal } from "@/components/freshness/CorrectionEditorMo
 import { useCourseFlow } from "@/store/useCourseFlow";
 import { getFileBlob } from "@/services/fileStorage";
 import { createSeededResourceBlob } from "@/utils/samplePdf";
-import { formatShortDate, getFileTypeLabel } from "@/utils/format";
+import { formatFactDisplayValue, formatShortDate, getFileTypeLabel } from "@/utils/format";
 import {
   getCourseProgressSummary,
   getCourseStudents,
   getModuleProgressSummary,
   getPrepPackProgressSummary,
 } from "@/utils/progress";
-import { groupResourcesByType, searchCourseResources } from "@/utils/search";
+import {
+  groupResourcesByType,
+  groupResourcesForModule,
+  searchCourseResources,
+} from "@/utils/search";
 import { cn } from "@/lib/utils";
 
 export function ModulesPage() {
@@ -61,6 +67,7 @@ export function ModulesPage() {
     getLinkedFactsForEntity,
     toggleBookmark,
     recordAccess,
+    dismissChangelogItem,
     createModule,
     updateModule,
     reorderModule,
@@ -81,6 +88,7 @@ export function ModulesPage() {
   const [requiredOnly, setRequiredOnly] = useState(false);
   const [sortBy, setSortBy] = useState("order");
   const [groupSearchByType, setGroupSearchByType] = useState(true);
+  const [moduleViewModes, setModuleViewModes] = useState({});
   const [filtersOpen, setFiltersOpen] = useState(false);
   const filterPopoverRef = useRef(null);
 
@@ -91,9 +99,18 @@ export function ModulesPage() {
   const [currentModuleId, setCurrentModuleId] = useState("mod-cs201-08");
   const [composerOpen, setComposerOpen] = useState(false);
 
-  const [passportResource, setPassportResource] = useState(null);
+  const [passportResource, setPassportResourceState] = useState(null);
+  const setPassportResource = (resource) => {
+    setPassportResourceState(resource);
+    if (resource?.moduleId) setCurrentModuleId(resource.moduleId);
+  };
   const [prepDrawerOpen, setPrepDrawerOpen] = useState(false);
   const [selectedPrepPackId, setSelectedPrepPackId] = useState(null);
+  const [prepEditorState, setPrepEditorState] = useState({
+    open: false,
+    pack: null,
+    defaultModuleId: "",
+  });
   const [moduleModalState, setModuleModalState] = useState({
     open: false,
     mode: "create",
@@ -374,10 +391,6 @@ export function ModulesPage() {
     return () => { window.removeEventListener("scroll", trackModule); cancelAnimationFrame(frame); };
   }, [courseModules, activeTab, isSearching]);
 
-  useEffect(() => {
-    if (passportResource?.moduleId) setCurrentModuleId(passportResource.moduleId);
-  }, [passportResource]);
-
   const groupedSearchResults = useMemo(() => {
     if (!isSearching || !groupSearchByType) return null;
     return groupResourcesByType(filteredResources);
@@ -399,8 +412,13 @@ export function ModulesPage() {
       items.push({
         id: `chg-item-${chg.id}`,
         kind: "correction",
-        title: res ? `${res.title.split("—")[0].trim()} · Deadline corrected` : `${fact?.label || "Course fact"} corrected`,
-        detail: `${formatShortDate(chg.oldValue)} → ${formatShortDate(chg.newValue)}`,
+        whatChanged: fact?.label || "Course information corrected",
+        title: res
+          ? `${res.title.split("—")[0].trim()} · ${fact?.label || "Deadline"} corrected`
+          : `${fact?.label || "Course fact"} corrected`,
+        detail: `${formatFactDisplayValue(fact, chg.oldValue, false)} → ${formatFactDisplayValue(fact, chg.newValue, false)}`,
+        author: chg.actorId || activeCourse?.instructor || "Prof. Sharma",
+        note: chg.note || chg.reason || "",
         date: chg.publishedAt,
         resource: res || null,
       });
@@ -411,8 +429,11 @@ export function ModulesPage() {
       items.push({
         id: `ver-item-${r.id}-v${r.version}`,
         kind: "version",
+        whatChanged: `Replaced file (v${r.version})`,
         title: `${r.title} (v${r.version})`,
-        detail: r.versionNote || "Corrected reading uploaded",
+        detail: "Replacement file uploaded while keeping your study status and links.",
+        author: activeCourse?.instructor || "Prof. Sharma",
+        note: r.versionNote || "",
         date: r.updatedAt,
         resource: r,
       });
@@ -423,11 +444,14 @@ export function ModulesPage() {
       items.push({
         id: "new-materials-group",
         kind: "new",
+        whatChanged: "Added course materials",
         title: `${newRes.length} new ${newRes.length === 1 ? "material" : "materials"}`,
         detail: newRes
-          .slice(0, 2)
+          .slice(0, 3)
           .map((r) => r.title)
           .join(", "),
+        author: activeCourse?.instructor || "Prof. Sharma",
+        note: "Newly published to module",
         date: newRes[0].updatedAt,
         resource: newRes[0],
       });
@@ -441,6 +465,7 @@ export function ModulesPage() {
     state.dismissedChangelogIds,
     courseResources,
     courseId,
+    activeCourse?.instructor,
   ]);
 
   const activeFilterCount =
@@ -748,6 +773,16 @@ export function ModulesPage() {
               onOpenResource={(res) => { if (isStudent) recordAccess(res.id, "open"); setPassportResource(res); }}
               onDetails={() => setStudentProgressOpen(true)}
               onChecklist={(pack) => { setSelectedPrepPackId(pack.id); setPrepDrawerOpen(true); }}
+              onPrepPackEditor={(pack, modId) =>
+                setPrepEditorState({
+                  open: true,
+                  pack: pack || null,
+                  defaultModuleId:
+                    modId ||
+                    (courseModules.find((m) => m.id === currentModuleId) || courseModules[0])?.id ||
+                    "",
+                })
+              }
               onFilter={(preset) => { clearAllFilters(); setModuleFilterPreset(preset); }}
               onUpload={() => setUploadModalState({ open: true, defaultModuleId: (courseModules.find((m) => m.id === currentModuleId) || courseModules[0])?.id || "" })}
               onAnnouncement={() => setComposerOpen(true)}
@@ -996,7 +1031,75 @@ export function ModulesPage() {
               {/* Search / Filtered Results OR Unified Compact Module List */}
               {showListInsteadOfAccordions ? (
                 <div className="space-y-4">
-                  {filteredResources.length === 0 ? (
+                  {activeTab === "whatsNew" && !isSearching && changelogItems.length > 0 && (
+                    <section className="space-y-2.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h3 className="text-[14px] font-semibold text-[var(--ink)]">
+                          Personal changelog ({changelogItems.length})
+                        </h3>
+                        <span className="text-[12px] text-[var(--muted)]">
+                          Chronological summary of corrections, replacement files, and new uploads
+                        </span>
+                      </div>
+                      <div className="divide-y divide-[var(--border)] overflow-hidden rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)]">
+                        {changelogItems.map((item) => (
+                          <div
+                            key={item.id}
+                            className={cn(
+                              "flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-start sm:justify-between",
+                              item.kind === "correction" && "bg-[var(--correction-bg)]/45"
+                            )}
+                          >
+                            <div className="min-w-0 space-y-1">
+                              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px] font-semibold text-[var(--muted)]">
+                                <span
+                                  className={cn(
+                                    "rounded-[var(--radius-sm)] px-1.5 py-0.5",
+                                    item.kind === "correction"
+                                      ? "bg-[var(--correction-bg)] text-[var(--correction)]"
+                                      : "bg-[var(--surface-muted)] text-[var(--ink)]"
+                                  )}
+                                >
+                                  {item.whatChanged}
+                                </span>
+                                <span className="tabular-nums">{formatShortDate(item.date)}</span>
+                                <span>· {item.author}</span>
+                              </div>
+                              <p className="text-sm font-semibold text-[var(--ink)]">{item.title}</p>
+                              <p className="text-[13px] text-[var(--ink)]">{item.detail}</p>
+                              {item.note && (
+                                <p className="text-[12px] text-[var(--muted)]">Note: {item.note}</p>
+                              )}
+                            </div>
+                            <div className="flex shrink-0 items-center gap-2">
+                              {item.resource && (
+                                <Button
+                                  size="xs"
+                                  variant="outline"
+                                  onClick={() => {
+                                    if (isStudent) recordAccess(item.resource.id, "open");
+                                    setPassportResource(item.resource);
+                                  }}
+                                >
+                                  Open material
+                                </Button>
+                              )}
+                              <button
+                                type="button"
+                                onClick={() => dismissChangelogItem(item.id)}
+                                className="text-[12px] font-medium text-[var(--muted)] hover:text-[var(--ink)] hover:underline cursor-pointer px-1.5 py-1"
+                              >
+                                Dismiss
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </section>
+                  )}
+
+                  {filteredResources.length === 0 &&
+                  !(activeTab === "whatsNew" && !isSearching && changelogItems.length > 0) ? (
                     <EmptyState
                       title={
                         activeTab === "saved"
@@ -1331,8 +1434,14 @@ export function ModulesPage() {
                         {isExpanded &&
                           (() => {
                             const modulePrepPack = state.prepPacks.find(
-                              (p) => p.courseId === courseId && p.moduleId === mod.id
+                              (p) =>
+                                p.courseId === courseId &&
+                                p.moduleId === mod.id &&
+                                (!isStudent || p.status !== "draft")
                             );
+                            const modViewMode = moduleViewModes[mod.id] || "grouped";
+                            const modGroupedResources =
+                              modViewMode === "grouped" ? groupResourcesForModule(modResources) : [];
                             return (
                               <div
                                 id={panelId}
@@ -1341,7 +1450,7 @@ export function ModulesPage() {
                                 className="module-body-enter rounded-b-[11px] bg-[var(--surface-expanded)] p-3 sm:p-4 lg:p-5 space-y-4"
                               >
                                 {/* Start Here Academic Guidance Card */}
-                                {(mod.objective || modulePrepPack) && (
+                                {(mod.objective || modulePrepPack || !isStudent) && (
                                   <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:p-4">
                                     <div className="flex items-center gap-2 text-[14px] font-semibold text-[var(--ink)]">
                                       <Compass
@@ -1355,36 +1464,108 @@ export function ModulesPage() {
                                         {mod.objective}
                                       </p>
                                     )}
-                                    {modulePrepPack && (
-                                      <button
-                                        type="button"
-                                        onClick={() => {
-                                          setSelectedPrepPackId(modulePrepPack.id);
-                                          setPrepDrawerOpen(true);
-                                        }}
-                                        className="mt-2.5 inline-flex min-h-8 items-center gap-1.5 text-[13px] sm:text-[14px] font-semibold text-[var(--link)] hover:underline cursor-pointer"
-                                      >
-                                        <BookOpen
-                                          className="h-4 w-4 shrink-0 text-[var(--primary)]"
-                                          aria-hidden="true"
-                                        />
-                                        <span>View {mod.title} Prep Pack</span>
-                                        <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                                      </button>
+                                    {(modulePrepPack || !isStudent) && (
+                                      <div className="mt-2.5 flex flex-wrap items-center gap-3">
+                                        {modulePrepPack && (
+                                          <button
+                                            type="button"
+                                            onClick={() => {
+                                              setSelectedPrepPackId(modulePrepPack.id);
+                                              setPrepDrawerOpen(true);
+                                            }}
+                                            className="inline-flex min-h-8 items-center gap-1.5 text-[13px] sm:text-[14px] font-semibold text-[var(--link)] hover:underline cursor-pointer"
+                                          >
+                                            <BookOpen
+                                              className="h-4 w-4 shrink-0 text-[var(--primary)]"
+                                              aria-hidden="true"
+                                            />
+                                            <span>
+                                              View {mod.title} Prep Pack
+                                              {modulePrepPack.status === "draft" ? " (Draft)" : ""}
+                                            </span>
+                                            <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                                          </button>
+                                        )}
+                                        {!isStudent && (
+                                          <Button
+                                            size="xs"
+                                            variant="outline"
+                                            onClick={() =>
+                                              setPrepEditorState({
+                                                open: true,
+                                                pack: modulePrepPack || null,
+                                                defaultModuleId: mod.id,
+                                              })
+                                            }
+                                          >
+                                            <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
+                                            <span>
+                                              {modulePrepPack
+                                                ? "Edit preparation pack"
+                                                : "Create preparation pack"}
+                                            </span>
+                                          </Button>
+                                        )}
+                                      </div>
                                     )}
                                   </div>
                                 )}
 
                                 {/* Learning Materials Section */}
                                 <div className="space-y-2.5">
-                                  <div className="flex items-center justify-between gap-2 px-0.5">
-                                    <h3 className="text-[14px] font-semibold text-[var(--ink)]">
-                                      Learning materials
-                                    </h3>
-                                    <span className="text-[13px] font-medium text-[var(--muted)] tabular-nums">
-                                      {modResources.length}{" "}
-                                      {modResources.length === 1 ? "resource" : "resources"}
-                                    </span>
+                                  <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
+                                    <div className="flex items-baseline gap-2">
+                                      <h3 className="text-[14px] font-semibold text-[var(--ink)]">
+                                        Learning materials
+                                      </h3>
+                                      <span className="text-[13px] font-medium text-[var(--muted)] tabular-nums">
+                                        {modResources.length}{" "}
+                                        {modResources.length === 1 ? "resource" : "resources"}
+                                      </span>
+                                    </div>
+
+                                    {modResources.length > 0 && (
+                                      <div
+                                        role="group"
+                                        aria-label={`View mode for ${mod.title}`}
+                                        className="inline-flex items-center rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] p-0.5 text-[12px]"
+                                      >
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            setModuleViewModes((prev) => ({
+                                              ...prev,
+                                              [mod.id]: "grouped",
+                                            }))
+                                          }
+                                          className={cn(
+                                            "rounded-[6px] px-2.5 py-1 font-medium transition-colors cursor-pointer",
+                                            modViewMode === "grouped"
+                                              ? "bg-[var(--mist)] text-[var(--ink)] font-semibold"
+                                              : "text-[var(--muted)] hover:text-[var(--ink)]"
+                                          )}
+                                        >
+                                          Group by type
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            setModuleViewModes((prev) => ({
+                                              ...prev,
+                                              [mod.id]: "order",
+                                            }))
+                                          }
+                                          className={cn(
+                                            "rounded-[6px] px-2.5 py-1 font-medium transition-colors cursor-pointer",
+                                            modViewMode === "order"
+                                              ? "bg-[var(--mist)] text-[var(--ink)] font-semibold"
+                                              : "text-[var(--muted)] hover:text-[var(--ink)]"
+                                          )}
+                                        >
+                                          Learning order
+                                        </button>
+                                      </div>
+                                    )}
                                   </div>
 
                                   {modResources.length === 0 ? (
@@ -1410,6 +1591,14 @@ export function ModulesPage() {
                                           </div>
                                         )}
                                       </div>
+                                    </div>
+                                  ) : modViewMode === "grouped" ? (
+                                    <div className="space-y-2.5">
+                                      {modGroupedResources.map((group) => (
+                                        <MaterialSection key={group.key} group={group}>
+                                          {group.items.map((res) => renderResourceItem(res))}
+                                        </MaterialSection>
+                                      ))}
                                     </div>
                                   ) : (
                                     <div className="space-y-2.5 sm:ml-1.5 sm:border-l-2 sm:border-[var(--powder)] sm:pl-4">
@@ -1467,6 +1656,9 @@ export function ModulesPage() {
           setPassportResource(r);
         }}
         onOpenAnnouncement={() => navigate("/announcements")}
+        onCorrectFact={!isStudent ? setCorrectionResource : undefined}
+        onEditResource={!isStudent ? setEditResource : undefined}
+        onReplaceFile={!isStudent ? setReplaceResource : undefined}
       />
 
       {/* Prep Pack Drawer */}
@@ -1477,6 +1669,36 @@ export function ModulesPage() {
         onOpenResource={(r) => {
           if (isStudent) recordAccess(r.id, "open");
           setPassportResource(r);
+        }}
+        onEditPrepPack={
+          !isStudent
+            ? (pack) => {
+                setPrepDrawerOpen(false);
+                setPrepEditorState({
+                  open: true,
+                  pack,
+                  defaultModuleId: pack.moduleId,
+                });
+              }
+            : undefined
+        }
+      />
+
+      {/* Professor Create/Edit Preparation Pack Modal */}
+      <PrepPackEditorModal
+        open={prepEditorState.open && !isStudent}
+        onClose={() =>
+          setPrepEditorState({ open: false, pack: null, defaultModuleId: "" })
+        }
+        courseId={courseId}
+        initialPack={prepEditorState.pack}
+        defaultModuleId={prepEditorState.defaultModuleId}
+        modules={courseModules}
+        onPublished={(savedPack) => {
+          setSelectedPrepPackId(savedPack.id);
+          if (savedPack.moduleId) {
+            setExpandedModuleIds((prev) => new Set(prev).add(savedPack.moduleId));
+          }
         }}
       />
 
@@ -1542,6 +1764,23 @@ export function ModulesPage() {
         courseId={courseId}
         modules={courseModules}
         defaultModuleId={uploadModalState.defaultModuleId}
+        onDoneResult={(info) => {
+          const targets = info?.moduleIds || [];
+          if (targets.length > 0) {
+            setExpandedModuleIds((prev) => {
+              const next = new Set(prev);
+              targets.forEach((id) => next.add(id));
+              return next;
+            });
+            setModuleViewModes((prev) => {
+              const next = { ...prev };
+              targets.forEach((id) => {
+                next[id] = "grouped";
+              });
+              return next;
+            });
+          }
+        }}
       />
 
       {/* Professor Edit / Move Resource Modal */}
@@ -1550,7 +1789,9 @@ export function ModulesPage() {
         onClose={() => setEditResource(null)}
         resource={editResource}
         modules={courseModules}
+        linkedFacts={editResource ? getLinkedFactsForEntity("resource", editResource.id) : []}
         onSave={updateResource}
+        onOpenFactEditor={(res) => setCorrectionResource(res)}
       />
 
       {/* Professor Replace File Modal */}

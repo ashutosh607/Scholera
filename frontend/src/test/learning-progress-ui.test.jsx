@@ -1,3 +1,4 @@
+import { openMaterialSections } from "./materialSections";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { App } from "@/App";
@@ -16,6 +17,7 @@ afterEach(() => {
 describe("Learning Progress & Class Readiness End-to-End Connected Flows", () => {
   it("completes the connected Student -> Prep Pack -> Professor Roster -> Correction Ack -> Reload flow cleanly", async () => {
     const { unmount } = render(<App />);
+    openMaterialSections();
 
     // 1. Student CS201 starts with 1 of 59 required materials complete and 1 of 2 on Week 14 Prep Pack
     expect(screen.getAllByText(/1 of 2/i).length).toBeGreaterThanOrEqual(1);
@@ -88,6 +90,7 @@ describe("Learning Progress & Class Readiness End-to-End Connected Flows", () =>
       ).toBeInTheDocument();
     });
     fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Done" }));
+    openMaterialSections();
 
     // 7. Switch to Student and navigate to Announcements -> click "I've seen this correction"
     const studentBtns = screen.getAllByRole("button", { name: "Student" });
@@ -123,6 +126,7 @@ describe("Learning Progress & Class Readiness End-to-End Connected Flows", () =>
     unmount();
     window.history.pushState({}, "", "/modules");
     render(<App />);
+    openMaterialSections();
 
     fireEvent.click(screen.getAllByRole("button", { name: "Student" })[0]);
     expect(screen.getAllByText(/All required preparation marked complete/i).length).toBeGreaterThanOrEqual(1);
@@ -132,6 +136,7 @@ describe("Learning Progress & Class Readiness End-to-End Connected Flows", () =>
 
   it("hides progress denominators cleanly when switching to an empty course (CS305)", () => {
     render(<App />);
+    openMaterialSections();
 
     const courseSelect = screen.getByLabelText("Select course");
     fireEvent.change(courseSelect, { target: { value: "cs305" } });

@@ -31,13 +31,16 @@ An Express + Mongoose + Cloudinary + Multer starter exists in `backend/` (`npm r
 ## Reviewer Walkthrough (5 Minutes)
 
 1. **Student Modules (`CS201 — Data Structures & Algorithms`)**
-   - Notice **15 modules / 120 published materials** (plus 2 drafts hidden from students) and the **Week 14 — Graph Algorithms** preparation panel.
-   - Type `Lab 7`, `Lecture_17.pdf`, `rotations`, `BFS`, `Week 8`, or `exam preparation` in the top search bar — results rank exact matches first and group by file type.
-   - Open **Lab 7 — Tree Traversal Handout** to inspect its **Resource Passport**, preview the real 2-page PDF (`30 Nov 2026` on Page 2), or download it.
-2. **Professor Publishing & Failure Recovery**
+   - Notice **15 modules / 120 published materials** (plus 2 drafts hidden from students) and the **Week 14 — Graph Algorithms** preparation panel (`Prepare for your next class`).
+   - Expand any week (Week 08 starts expanded): files automatically group into file-type sections (**PDF documents**, **Documents**, **Videos**, **Code**, etc.) in canonical order, with a toggle back to **Learning order**.
+   - Type `Lab 7`, `Lecture_17.pdf`, `rotations`, `BFS`, `Week 8`, or `exam preparation` in the top search bar — results rank exact matches first and group by type.
+   - Open **Lab 7 — Tree Traversal Handout** to inspect its **Resource Passport** (Resource details, Purpose, Format), preview the real 2-page PDF (`30 Nov 2026` on Page 2), or download it.
+2. **Professor Publishing, File-Type Sectioning & Prep Pack Authoring**
    - Switch the **Demo role switch** (sidebar bottom or mobile header) to **Professor**.
-   - Click **Upload materials**, select a module, optionally check **Demo scenario: simulate failure on next file**, browse/drop files, see one file fail while ready files remain safe, click **Retry**, and publish or save as draft.
-   - Create/edit modules, reorder with keyboard-accessible Up/Down buttons, edit/move resources, or replace a file version while keeping its stable ID.
+   - Click **Upload materials**, select a module, optionally check **Demo scenario: simulate failure on next file**, browse/drop files (e.g., `.docx`, `.ipynb`, `.pptx`, `.pdf`), see deterministic Format & auto-target **Section** previews paired with an editable **Academic purpose** selector and optional initial deadline, retry failed uploads, and publish or save as draft.
+   - Uploading a new file type automatically creates its matching section inside the destination module and arranges items cleanly in teaching order.
+   - Use **Create/Edit preparation pack** (in Overview or inside any module's *Start here* card) to curate required/optional readings, preview the Student view, and save drafts or publish.
+   - Use **Edit deadline** or **More actions → Add deadline / course info** on *any* resource row (not only Lab 7) to attach or revise structured deadlines/times/locations through the **Freshness Layer**.
 3. **Flagship Freshness Layer (`30 Nov 2026` → `3 Dec 2026`)**
    - In **Professor** view, expand **Week 08 (AVL Trees)** and click **Correct course info** on **Lab 7 — Tree Traversal Handout**.
    - Inspect the live **Impact preview** (`1 resource · 1 module row · 1 Prep Pack · 2 linked announcements` + `200 enrolled demo students`), edit or preview the **Drafted from your change** template announcement, and test **Cancel** (no student changes) before publishing `2026-12-03`.

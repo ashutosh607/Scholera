@@ -1,0 +1,88 @@
+{
+  "passed": 16,
+  "failed": 0,
+  "consoleErrors": [],
+  "failedRequests": [],
+  "results": [
+    {
+      "label": "Expanded Week 08 defaults to collapsed Group by type MaterialSections cleanly",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Zero horizontal overflow (Student Grouped W8 1440)",
+      "pass": true,
+      "detail": "{\"cw\":1425,\"sw\":1425,\"overflow\":false,\"offenders\":[]}"
+    },
+    {
+      "label": "Zero horizontal overflow (Grouped W8 1920x1080)",
+      "pass": true,
+      "detail": "{\"cw\":1905,\"sw\":1905,\"overflow\":false,\"offenders\":[]}"
+    },
+    {
+      "label": "Zero horizontal overflow (Grouped W8 1024x768)",
+      "pass": true,
+      "detail": "{\"cw\":1009,\"sw\":1009,\"overflow\":false,\"offenders\":[]}"
+    },
+    {
+      "label": "Zero horizontal overflow (Grouped W8 768x1024)",
+      "pass": true,
+      "detail": "{\"cw\":768,\"sw\":768,\"overflow\":false,\"offenders\":[]}"
+    },
+    {
+      "label": "Zero horizontal overflow (Grouped W8 390x844)",
+      "pass": true,
+      "detail": "{\"cw\":390,\"sw\":390,\"overflow\":false,\"offenders\":[]}"
+    },
+    {
+      "label": "Zero horizontal overflow (Grouped W8 320x640)",
+      "pass": true,
+      "detail": "{\"cw\":320,\"sw\":320,\"overflow\":false,\"offenders\":[]}"
+    },
+    {
+      "label": "Learning order hides file-type section headers cleanly",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "PrepPackDrawer explains curated lecture pack vs complete modules",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Zero horizontal overflow (Prep Pack Drawer 1440)",
+      "pass": true,
+      "detail": "{\"cw\":1440,\"sw\":1440,\"overflow\":false,\"offenders\":[]}"
+    },
+    {
+      "label": "Upload queue previews file-type sections and separate Academic Purpose",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Uploaded .docx and .ipynb automatically appear inside Documents and Code sections",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "PrepPackEditorModal supports required/optional curation & student preview",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "What's new displays structured Personal changelog for non-seeded fact corrections",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Announcement composer includes searchable material picker & Prep Pack selector",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Zero horizontal overflow (Announcements Mobile 390x844)",
+      "pass": true,
+      "detail": "{\"cw\":390,\"sw\":390,\"overflow\":false,\"offenders\":[]}"
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import { openMaterialSections } from "./materialSections";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { App } from "@/App";
@@ -30,6 +31,7 @@ describe("UX Discoverability, Workflows & Universal Freshness Refinement", () =>
     );
 
     const { unmount } = render(<App />);
+    openMaterialSections();
 
     // 1. Switch to Professor -> Upload materials
     fireEvent.click(screen.getAllByRole("button", { name: "Professor" })[0]);
@@ -54,9 +56,11 @@ describe("UX Discoverability, Workflows & Universal Freshness Refinement", () =>
       { timeout: 4000 }
     );
 
-    // Verify deterministic format labels displayed and purpose editable
+    // Verify deterministic format labels, target section preview, and editable purpose
     expect(within(uploadDialog).getByText("Document")).toBeInTheDocument();
     expect(within(uploadDialog).getByText("Code")).toBeInTheDocument();
+    expect(within(uploadDialog).getByText("Section: Documents")).toBeInTheDocument();
+    expect(within(uploadDialog).getByText("Section: Code")).toBeInTheDocument();
 
     const purposeSelects = within(uploadDialog).getAllByLabelText(/Academic purpose/i);
     expect(purposeSelects[0]).toHaveValue("revision");
@@ -87,37 +91,49 @@ describe("UX Discoverability, Workflows & Universal Freshness Refinement", () =>
     });
     fireEvent.click(within(uploadDialog).getByRole("button", { name: /View as student/i }));
 
-    // 2. Verify uploaded material details, purpose override, study time, and deadline appear cleanly
+    // 2. Uploaded files automatically arrange into file-type sections inside Week 08 without duplicating items
+    openMaterialSections();
     const week8Region = screen.getByRole("region", { name: /AVL Trees/i });
     expect(within(week8Region).getByText("Midterm Study Guide")).toBeInTheDocument();
     expect(within(week8Region).getByText(/Assignment instructions/i)).toBeInTheDocument();
     expect(within(week8Region).getByText(/Due 10 Dec/i)).toBeInTheDocument();
+    expect(within(week8Region).getAllByText(/Uploaded .*\b(?:AM|PM)\b/i).length).toBeGreaterThanOrEqual(
+      1
+    );
     expect(screen.getAllByText(/Due 10 Dec/i).length).toBeGreaterThanOrEqual(1);
 
-    // Open Midterm Study Guide in Resource Details to verify saved study time (25 minutes)
-    fireEvent.click(within(week8Region).getByRole("button", { name: "Midterm Study Guide" }));
-    const guideDialog = screen.getByRole("dialog", { name: /Midterm Study Guide/i });
-    expect(within(guideDialog).getByText(/25 minutes/i)).toBeInTheDocument();
-    fireEvent.click(within(guideDialog).getByRole("button", { name: "Close panel" }));
-
-    // 3. Toggle Group by type inside Week 08 without duplicating resources
+    // File-type sections appear automatically on upload without requiring manual switching
+    expect(within(week8Region).getByRole("heading", { name: /^PDF documents\b/ })).toBeInTheDocument();
+    expect(within(week8Region).getByRole("heading", { name: /^Documents\b/ })).toBeInTheDocument();
+    expect(within(week8Region).getByRole("heading", { name: /^Code\b/ })).toBeInTheDocument();
     expect(within(week8Region).getByText(/10 resources/i)).toBeInTheDocument();
 
-    fireEvent.click(within(week8Region).getByRole("button", { name: "Group by type" }));
-    expect(within(week8Region).getByRole("heading", { name: "PDF documents" })).toBeInTheDocument();
-    expect(within(week8Region).getByRole("heading", { name: "Documents" })).toBeInTheDocument();
-    expect(within(week8Region).getByRole("heading", { name: "Code" })).toBeInTheDocument();
-
-    // Verify each resource appears once (exact count = 1 for Midterm Study Guide and Week08 Demo)
+    // Verify each resource appears once (zero duplication)
     expect(within(week8Region).getAllByRole("button", { name: "Midterm Study Guide" })).toHaveLength(
       1
     );
     expect(within(week8Region).getAllByRole("button", { name: "Week08 Demo" })).toHaveLength(1);
 
+    // Open Midterm Study Guide in Resource Details to verify saved study time (25 minutes) and upload date/time
+    fireEvent.click(within(week8Region).getByRole("button", { name: "Midterm Study Guide" }));
+    const guideDialog = screen.getByRole("dialog", { name: /Midterm Study Guide/i });
+    expect(within(guideDialog).getByText(/25 minutes/i)).toBeInTheDocument();
+    expect(within(guideDialog).getByText("Uploaded")).toBeInTheDocument();
+    expect(within(guideDialog).getByText(/\d{1,2} [A-Z][a-z]{2} 202\d, \d{1,2}:\d{2} (?:AM|PM)/)).toBeInTheDocument();
+    fireEvent.click(within(guideDialog).getByRole("button", { name: "Close panel" }));
+
+    // Also verify switching between Learning order and Group by type
+    fireEvent.click(within(week8Region).getByRole("button", { name: "Learning order" }));
+    expect(within(week8Region).queryByRole("heading", { name: /^Documents\b/ })).not.toBeInTheDocument();
+    fireEvent.click(within(week8Region).getByRole("button", { name: "Group by type" }));
+    openMaterialSections();
+    expect(within(week8Region).getByRole("heading", { name: /^Documents\b/ })).toBeInTheDocument();
+
     // Reload persistence check
     unmount();
     window.history.pushState({}, "", "/modules");
     render(<App />);
+    openMaterialSections();
     const persistedWeek8 = screen.getByRole("region", { name: /AVL Trees/i });
     expect(within(persistedWeek8).getByText("Midterm Study Guide")).toBeInTheDocument();
     expect(within(persistedWeek8).getByText(/Due 10 Dec/i)).toBeInTheDocument();
@@ -125,6 +141,7 @@ describe("UX Discoverability, Workflows & Universal Freshness Refinement", () =>
 
   it("supports universal Freshness Layer: add deadline to an un-dated resource, cancel no-op, publish revision 2, dismiss changelog, and persist", async () => {
     const { unmount } = render(<App />);
+    openMaterialSections();
 
     // 1. Switch to Professor -> Week 08 -> Add deadline / course info to AVL Tree Lecture Notes (no seeded deadline)
     fireEvent.click(screen.getAllByRole("button", { name: "Professor" })[0]);
@@ -191,11 +208,13 @@ describe("UX Discoverability, Workflows & Universal Freshness Refinement", () =>
     unmount();
     window.history.pushState({}, "", "/modules");
     render(<App />);
+    openMaterialSections();
     expect(screen.getAllByText(/Due 14 Dec/i).length).toBeGreaterThanOrEqual(1);
   }, 30000);
 
   it("edits a Draft resource deadline directly without publishing student corrections", async () => {
     render(<App />);
+    openMaterialSections();
 
     // 1. Switch to Professor -> upload a draft PDF with initial deadline
     fireEvent.click(screen.getAllByRole("button", { name: "Professor" })[0]);
@@ -229,6 +248,7 @@ describe("UX Discoverability, Workflows & Universal Freshness Refinement", () =>
       expect(within(uploadDialog).getByText(/1 item\(s\) saved as draft/i)).toBeInTheDocument();
     });
     fireEvent.click(within(uploadDialog).getByRole("button", { name: "Done" }));
+    openMaterialSections();
 
     // 2. Edit the draft's deadline -> must save directly without creating a student announcement
     fireEvent.click(
@@ -253,6 +273,7 @@ describe("UX Discoverability, Workflows & Universal Freshness Refinement", () =>
 
   it("allows professor to create and publish a Prep Pack (hiding drafts), syncs student completion, and supports searchable announcement linking", async () => {
     render(<App />);
+    openMaterialSections();
 
     // 1. Switch to Professor -> expand Week 01 accordion trigger specifically -> Create preparation pack
     fireEvent.click(screen.getAllByRole("button", { name: "Professor" })[0]);

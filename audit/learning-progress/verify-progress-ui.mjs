@@ -257,6 +257,11 @@ await clickVisibleButton("^Close panel$");
 await wait(200);
 
 // 13-16. Publish Lab 7 correction (30 Nov -> 3 Dec 2026) -> Student acknowledges on Announcements
+await evalJS(`(() => {
+  const btns = Array.from(document.querySelectorAll("button.material-section-trigger[aria-expanded='false']"));
+  btns.forEach((b) => b.click());
+})()`);
+await wait(180);
 await clickVisibleButton("Correct course info");
 await wait(240);
 await evalJS(`(() => {
