@@ -1,3 +1,4 @@
+import { AnimatedNumber } from "@/components/motion/MotionSystem";
 import { useMemo, useState } from "react";
 import {
   ArrowLeft,
@@ -200,40 +201,40 @@ export function StudentClarificationsView({
       {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h1 className="text-[28px] font-semibold tracking-tight text-[var(--ink)]">
+          <h1 className="text-[30px] sm:text-[32px] font-semibold leading-tight tracking-[-0.02em] text-[var(--ink)]">
             Clarifications
           </h1>
-          <p className="mt-1 text-sm text-[var(--muted)]">
+          <p className="mt-1 text-[14.5px] text-[var(--body)]">
             Ask questions about course concepts or materials, track professor responses, and revisit resolved explanations.
           </p>
         </div>
-        <Button onClick={() => setAskModalOpen(true)}>
+        <Button variant="accent" onClick={() => setAskModalOpen(true)}>
           <MessageSquarePlus className="h-4 w-4" aria-hidden="true" />
           <span>Ask question</span>
         </Button>
       </div>
 
-      {/* Compact 3-value status summary */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] px-4 py-3">
-          <div className="text-[12px] font-medium text-[var(--muted)]">Awaiting response</div>
-          <div className="mt-0.5 text-[22px] font-semibold text-[var(--ink)] tabular-nums">
-            {counts.studentSummary.awaiting}
-          </div>
+      {/* Compact softly coloured status summaries */}
+      <div className="flex flex-wrap items-center gap-2.5">
+        <div className="inline-flex items-center gap-2.5 rounded-[var(--radius-md)] border border-[var(--correction-border)] bg-[var(--correction-bg)] px-3.5 py-2">
+          <span className="text-[12.5px] font-medium text-[var(--correction)]">Awaiting response</span>
+          <span className="text-[16px] font-bold text-[var(--correction)] tabular-nums">
+            <AnimatedNumber value={counts.studentSummary.awaiting} />
+          </span>
         </div>
-        <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] px-4 py-3">
-          <div className="text-[12px] font-medium text-[var(--muted)]">
+        <div className="inline-flex items-center gap-2.5 rounded-[var(--radius-md)] border border-[var(--powder)] bg-[var(--soft-blue)] px-3.5 py-2">
+          <span className="text-[12.5px] font-medium text-[var(--accent)]">
             Answered &amp; awaiting review
-          </div>
-          <div className="mt-0.5 text-[22px] font-semibold text-[var(--ink)] tabular-nums">
-            {counts.studentSummary.answered}
-          </div>
+          </span>
+          <span className="text-[16px] font-bold text-[var(--accent)] tabular-nums">
+            <AnimatedNumber value={counts.studentSummary.answered} />
+          </span>
         </div>
-        <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] px-4 py-3">
-          <div className="text-[12px] font-medium text-[var(--muted)]">Resolved</div>
-          <div className="mt-0.5 text-[22px] font-semibold text-[var(--success)] tabular-nums">
-            {counts.studentSummary.resolved}
-          </div>
+        <div className="inline-flex items-center gap-2.5 rounded-[var(--radius-md)] border border-[var(--success)]/25 bg-[var(--success-bg)] px-3.5 py-2">
+          <span className="text-[12.5px] font-medium text-[var(--success)]">Resolved</span>
+          <span className="text-[16px] font-bold text-[var(--success)] tabular-nums">
+            <AnimatedNumber value={counts.studentSummary.resolved} />
+          </span>
         </div>
       </div>
 
@@ -405,10 +406,10 @@ export function StudentClarificationsView({
                   key={thread.id}
                   type="button"
                   onClick={() => handleSelectThread(thread)}
-                  className={`w-full rounded-[var(--radius-md)] border p-3.5 text-left transition-colors cursor-pointer ${
+                  className={`w-full rounded-[var(--radius-md)] border p-3.5 text-left transition-colors duration-150 cursor-pointer ${
                     isSelected
-                      ? "border-[var(--primary)] bg-[var(--selected)]"
-                      : "border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-muted)]"
+                      ? "border-[var(--accent)]/50 bg-[var(--soft-blue)]"
+                      : "border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-expanded)]"
                   }`}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-1.5">
@@ -452,7 +453,11 @@ export function StudentClarificationsView({
                 Select a question from the list to read your correspondence and professor explanations.
               </div>
             ) : (
-              <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4">
+              <div
+                key={selectedThread.id}
+                className="tab-panel-enter rounded-[var(--radius-feature)] border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4"
+                style={{ boxShadow: "var(--shadow-feature)" }}
+              >
                 <div className="lg:hidden">
                   <Button
                     variant="outline"
@@ -550,23 +555,23 @@ export function StudentClarificationsView({
                 </div>
 
                 {/* Academic Correspondence Timeline */}
-                {selectedThread.responses.length > 0 && (
+                {selectedThread.responses.length > 0 ? (
                   <div className="space-y-3">
                     {selectedThread.responses.map((msg) => {
                       const isProf = msg.authorRole === "professor";
                       return (
                         <div
-                          key={msg.id}
+                          key={msg.id} data-motion-message=""
                           className={`rounded-[var(--radius-md)] border p-4 space-y-2 ${
                             isProf
-                              ? "border-[var(--primary)]/25 bg-[var(--selected)]/70"
+                              ? "border-[var(--powder)] bg-[var(--soft-blue)]/65"
                               : "border-[var(--border)] bg-[var(--surface-muted)]"
                           }`}
                         >
                           <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
                             <span
                               className={`font-semibold ${
-                                isProf ? "text-[var(--primary)]" : "text-[var(--ink)]"
+                                isProf ? "text-[var(--accent)]" : "text-[var(--ink)]"
                               }`}
                             >
                               {isProf
@@ -578,12 +583,12 @@ export function StudentClarificationsView({
                               {formatDateTime(msg.createdAt)}
                             </span>
                           </div>
-                          <p className="max-w-[65ch] whitespace-pre-wrap text-sm leading-relaxed text-[var(--ink)]">
+                          <p className="max-w-[65ch] whitespace-pre-wrap text-[14.5px] leading-[1.6] text-[var(--ink)]">
                             {msg.content}
                           </p>
                           {msg.reviewInstructions && (
-                            <p className="text-[13px] text-[var(--ink)]">
-                              <strong className="font-medium">Review focus:</strong>{" "}
+                            <p className="text-[13px] text-[var(--body)]">
+                              <strong className="font-semibold text-[var(--ink)]">Review focus:</strong>{" "}
                               {msg.reviewInstructions}
                             </p>
                           )}
@@ -597,7 +602,7 @@ export function StudentClarificationsView({
                                     key={rid}
                                     type="button"
                                     onClick={() => onOpenResource?.(linkedRes)}
-                                    className="inline-flex items-center gap-1 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-[12px] font-medium text-[var(--link)] hover:underline cursor-pointer"
+                                    className="inline-flex items-center gap-1 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-[12px] font-medium text-[var(--accent)] hover:underline cursor-pointer"
                                   >
                                     <BookOpen className="h-3 w-3" aria-hidden="true" />
                                     <span>{linkedRes.title}</span>
@@ -610,7 +615,18 @@ export function StudentClarificationsView({
                       );
                     })}
                   </div>
-                )}
+                ) : ["awaiting_response", "under_review"].includes(selectedThread.status) ? (
+                  <div className="rounded-[var(--radius-md)] border border-[var(--correction-border)]/70 bg-[var(--correction-bg)]/50 px-4 py-3 text-[13.5px] leading-relaxed text-[var(--body)]">
+                    <span className="font-semibold text-[var(--correction)]">
+                      {selectedThread.status === "under_review"
+                        ? "Under professor review"
+                        : "Awaiting professor response"}
+                    </span>
+                    <p className="mt-0.5 text-[13px] text-[var(--muted)]">
+                      Your question has been logged. Your professor will post an explanation here once reviewed.
+                    </p>
+                  </div>
+                ) : null}
 
                 {selectedThread.willAddressInClass && selectedThread.status !== "resolved" && (
                   <p className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2 text-[13px] text-[var(--ink)]">
@@ -661,12 +677,13 @@ export function StudentClarificationsView({
 
                   {["awaiting_response", "under_review"].includes(selectedThread.status) && (
                     <Button
-                      variant="outline"
+                      variant="ghost"
                       size="xs"
                       onClick={() => {
                         withdrawDifficultyReport(selectedThread.id);
                         setStatusFeedback("Unanswered question withdrawn.");
                       }}
+                      className="text-[var(--muted)] hover:bg-[var(--error-bg)] hover:text-[var(--error)]"
                     >
                       <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Withdraw request</span>

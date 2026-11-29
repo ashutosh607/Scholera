@@ -1,9 +1,10 @@
+import { useOverlayMotion } from "@/components/motion/hooks";
 import { useId, useRef } from "react";
 import { useDialogFocus } from "./useDialogFocus";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-export function Drawer({
+function DrawerBody({
   open,
   onClose,
   title,
@@ -15,6 +16,8 @@ export function Drawer({
   className,
 }) {
   const panelRef = useRef(null);
+  const overlayRef = useRef(null);
+  useOverlayMotion(overlayRef, "drawer");
   const titleId = useId();
   useDialogFocus(open, panelRef, onClose);
 
@@ -22,6 +25,7 @@ export function Drawer({
 
   return (
     <div
+      ref={overlayRef}
       className="fixed inset-0 z-50 flex justify-end bg-[#2F3B4B]/35"
       role="dialog"
       aria-modal="true"
@@ -76,3 +80,5 @@ export function Drawer({
     </div>
   );
 }
+
+export function Drawer(props) { return props.open ? <DrawerBody {...props} /> : null; }

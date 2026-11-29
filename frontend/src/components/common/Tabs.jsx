@@ -1,7 +1,10 @@
-import { useRef } from "react";
+import { LayoutGroup, motion, useReducedMotion } from "motion/react";
+import { useId, useRef } from "react";
 import { cn } from "@/lib/utils";
 
 export function Tabs({ tabs, activeTab, onChange, ariaLabel = "View options", className }) {
+  const groupId = useId();
+  const reduced = useReducedMotion();
   const tabRefs = useRef([]);
 
   const handleKeyDown = (event, index) => {
@@ -24,7 +27,7 @@ export function Tabs({ tabs, activeTab, onChange, ariaLabel = "View options", cl
   };
 
   return (
-    <div
+    <LayoutGroup id={groupId}><div
       role="tablist"
       aria-label={ariaLabel}
       className={cn(
@@ -49,7 +52,7 @@ export function Tabs({ tabs, activeTab, onChange, ariaLabel = "View options", cl
             className={cn(
               "relative inline-flex min-h-11 shrink-0 items-center gap-1 px-2 py-2 text-[13.5px] sm:gap-1.5 sm:px-2.5 sm:text-[14px] font-medium transition-colors duration-120 cursor-pointer",
               isActive
-                ? "font-semibold text-[var(--primary)]"
+                ? "font-semibold text-[var(--accent)]"
                 : "text-[var(--muted)] hover:text-[var(--ink)]"
             )}
           >
@@ -58,21 +61,23 @@ export function Tabs({ tabs, activeTab, onChange, ariaLabel = "View options", cl
               <span
                 className={cn(
                   "tabular-nums",
-                  isActive ? "text-[var(--primary)]" : "text-[var(--muted)]"
+                  isActive ? "text-[var(--accent)]" : "text-[var(--muted)]"
                 )}
               >
                 ({tab.count})
               </span>
             )}
             {isActive && (
-              <span
+              <motion.span
+                layoutId="active-tab"
+                transition={{ duration: reduced ? 0 : .2, ease: [.2,0,0,1] }}
                 aria-hidden="true"
-                className="absolute inset-x-0 bottom-0 h-[2px] bg-[var(--primary)]"
+                className="absolute inset-x-0 bottom-0 h-[2px] bg-[var(--accent)] transition-all duration-150"
               />
             )}
           </button>
         );
       })}
-    </div>
+    </div></LayoutGroup>
   );
 }

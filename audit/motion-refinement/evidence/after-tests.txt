@@ -1,0 +1,2958 @@
+
+> frontend@0.0.0 test
+> vitest run
+
+
+ RUN  v5.1.2 D:/Scholera/audit/motion-refinement/workspace/frontend
+
+ ❯ src/test/announcements-overview.test.jsx (1 test | 1 failed) 1419ms
+   ❯ Announcements contextual sidebar & feed (1)
+     × updates filters via At a glance, toggles acknowledgement, and adapts to CS305 & Professor view 1405ms
+ ❯ src/test/learning-progress-ui.test.jsx (2 tests | 1 failed) 3483ms
+   ❯ Learning Progress & Class Readiness End-to-End Connected Flows (2)
+     × completes the connected Student -> Prep Pack -> Professor Roster -> Correction Ack -> Reload flow cleanly 1900ms
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+ ❯ src/test/academic-learning-repair.test.jsx (5 tests | 2 failed) 11212ms
+   ❯ Academic Learning Repair System — Connected End-to-End Workflows (2)
+     × supports Revision Delta review, Student clarification request + privacy, Professor workspace publishing, Student follow-up, and Time-Budget Study Mode 7606ms
+     × supports Professor ReplaceFileModal with Revision Delta and Personal Revision Queue 3462ms
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+Not implemented: navigation to another Document
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+ ❯ src/test/ux-refinement-workflows.test.jsx (4 tests | 1 failed) 43290ms
+   ❯ UX Discoverability, Workflows & Universal Freshness Refinement (4)
+     × allows professor to create and publish a Prep Pack (hiding drafts), syncs student completion, and supports searchable announcement linking 19623ms
+ ❯ src/test/courseflow.test.jsx (12 tests | 1 failed) 49234ms
+   ❯ End-to-End UI & Freshness Layer Workflows (Phases 2–5) (8)
+     × supports student search, CS305 empty state, professor correction preview/cancel, atomic publish, and persistence 15098ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/test/academic-learning-repair.test.jsx > Academic Learning Repair System — Connected End-to-End Workflows > supports Revision Delta review, Student clarification request + privacy, Professor workspace publishing, Student follow-up, and Time-Budget Study Mode
+TestingLibraryElementError: Found multiple elements with the text: AVL Tree Lecture Notes
+
+Here are the matching elements:
+
+Ignored nodes: comments, script, style
+<button
+  class="max-w-full text-left text-[15.5px] font-semibold leading-snug text-[var(--ink)] hover:text-[var(--accent)] hover:underline cursor-pointer break-words [overflow-wrap:anywhere]"
+  type="button"
+>
+  AVL Tree Lecture Notes
+</button>
+
+Ignored nodes: comments, script, style
+<h2
+  class="text-[21px] font-semibold leading-snug tracking-tight text-[var(--ink)] break-words"
+>
+  AVL Tree Lecture Notes
+</h2>
+
+Ignored nodes: comments, script, style
+<button
+  class="font-medium text-[var(--link)] hover:underline cursor-pointer"
+  type="button"
+>
+  AVL Tree Lecture Notes
+</button>
+
+Ignored nodes: comments, script, style
+<button
+  class="font-medium text-[var(--link)] hover:underline cursor-pointer"
+  type="button"
+>
+  AVL Tree Lecture Notes
+</button>
+
+(If this is intentional, then use the `*AllBy*` variant of the query (like `queryAllByText`, `getAllByText`, or `findAllByText`)).
+
+Ignored nodes: comments, script, style
+<body
+  style=""
+>
+  <div>
+    <div
+      class="min-h-dvh bg-[var(--canvas)] text-[var(--ink)]"
+    >
+      <a
+        class="skip-link"
+        href="#main-content"
+      >
+        Skip to main content
+      </a>
+      <header
+        class="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--sidebar)] px-3.5 py-2 lg:hidden"
+      >
+        <div
+          class="flex min-w-0 flex-1 items-center gap-2"
+        >
+          <button
+            aria-expanded="false"
+            aria-label="Open navigation menu"
+            class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-sm)] text-[var(--ink)] hover:bg-white/60 cursor-pointer"
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-menu h-5 w-5"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M4 5h16"
+              />
+              <path
+                d="M4 12h16"
+              />
+              <path
+                d="M4 19h16"
+              />
+            </svg>
+          </button>
+          <span
+            class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-sm)] bg-[var(--primary)] text-[var(--on-primary)]"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-graduation-cap h-4 w-4"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"
+              />
+              <path
+                d="M22 10v6"
+              />
+              <path
+                d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"
+              />
+            </svg>
+          </span>
+          <div
+            class="min-w-0 flex-1"
+          >
+            <span
+              class="block text-[14.5px] font-semibold leading-none text-[var(--ink)]"
+            >
+              Scholera
+            </span>
+            <div
+              class="relative"
+            >
+              <button
+                aria-expanded="false"
+                aria-haspopup="listbox"
+                aria-label="Select course"
+                class="mt-0.5 flex w-full max-w-full items-center gap-1 text-left text-[13px] font-medium text-[var(--body)] hover:text-[var(--ink)] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] rounded"
+                type="button"
+              >
+                <span
+                  class="truncate"
+                >
+                  CS201
+                   · 
+                  Data Structures & Algorithms
+                </span>
+                <svg
+                  aria-hidden="true"
+                  class="lucide lucide-chevron-down h-3.5 w-3.5 shrink-0 text-[var(--muted)] transition-transform duration-150"
+                  fill="none"
+                  height="24"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  width="24"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="m6 9 6 6 6-6"
+                  />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div
+          aria-label="Demo role switch"
+          class="inline-flex rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] p-0.5 text-[13px]"
+          role="group"
+        >
+          <button
+            aria-pressed="true"
+            class="min-h-9 rounded-[6px] px-2.5 font-medium cursor-pointer transition-colors duration-150 bg-[var(--primary)] text-[var(--on-primary)]"
+            type="button"
+          >
+            Student
+          </button>
+          <button
+            aria-pressed="false"
+            class="min-h-9 rounded-[6px] px-2.5 font-medium cursor-pointer transition-colors duration-150 text-[var(--body)]"
+            type="button"
+          >
+            Prof
+          </button>
+        </div>
+      </header>
+      <div
+        class="app-frame flex w-full"
+      [3...
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ getElementError node_modules/@testing-library/dom/dist/query-helpers.js:20:35
+ ❯ getMultipleElementsFoundError node_modules/@testing-library/dom/dist/query-helpers.js:23:10
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:55:13
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/test/academic-learning-repair.test.jsx:225:28
+    223|     switchRole("Student view");
+    224|     openMaterialSections();
+    225|     fireEvent.click(screen.getByText("AVL Tree Lecture Notes"));
+       |                            ^
+    226|     const studentDialog = screen.getByRole("dialog");
+    227|     expect(within(studentDialog).getByText(/Professor's explanation/i)…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  src/test/academic-learning-repair.test.jsx > Academic Learning Repair System — Connected End-to-End Workflows > supports Professor ReplaceFileModal with Revision Delta and Personal Revision Queue
+TestingLibraryElementError: Unable to find an accessible element with the role "dialog"
+
+Here are the accessible roles:
+
+  link:
+
+  Name "Skip to main content":
+  <a
+    class="skip-link"
+    href="#main-content"
+  />
+
+  Name "Modules":
+  <a
+    aria-current="page"
+    class="relative flex min-h-9 items-center justify-between rounded-[var(--radius-sm)] px-3 py-1.5 text-[13.5px] transition-colors duration-150 bg-[var(--soft-blue)] text-[var(--accent)] font-semibold"
+    data-discover="true"
+    href="/modules"
+  />
+
+  Name "Announcements":
+  <a
+    class="relative flex min-h-9 items-center justify-between rounded-[var(--radius-sm)] px-3 py-1.5 text-[13.5px] font-medium transition-colors duration-150 text-[var(--sidebar-text)] hover:bg-white/60 hover:text-[var(--ink)]"
+    data-discover="true"
+    href="/announcements"
+  />
+
+  Name "Clarifications3":
+  <a
+    class="relative flex min-h-9 items-center justify-between rounded-[var(--radius-sm)] px-3 py-1.5 text-[13.5px] font-medium transition-colors duration-150 text-[var(--sidebar-text)] hover:bg-white/60 hover:text-[var(--ink)]"
+    data-discover="true"
+    href="/clarifications"
+  />
+
+  Name "Design rationale":
+  <a
+    class="inline-flex items-center gap-1 font-medium hover:underline text-[var(--body)]"
+    data-discover="true"
+    href="/design-rationale"
+  />
+
+  Name "Modules":
+  <a
+    aria-current="page"
+    class="flex min-h-14 flex-col items-center justify-center gap-0.5 text-[12px] text-[var(--accent)] font-semibold"
+    data-discover="true"
+    href="/modules"
+  />
+
+  Name "Updates":
+  <a
+    class="relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-[12px] font-medium text-[var(--body)]"
+    data-discover="true"
+    href="/announcements"
+  />
+
+  Name "Clarifications":
+  <a
+    aria-label="Clarifications"
+    class="relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-[12px] font-medium text-[var(--body)]"
+    data-discover="true"
+    href="/clarifications"
+  />
+
+  --------------------------------------------------
+  banner:
+
+  Name "":
+  <header
+    class="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--sidebar)] px-3.5 py-2 lg:hidden"
+  />
+
+  --------------------------------------------------
+  button:
+
+  Name "Open navigation menu":
+  <button
+    aria-expanded="false"
+    aria-label="Open navigation menu"
+    class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-sm)] text-[var(--ink)] hover:bg-white/60 cursor-pointer"
+    type="button"
+  />
+
+  Name "Select course":
+  <button
+    aria-expanded="false"
+    aria-haspopup="listbox"
+    aria-label="Select course"
+    class="mt-0.5 flex w-full max-w-full items-center gap-1 text-left text-[13px] font-medium text-[var(--body)] hover:text-[var(--ink)] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] rounded"
+    type="button"
+  />
+
+  Name "Student":
+  <button
+    aria-pressed="false"
+    class="min-h-9 rounded-[6px] px-2.5 font-medium cursor-pointer transition-colors duration-150 text-[var(--body)]"
+    type="button"
+  />
+
+  Name "Prof":
+  <button
+    aria-pressed="true"
+    class="min-h-9 rounded-[6px] px-2.5 font-medium cursor-pointer transition-colors duration-150 bg-[var(--primary)] text-[var(--on-primary)]"
+    type="button"
+  />
+
+  Name "Current course":
+  <button
+    aria-expanded="false"
+    aria-haspopup="listbox"
+    aria-label="Current course"
+    class="w-full rounded-[var(--radius-md)] border bg-[var(--surface)] px-3 py-2.5 text-left transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] border-[var(--border)] hover:border-[var(--border-control)]"
+    type="button"
+  />
+
+  Name "Drafts2":
+  <button
+    class="relative flex min-h-9 w-full items-center justify-between rounded-[var(--radius-sm)] px-3 py-1.5 text-[13.5px] font-medium transition-colors duration-150 cursor-pointer text-[var(--sidebar-text)] hover:bg-white/60 hover:text-[var(--ink)]"
+    type="button"
+  />
+
+  Name "Preview as student":
+  <button
+    class="flex min-h-9 w-full items-center gap-2.5 rounded-[var(--radius-sm)] px-3 py-1.5 text-[13.5px] font-medium text-[var(--sidebar-text)] hover:bg-white/60 hover:text-[var(--ink)] cursor-pointer transition-colors duration-150"
+    type="button"
+  />
+
+  Name "Student":
+  <button
+    aria-pressed="false"
+    class="min-h-8 rounded-[6px] font-medium transition-colors duration-150 cursor-pointer text-[var(--body)] hover:bg-[var(--surface-muted)]"
+    type="button"
+  />
+
+  Name "Professor":
+  <button
+    aria-pressed="true"
+    class="min-h-8 rounded-[6px] font-medium transition-colors duration-150 cursor-pointer bg-[var(--primary)] text-[var(--on-primary)]"
+    type="button"
+  />
+
+  Name "Reset":
+  <button
+    class="inline-flex items-center gap-1 text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer"
+    title="Reset demo data to initial seeded state"
+    type="button"
+  />
+
+  Name "Add module":
+  <button
+    class="inline-flex max-w-full shrink-0 items-center justify-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-[var(--border-control)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-11 px-4 py-2 text-[15px]"
+    data-slot="button"
+    tabindex="0"
+    type="button"
+  />
+
+  Name "Upload materials":
+  <button
+    class="inline-flex max-w-full shrink-0 items-center justify-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-[var(--primary)] text-[var(--on-primary)] hover:bg-[var(--primary-hover)] active:translate-y-px min-h-11 px-4 py-2 text-[15px]"
+    data-slot="button"
+    tabindex="0"
+    type="button"
+  />
+
+  Name "Course overview":
+  <button
+    aria-controls="course-overview-body"
+    aria-expanded="false"
+    class="overview-toggle"
+    type="button"
+  />
+
+  Name "Jump to Week 14":
+  <button
+    class="text-[13px] font-semibold text-[var(--link)] hover:underline cursor-pointer"
+    type="button"
+  />
+
+  Name "Expand all":
+  <button
+    class="text-[13px] font-medium text-[var(--muted)] hover:text-[var(--ink)] hover:underline cursor-pointer"
+    type="button"
+  />
+
+  Name "Filters (0)":
+  <button
+    aria-expanded="false"
+    aria-haspopup="dialog"
+    class="inline-flex max-w-full shrink-0 items-center justify-center rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-muted)] px-3 py-1.5 min-h-9 gap-1.5 border-[var(--border)] text-[13px]"
+    data-slot="button"
+    tabindex="0"
+    type="button"
+  />
+
+  Name "01 Introduction to DSA 8 materials4 required":
+  <button
+    aria-controls="module-panel-mod-cs201-01"
+    aria-expanded="false"
+    class="flex w-full min-w-0 items-center justify-between gap-3 text-left cursor-pointer min-h-[40px] sm:w-auto sm:flex-1"
+    id="module-trigger-mod-cs201-01"
+    type="button"
+  />
+
+  Name "Add file":
+  <button
+    class="inline-flex max-w-full shrink-0 items-center justify-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-[var(--border-control)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-2.5 py-1 text-[13px]"
+    data-slot="button"
+    tabindex="0"
+    type="button"
+  />
+
+  Name "Move Introduction to DSA up":
+  <button
+    aria-label="Move Introduction to DSA up"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-3 py-1.5 text-sm w-full justify-start"
+    data-disabled=""
+    data-slot="button"
+    disabled=""
+    tabindex="0"
+    title="Move module up"
+    type="button"
+  />
+
+  Name "Move Introduction to DSA down":
+  <button
+    aria-label="Move Introduction to DSA down"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-3 py-1.5 text-sm w-full justify-start"
+    data-slot="button"
+    tabindex="0"
+    title="Move module down"
+    type="button"
+  />
+
+  Name "Edit Introduction to DSA":
+  <button
+    aria-label="Edit Introduction to DSA"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-3 py-1.5 text-sm w-full justify-start"
+    data-slot="button"
+    tabindex="0"
+    title="Edit module"
+    type="button"
+  />
+
+  Name "Unpublish Introduction to DSA":
+  <button
+    aria-label="Unpublish Introduction to DSA"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-3 py-1.5 text-sm w-full justify-start"
+    data-slot="button"
+    tabindex="0"
+    title="Set to draft"
+    type="button"
+  />
+
+  Name "Delete Introduction to DSA":
+  <button
+    aria-label="Delete Introduction to DSA"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent min-h-9 px-3 py-1.5 text-sm w-full justify-start text-[var(--error)] hover:bg-[var(--error-bg)]"
+    data-slot="button"
+    tabindex="0"
+    type="button"
+  />
+
+  Name "02 Arrays and Strings 8 materials4 required":
+  <button
+    aria-controls="module-panel-mod-cs201-02"
+    aria-expanded="false"
+    class="flex w-full min-w-0 items-center justify-between gap-3 text-left cursor-pointer min-h-[40px] sm:w-auto sm:flex-1"
+    id="module-trigger-mod-cs201-02"
+    type="button"
+  />
+
+  Name "Add file":
+  <button
+    class="inline-flex max-w-full shrink-0 items-center justify-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-[var(--border-control)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-2.5 py-1 text-[13px]"
+    data-slot="button"
+    tabindex="0"
+    type="button"
+  />
+
+  Name "Move Arrays and Strings up":
+  <button
+    aria-label="Move Arrays and Strings up"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-3 py-1.5 text-sm w-full justify-start"
+    data-slot="button"
+    tabindex="0"
+    title="Move module up"
+    type="button"
+  />
+
+  Name "Move Arrays and Strings down":
+  <button
+    aria-label="Move Arrays and Strings down"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-3 py-1.5 text-sm w-full justify-start"
+    data-slot="button"
+    tabindex="0"
+    title="Move module down"
+    type="button"
+  />
+
+  Name "Edit Arrays and Strings":
+  <button
+    aria-label="Edit Arrays and Strings"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-3 py-1.5 text-sm w-full justify-start"
+    data-slot="button"
+    tabindex="0"
+    title="Edit module"
+    type="button"
+  />
+
+  Name "Unpublish Arrays and Strings":
+  <button
+    aria-label="Unpublish Arrays and Strings"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-3 py-1.5 text-sm w-full justify-start"
+    data-slot="button"
+    tabindex="0"
+    title="Set to draft"
+    type="button"
+  />
+
+  Name "Delete Arrays and Strings":
+  <button
+    aria-label="Delete Arrays and Strings"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent min-h-9 px-3 py-1.5 text-sm w-full justify-start text-[var(--error)] hover:bg-[var(--error-bg)]"
+    data-slot="button"
+    tabindex="0"
+    type="button"
+  />
+
+  Name "03 Linked Lists 8 materials4 required":
+  <button
+    aria-controls="module-panel-mod-cs201-03"
+    aria-expanded="false"
+    class="flex w-full min-w-0 items-center justify-between gap-3 text-left cursor-pointer min-h-[40px] sm:w-auto sm:flex-1"
+    id="module-trigger-mod-cs201-03"
+    type="button"
+  />
+
+  Name "Add file":
+  <button
+    class="inline-flex max-w-full shrink-0 items-center justify-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-[var(--border-control)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-2.5 py-1 text-[13px]"
+    data-slot="button"
+    tabindex="0"
+    type="button"
+  />
+
+  Name "Move Linked Lists up":
+  <button
+    aria-label="Move Linked Lists up"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-3 py-1.5 text-sm w-full justify-start"
+    data-slot="button"
+    tabindex="0"
+    title="Move module up"
+    type="button"
+  />
+
+  Name "Move Linked Lists down":
+  <button
+    aria-label="Move Linked Lists down"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-3 py-1.5 text-sm w-full justify-start"
+    data-slot="button"
+    tabindex="0"
+    title="Move module down"
+    type="button"
+  />
+
+  Name "Edit Linked Lists":
+  <button
+    aria-label="Edit Linked Lists"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-3 py-1.5 text-sm w-full justify-start"
+    data-slot="button"
+    tabindex="0"
+    title="Edit module"
+    type="button"
+  />
+
+  Name "Unpublish Linked Lists":
+  <button
+    aria-label="Unpublish Linked Lists"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-3 py-1.5 text-sm w-full justify-start"
+    data-slot="button"
+    tabindex="0"
+    title="Set to draft"
+    type="button"
+  />
+
+  Name "Delete Linked Lists":
+  <button
+    aria-label="Delete Linked Lists"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent min-h-9 px-3 py-1.5 text-sm w-full justify-start text-[var(--error)] hover:bg-[var(--error-bg)]"
+    data-slot="button"
+    tabindex="0"
+    type="button"
+  />
+
+  Name "04 Stacks and Queues 8 materials4 required":
+  <button
+    aria-controls="module-panel-mod-cs201-04"
+    aria-expanded="false"
+    class="flex w-full min-w-0 items-center justify-between gap-3 text-left cursor-pointer min-h-[40px] sm:w-auto sm:flex-1"
+    id="module-trigger-mod-cs201-04"
+    type="button"
+  />
+
+  Name "Add file":
+  <button
+    class="inline-flex max-w-full shrink-0 items-center justify-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-[var(--border-control)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-2.5 py-1 text-[13px]"
+    data-slot="button"
+    tabindex="0"
+    type="button"
+  />
+
+  Name "Move Stacks and Queues up":
+  <button
+    aria-label="Move Stacks and Queues up"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-3 py-1.5 text-sm w-full justify-start"
+    data-slot="button"
+    tabindex="0"
+    title="Move module up"
+    type="button"
+  />
+
+  Name "Move Stacks and Queues down":
+  <button
+    aria-label="Move Stacks and Queues down"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-3 py-1.5 text-sm w-full justify-start"
+    data-slot="button"
+    tabindex="0"
+    title="Move module down"
+    type="button"
+  />
+
+  Name "Edit Stacks and Queues":
+  <button
+    aria-label="Edit Stacks and Queues"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-3 py-1.5 text-sm w-full justify-start"
+    data-slot="button"
+    tabindex="0"
+    title="Edit module"
+    type="button"
+  />
+
+  Name "Unpublish Stacks and Queues":
+  <button
+    aria-label="Unpublish Stacks and Queues"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-3 py-1.5 text-sm w-full justify-start"
+    data-slot="button"
+    tabindex="0"
+    title="Set to draft"
+    type="button"
+  />
+
+  Name "Delete Stacks and Queues":
+  <button
+    aria-label="Delete Stacks and Queues"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent min-h-9 px-3 py-1.5 text-sm w-full justify-start text-[var(--error)] hover:bg-[var(--error-bg)]"
+    data-slot="button"
+    tabindex="0"
+    type="button"
+  />
+
+  Name "05 Recursion 8 materials4 required":
+  <button
+    aria-controls="module-panel-mod-cs201-05"
+    aria-expanded="false"
+    class="flex w-full min-w-0 items-center justify-between gap-3 text-left cursor-pointer min-h-[40px] sm:w-auto sm:flex-1"
+    id="module-trigger-mod-cs201-05"
+    type="button"
+  />
+
+  Name "Add file":
+  <button
+    class="inline-flex max-w-full shrink-0 items-center justify-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-[var(--border-control)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-2.5 py-1 text-[13px]"
+    data-slot="button"
+    tabindex="0"
+    type="button"
+  />
+
+  Name "Move Recursion up":
+  <button
+    aria-label="Move Recursion up"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-3 py-1.5 text-sm w-full justify-start"
+    data-slot="button"
+    tabindex="0"
+    title="Move module up"
+    type="button"
+  />
+
+  Name "Move Recursion down":
+  <button
+    aria-label="Move Recursion down"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-3 py-1.5 text-sm w-full justify-start"
+    data-slot="button"
+    tabindex="0"
+    title="Move module down"
+    type="button"
+  />
+
+  Name "Edit Recursion":
+  <button
+    aria-label="Edit Recursion"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-3 py-1.5 text-sm w-full justify-start"
+    data-slot="button"
+    tabindex="0"
+    title="Edit module"
+    type="button"
+  />
+
+  Name "Unpublish Recursion":
+  <button
+    aria-label="Unpublish Recursion"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-3 py-1.5 text-sm w-full justify-start"
+    data-slot="button"
+    tabindex="0"
+    title="Set to draft"
+    type="button"
+  />
+
+  Name "Delete Recursion":
+  <button
+    aria-label="Delete Recursion"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent min-h-9 px-3 py-1.5 text-sm w-full justify-start text-[var(--error)] hover:bg-[var(--error-bg)]"
+    data-slot="button"
+    tabindex="0"
+    type="button"
+  />
+
+  Name "06 Searching Algorithms 8 materials4 required":
+  <button
+    aria-controls="module-panel-mod-cs201-06"
+    aria-expanded="false"
+    class="flex w-full min-w-0 items-center justify-between gap-3 text-left cursor-pointer min-h-[40px] sm:w-auto sm:flex-1"
+    id="module-trigger-mod-cs201-06"
+    type="button"
+  />
+
+  Name "Add file":
+  <button
+    class="inline-flex max-w-full shrink-0 items-center justify-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-[var(--border-control)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-2.5 py-1 text-[13px]"
+    data-slot="button"
+    tabindex="0"
+    type="button"
+  />
+
+  Name "Move Searching Algorithms up":
+  <button
+    aria-label="Move Searching Algorithms up"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-3 py-1.5 text-sm w-full justify-start"
+    data-slot="button"
+    tabindex="0"
+    title="Move module up"
+    type="button"
+  />
+
+  Name "Move Searching Algorithms down":
+  <button
+    aria-label="Move Searching Algorithms down"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-3 py-1.5 text-sm w-full justify-start"
+    data-slot="button"
+    tabindex="0"
+    title="Move module down"
+    type="button"
+  />
+
+  Name "Edit Searching Algorithms":
+  <button
+    aria-label="Edit Searching Algorithms"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-3 py-1.5 text-sm w-full justify-start"
+    data-slot="button"
+    tabindex="0"
+    title="Edit module"
+    type="button"
+  />
+
+  Name "Unpublish Searching Algorithms":
+  <button
+    aria-label="Unpublish Searching Algorithms"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-3 py-1.5 text-sm w-full justify-start"
+    data-slot="button"
+    tabindex="0"
+    title="Set to draft"
+    type="button"
+  />
+
+  Name "Delete Searching Algorithms":
+  <button
+    aria-label="Delete Searching Algorithms"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent min-h-9 px-3 py-1.5 text-sm w-full justify-start text-[var(--error)] hover:bg-[var(--error-bg)]"
+    data-slot="button"
+    tabindex="0"
+    type="button"
+  />
+
+  Name "07 Sorting Algorithms 8 materials4 required":
+  <button
+    aria-controls="module-panel-mod-cs201-07"
+    aria-expanded="false"
+    class="flex w-full min-w-0 items-center justify-between gap-3 text-left cursor-pointer min-h-[40px] sm:w-auto sm:flex-1"
+    id="module-trigger-mod-cs201-07"
+    type="button"
+  />
+
+  Name "Add file":
+  <button
+    class="inline-flex max-w-full shrink-0 items-center justify-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-[var(--border-control)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-2.5 py-1 text-[13px]"
+    data-slot="button"
+    tabindex="0"
+    type="button"
+  />
+
+  Name "Move Sorting Algorithms up":
+  <button
+    aria-label="Move Sorting Algorithms up"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-3 py-1.5 text-sm w-full justify-start"
+    data-slot="button"
+    tabindex="0"
+    title="Move module up"
+    type="button"
+  />
+
+  Name "Move Sorting Algorithms down":
+  <button
+    aria-label="Move Sorting Algorithms down"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-3 py-1.5 text-sm w-full justify-start"
+    data-slot="button"
+    tabindex="0"
+    title="Move module down"
+    type="button"
+  />
+
+  Name "Edit Sorting Algorithms":
+  <button
+    aria-label="Edit Sorting Algorithms"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-3 py-1.5 text-sm w-full justify-start"
+    data-slot="button"
+    tabindex="0"
+    title="Edit module"
+    type="button"
+  />
+
+  Name "Unpublish Sorting Algorithms":
+  <button
+    aria-label="Unpublish Sorting Algorithms"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-3 py-1.5 text-sm w-full justify-start"
+    data-slot="button"
+    tabindex="0"
+    title="Set to draft"
+    type="button"
+  />
+
+  Name "Delete Sorting Algorithms":
+  <button
+    aria-label="Delete Sorting Algorithms"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent min-h-9 px-3 py-1.5 text-sm w-full justify-start text-[var(--error)] hover:bg-[var(--error-bg)]"
+    data-slot="button"
+    tabindex="0"
+    type="button"
+  />
+
+  Name "08 AVL Trees 9 materials3 required":
+  <button
+    aria-controls="module-panel-mod-cs201-08"
+    aria-expanded="true"
+    class="flex w-full min-w-0 items-center justify-between gap-3 text-left cursor-pointer min-h-[40px] sm:w-auto sm:flex-1"
+    id="module-trigger-mod-cs201-08"
+    type="button"
+  />
+
+  Name "Add file":
+  <button
+    class="inline-flex max-w-full shrink-0 items-center justify-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-[var(--border-control)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-2.5 py-1 text-[13px]"
+    data-slot="button"
+    tabindex="0"
+    type="button"
+  />
+
+  Name "Move AVL Trees up":
+  <button
+    aria-label="Move AVL Trees up"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-3 py-1.5 text-sm w-full justify-start"
+    data-slot="button"
+    tabindex="0"
+    title="Move module up"
+    type="button"
+  />
+
+  Name "Move AVL Trees down":
+  <button
+    aria-label="Move AVL Trees down"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-3 py-1.5 text-sm w-full justify-start"
+    data-slot="button"
+    tabindex="0"
+    title="Move module down"
+    type="button"
+  />
+
+  Name "Edit AVL Trees":
+  <button
+    aria-label="Edit AVL Trees"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-3 py-1.5 text-sm w-full justify-start"
+    data-slot="button"
+    tabindex="0"
+    title="Edit module"
+    type="button"
+  />
+
+  Name "Unpublish AVL Trees":
+  <button
+    aria-label="Unpublish AVL Trees"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-3 py-1.5 text-sm w-full justify-start"
+    data-slot="button"
+    tabindex="0"
+    title="Set to draft"
+    type="button"
+  />
+
+  Name "Delete AVL Trees":
+  <button
+    aria-label="Delete AVL Trees"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent min-h-9 px-3 py-1.5 text-sm w-full justify-start text-[var(--error)] hover:bg-[var(--error-bg)]"
+    data-slot="button"
+    tabindex="0"
+    type="button"
+  />
+
+  Name "View AVL Trees Prep Pack":
+  <button
+    class="inline-flex min-h-8 items-center gap-1.5 text-[13.5px] font-semibold text-[var(--accent)] hover:underline cursor-pointer"
+    type="button"
+  />
+
+  Name "Edit preparation pack":
+  <button
+    class="inline-flex max-w-full shrink-0 items-center justify-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-[var(--border-control)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-2.5 py-1 text-[13px]"
+    data-slot="button"
+    tabindex="0"
+    type="button"
+  />
+
+  Name "Group by type":
+  <button
+    class="rounded-[6px] px-2.5 py-1 transition-colors cursor-pointer bg-[var(--mist)] text-[var(--ink)] font-semibold"
+    type="button"
+  />
+
+  Name "Learning order":
+  <button
+    class="rounded-[6px] px-2.5 py-1 font-medium transition-colors cursor-pointer text-[var(--muted)] hover:text-[var(--ink)]"
+    type="button"
+  />
+
+  Name "PDF documents 5 files":
+  <button
+    aria-controls="_r_15_-files"
+    aria-expanded="true"
+    class="material-section-trigger"
+    id="_r_15_-trigger"
+    type="button"
+  />
+
+  Name "AVL Tree Lecture Notes":
+  <button
+    class="max-w-full text-left text-[15.5px] font-semibold leading-snug text-[var(--ink)] hover:text-[var(--accent)] hover:underline cursor-pointer break-words [overflow-wrap:anywhere]"
+    type="button"
+  />
+
+  Name "Replace file":
+  <button
+    class="inline-flex max-w-full shrink-0 items-center justify-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-[var(--border-control)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-muted)] px-3 py-1.5 text-sm min-h-9"
+    data-slot="button"
+    tabindex="0"
+    type="button"
+  />
+
+  Name "Edit / Move":
+  <button
+    class="inline-flex max-w-full shrink-0 items-center justify-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-[var(--border-control)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-muted)] px-3 py-1.5 text-sm min-h-9"
+    data-slot="button"
+    tabindex="0"
+    title="Edit metadata or move to another module"
+    type="button"
+  />
+
+  Name "More actions for AVL Tree Lecture Notes":
+  <button
+    aria-expanded="true"
+    aria-haspopup="menu"
+    aria-label="More actions for AVL Tree Lecture Notes"
+    class="inline-flex max-w-full shrink-0 items-center justify-center gap-2 rounded-[var(--radius-sm)] text-sm font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] p-1.5 min-h-9 min-w-9 border border-transparent hover:border-[var(--border)]"
+    data-slot="button"
+    tabindex="0"
+    type="button"
+  />
+
+  Name "Lab 7 — Tree Traversal Handout":
+  <button
+    class="max-w-full text-left text-[15.5px] font-semibold leading-snug text-[var(--ink)] hover:text-[var(--accent)] hover:underline cursor-pointer break-words [overflow-wrap:anywhere]"
+    type="button"
+  />
+
+  Name "Correct course info — Edit deadline for Lab 7 — Tree Traversal Handout":
+  <button
+    aria-label="Correct course info — Edit deadline for Lab 7 — Tree Traversal Handout"
+    class="inline-flex max-w-full shrink-0 items-center justify-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer px-3 py-1.5 text-sm min-h-9 border-[var(--correction-border)] bg-[var(--correction-bg)] text-[var(--correction)] hover:bg-[#fae7bf]"
+    data-slot="button"
+    tabindex="0"
+    type="button"
+  />
+
+  Name "Replace file":
+  <button
+    class="inline-flex max-w-full shrink-0 items-center justify-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-[var(--border-control)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-muted)] px-3 py-1.5 text-sm min-h-9"
+    data-slot="button"
+    tabindex="0"
+    type="button"
+  />
+
+  Name "Edit / Move":
+  <button
+    class="inline-flex max-w-full shrink-0 items-center justify-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-[var(--border-control)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-muted)] px-3 py-1.5 text-sm min-h-9"
+    data-slot="button"
+    tabindex="0"
+    title="Edit metadata or move to another module"
+    type="button"
+  />
+
+  Name "More actions for Lab 7 — Tree Traversal Handout":
+  <button
+    aria-expanded="false"
+    aria-haspopup="menu"
+    aria-label="More actions for Lab 7 — Tree Traversal Handout"
+    class="inline-flex max-w-full shrink-0 items-center justify-center gap-2 rounded-[var(--radius-sm)] text-sm font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] p-1.5 min-h-9 min-w-9 border border-transparent hover:border-[var(--border)]"
+    data-slot="button"
+    tabindex="0"
+    type="button"
+  />
+
+  Name "AVL Rotation Practice Questions":
+  <button
+    class="max-w-full text-left text-[15.5px] font-semibold leading-snug text-[var(--ink)] hover:text-[var(--accent)] hover:underline cursor-pointer break-words [overflow-wrap:anywhere]"
+    type="button"
+  />
+
+  Name "Replace file":
+  <button
+    class="inline-flex max-w-full shrink-0 items-center justify-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-[var(--border-control)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-muted)] px-3 py-1.5 text-sm min-h-9"
+    data-slot="button"
+    tabindex="0"
+    type="button"
+  />
+
+  Name "Edit / Move":
+  <button
+    class="inline-flex max-w-full shrink-0 items-center justify-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-[var(--border-control)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-muted)] px-3 py-1.5 text-sm min-h-9"
+    data-slot="button"
+    tabindex="0"
+    title="Edit metadata or move to another module"
+    type="button"
+  />
+
+  Name "More actions for AVL Rotation Practice Questions":
+  <button
+    aria-expanded="false"
+    aria-haspopup="menu"
+    aria-label="More actions for AVL Rotation Practice Questions"
+    class="inline-flex max-w-full shrink-0 items-center justify-center gap-2 rounded-[var(--radius-sm)] text-sm font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] p-1.5 min-h-9 min-w-9 border border-transparent hover:border-[var(--border)]"
+    data-slot="button"
+    tabindex="0"
+    type="button"
+  />
+
+  Name "Extra Tree Balancing Examples":
+  <button
+    class="max-w-full text-left text-[15.5px] font-semibold leading-snug text-[var(--ink)] hover:text-[var(--accent)] hover:underline cursor-pointer break-words [overflow-wrap:anywhere]"
+    type="button"
+  />
+
+  Name "Replace file":
+  <button
+    class="inline-flex max-w-full shrink-0 items-center justify-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-[var(--border-control)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-muted)] px-3 py-1.5 text-sm min-h-9"
+    data-slot="button"
+    tabindex="0"
+    type="button"
+  />
+
+  Name "Edit / Move":
+  <button
+    class="inline-flex max-w-full shrink-0 items-center justify-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-[var(--border-control)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-muted)] px-3 py-1.5 text-sm min-h-9"
+    data-slot="button"
+    tabindex="0"
+    title="Edit metadata or move to another module"
+    type="button"
+  />
+
+  Name "More actions for Extra Tree Balancing Examples":
+  <button
+    aria-expanded="false"
+    aria-haspopup="menu"
+    aria-label="More actions for Extra Tree Balancing Examples"
+    class="inline-flex max-w-full shrink-0 items-center justify-center gap-2 rounded-[var(--radius-sm)] text-sm font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] p-1.5 min-h-9 min-w-9 border border-transparent hover:border-[var(--border)]"
+    data-slot="button"
+    tabindex="0"
+    type="button"
+  />
+
+  Name "Lab 7 Grading Rubric (Draft)":
+  <button
+    class="max-w-full text-left text-[15.5px] font-semibold leading-snug text-[var(--ink)] hover:text-[var(--accent)] hover:underline cursor-pointer break-words [overflow-wrap:anywhere]"
+    type="button"
+  />
+
+  Name "Replace file":
+  <button
+    class="inline-flex max-w-full shrink-0 items-center justify-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-[var(--border-control)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-muted)] px-3 py-1.5 text-sm min-h-9"
+    data-slot="button"
+    tabindex="0"
+    type="button"
+  />
+
+  Name "Edit / Move":
+  <button
+    class="inline-flex max-w-full shrink-0 items-center justify-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-[var(--border-control)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-muted)] px-3 py-1.5 text-sm min-h-9"
+    data-slot="button"
+    tabindex="0"
+    title="Edit metadata or move to another module"
+    type="button"
+  />
+
+  Name "More actions for Lab 7 Grading Rubric (Draft)":
+  <button
+    aria-expanded="false"
+    aria-haspopup="menu"
+    aria-label="More actions for Lab 7 Grading Rubric (Draft)"
+    class="inline-flex max-w-full shrink-0 items-center justify-center gap-2 rounded-[var(--radius-sm)] text-sm font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] p-1.5 min-h-9 min-w-9 border border-transparent hover:border-[var(--border)]"
+    data-slot="button"
+    tabindex="0"
+    type="button"
+  />
+
+  Name "Documents 1 file":
+  <button
+    aria-controls="_r_17_-files"
+    aria-expanded="true"
+    class="material-section-trigger"
+    id="_r_17_-trigger"
+    type="button"
+  />
+
+  Name "AVL Trees & Balance Invariants Slides":
+  <button
+    class="max-w-full text-left text-[15.5px] font-semibold leading-snug text-[var(--ink)] hover:text-[var(--accent)] hover:underline cursor-pointer break-words [overflow-wrap:anywhere]"
+    type="button"
+  />
+
+  Name "Replace file":
+  <button
+    class="inline-flex max-w-full shrink-0 items-center justify-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-[var(--border-control)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-muted)] px-3 py-1.5 text-sm min-h-9"
+    data-slot="button"
+    tabindex="0"
+    type="button"
+  />
+
+  Name "Edit / Move":
+  <button
+    class="inline-flex max-w-full shrink-0 items-center justify-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-[var(--border-control)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-muted)] px-3 py-1.5 text-sm min-h-9"
+    data-slot="button"
+    tabindex="0"
+    title="Edit metadata or move to another module"
+    type="button"
+  />
+
+  Name "More actions for AVL Trees & Balance Invariants Slides":
+  <button
+    aria-expanded="false"
+    aria-haspopup="menu"
+    aria-label="More actions for AVL Trees & Balance Invariants Slides"
+    class="inline-flex max-w-full shrink-0 items-center justify-center gap-2 rounded-[var(--radius-sm)] text-sm font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] p-1.5 min-h-9 min-w-9 border border-transparent hover:border-[var(--border)]"
+    data-slot="button"
+    tabindex="0"
+    type="button"
+  />
+
+  Name "Videos 1 file":
+  <button
+    aria-controls="_r_19_-files"
+    aria-expanded="true"
+    class="material-section-trigger"
+    id="_r_19_-trigger"
+    type="button"
+  />
+
+  Name "Rotation Demonstration Walkthrough":
+  <button
+    class="max-w-full text-left text-[15.5px] font-semibold leading-snug text-[var(--ink)] hover:text-[var(--accent)] hover:underline cursor-pointer break-words [overflow-wrap:anywhere]"
+    type="button"
+  />
+
+  Name "Replace file":
+  <button
+    class="inline-flex max-w-full shrink-0 items-center justify-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-[var(--border-control)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-muted)] px-3 py-1.5 text-sm min-h-9"
+    data-slot="button"
+    tabindex="0"
+    type="button"
+  />
+
+  Name "Edit / Move":
+  <button
+    class="inline-flex max-w-full shrink-0 items-center justify-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-[var(--border-control)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-muted)] px-3 py-1.5 text-sm min-h-9"
+    data-slot="button"
+    tabindex="0"
+    title="Edit metadata or move to another module"
+    type="button"
+  />
+
+  Name "More actions for Rotation Demonstration Walkthrough":
+  <button
+    aria-expanded="false"
+    aria-haspopup="menu"
+    aria-label="More actions for Rotation Demonstration Walkthrough"
+    class="inline-flex max-w-full shrink-0 items-center justify-center gap-2 rounded-[var(--radius-sm)] text-sm font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] p-1.5 min-h-9 min-w-9 border border-transparent hover:border-[var(--border)]"
+    data-slot="button"
+    tabindex="0"
+    type="button"
+  />
+
+  Name "Code 1 file":
+  <button
+    aria-controls="_r_1b_-files"
+    aria-expanded="true"
+    class="material-section-trigger"
+    id="_r_1b_-trigger"
+    type="button"
+  />
+
+  Name "AVL Insertion & Rotation Starter Code":
+  <button
+    class="max-w-full text-left text-[15.5px] font-semibold leading-snug text-[var(--ink)] hover:text-[var(--accent)] hover:underline cursor-pointer break-words [overflow-wrap:anywhere]"
+    type="button"
+  />
+
+  Name "Replace file":
+  <button
+    class="inline-flex max-w-full shrink-0 items-center justify-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-[var(--border-control)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-muted)] px-3 py-1.5 text-sm min-h-9"
+    data-slot="button"
+    tabindex="0"
+    type="button"
+  />
+
+  Name "Edit / Move":
+  <button
+    class="inline-flex max-w-full shrink-0 items-center justify-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-[var(--border-control)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-muted)] px-3 py-1.5 text-sm min-h-9"
+    data-slot="button"
+    tabindex="0"
+    title="Edit metadata or move to another module"
+    type="button"
+  />
+
+  Name "More actions for AVL Insertion & Rotation Starter Code":
+  <button
+    aria-expanded="false"
+    aria-haspopup="menu"
+    aria-label="More actions for AVL Insertion & Rotation Starter Code"
+    class="inline-flex max-w-full shrink-0 items-center justify-center gap-2 rounded-[var(--radius-sm)] text-sm font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] p-1.5 min-h-9 min-w-9 border border-transparent hover:border-[var(--border)]"
+    data-slot="button"
+    tabindex="0"
+    type="button"
+  />
+
+  Name "Links 1 file":
+  <button
+    aria-controls="_r_1d_-files"
+    aria-expanded="true"
+    class="material-section-trigger"
+    id="_r_1d_-trigger"
+    type="button"
+  />
+
+  Name "Interactive AVL Tree Visualizer Reference":
+  <button
+    class="max-w-full text-left text-[15.5px] font-semibold leading-snug text-[var(--ink)] hover:text-[var(--accent)] hover:underline cursor-pointer break-words [overflow-wrap:anywhere]"
+    type="button"
+  />
+
+  Name "Replace file":
+  <button
+    class="inline-flex max-w-full shrink-0 items-center justify-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-[var(--border-control)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-muted)] px-3 py-1.5 text-sm min-h-9"
+    data-slot="button"
+    tabindex="0"
+    type="button"
+  />
+
+  Name "Edit / Move":
+  <button
+    class="inline-flex max-w-full shrink-0 items-center justify-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-[var(--border-control)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-muted)] px-3 py-1.5 text-sm min-h-9"
+    data-slot="button"
+    tabindex="0"
+    title="Edit metadata or move to another module"
+    type="button"
+  />
+
+  Name "More actions for Interactive AVL Tree Visualizer Reference":
+  <button
+    aria-expanded="false"
+    aria-haspopup="menu"
+    aria-label="More actions for Interactive AVL Tree Visualizer Reference"
+    class="inline-flex max-w-full shrink-0 items-center justify-center gap-2 rounded-[var(--radius-sm)] text-sm font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] p-1.5 min-h-9 min-w-9 border border-transparent hover:border-[var(--border)]"
+    data-slot="button"
+    tabindex="0"
+    type="button"
+  />
+
+  Name "Collapse module":
+  <button
+    class="inline-flex min-h-9 items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-[13px] font-medium text-[var(--muted)] transition-colors hover:border-[var(--border-control)] hover:text-[var(--ink)] cursor-pointer"
+    type="button"
+  />
+
+  Name "09 Binary Search Trees 8 materials4 required":
+  <button
+    aria-controls="module-panel-mod-cs201-09"
+    aria-expanded="false"
+    class="flex w-full min-w-0 items-center justify-between gap-3 text-left cursor-pointer min-h-[40px] sm:w-auto sm:flex-1"
+    id="module-trigger-mod-cs201-09"
+    type="button"
+  />
+
+  Name "Add file":
+  <button
+    class="inline-flex max-w-full shrink-0 items-center justify-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-[var(--border-control)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-2.5 py-1 text-[13px]"
+    data-slot="button"
+    tabindex="0"
+    type="button"
+  />
+
+  Name "Move Binary Search Trees up":
+  <button
+    aria-label="Move Binary Search Trees up"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-3 py-1.5 text-sm w-full justify-start"
+    data-slot="button"
+    tabindex="0"
+    title="Move module up"
+    type="button"
+  />
+
+  Name "Move Binary Search Trees down":
+  <button
+    aria-label="Move Binary Search Trees down"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-3 py-1.5 text-sm w-full justify-start"
+    data-slot="button"
+    tabindex="0"
+    title="Move module down"
+    type="button"
+  />
+
+  Name "Edit Binary Search Trees":
+  <button
+    aria-label="Edit Binary Search Trees"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-3 py-1.5 text-sm w-full justify-start"
+    data-slot="button"
+    tabindex="0"
+    title="Edit module"
+    type="button"
+  />
+
+  Name "Unpublish Binary Search Trees":
+  <button
+    aria-label="Unpublish Binary Search Trees"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-3 py-1.5 text-sm w-full justify-start"
+    data-slot="button"
+    tabindex="0"
+    title="Set to draft"
+    type="button"
+  />
+
+  Name "Delete Binary Search Trees":
+  <button
+    aria-label="Delete Binary Search Trees"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent min-h-9 px-3 py-1.5 text-sm w-full justify-start text-[var(--error)] hover:bg-[var(--error-bg)]"
+    data-slot="button"
+    tabindex="0"
+    type="button"
+  />
+
+  Name "10 Heaps and Priority Queues 8 materials4 required":
+  <button
+    aria-controls="module-panel-mod-cs201-10"
+    aria-expanded="false"
+    class="flex w-full min-w-0 items-center justify-between gap-3 text-left cursor-pointer min-h-[40px] sm:w-auto sm:flex-1"
+    id="module-trigger-mod-cs201-10"
+    type="button"
+  />
+
+  Name "Add file":
+  <button
+    class="inline-flex max-w-full shrink-0 items-center justify-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-[var(--border-control)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-2.5 py-1 text-[13px]"
+    data-slot="button"
+    tabindex="0"
+    type="button"
+  />
+
+  Name "Move Heaps and Priority Queues up":
+  <button
+    aria-label="Move Heaps and Priority Queues up"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-3 py-1.5 text-sm w-full justify-start"
+    data-slot="button"
+    tabindex="0"
+    title="Move module up"
+    type="button"
+  />
+
+  Name "Move Heaps and Priority Queues down":
+  <button
+    aria-label="Move Heaps and Priority Queues down"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-3 py-1.5 text-sm w-full justify-start"
+    data-slot="button"
+    tabindex="0"
+    title="Move module down"
+    type="button"
+  />
+
+  Name "Edit Heaps and Priority Queues":
+  <button
+    aria-label="Edit Heaps and Priority Queues"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-3 py-1.5 text-sm w-full justify-start"
+    data-slot="button"
+    tabindex="0"
+    title="Edit module"
+    type="button"
+  />
+
+  Name "Unpublish Heaps and Priority Queues":
+  <button
+    aria-label="Unpublish Heaps and Priority Queues"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-3 py-1.5 text-sm w-full justify-start"
+    data-slot="button"
+    tabindex="0"
+    title="Set to draft"
+    type="button"
+  />
+
+  Name "Delete Heaps and Priority Queues":
+  <button
+    aria-label="Delete Heaps and Priority Queues"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent min-h-9 px-3 py-1.5 text-sm w-full justify-start text-[var(--error)] hover:bg-[var(--error-bg)]"
+    data-slot="button"
+    tabindex="0"
+    type="button"
+  />
+
+  Name "11 Hash Tables 8 materials4 required":
+  <button
+    aria-controls="module-panel-mod-cs201-11"
+    aria-expanded="false"
+    class="flex w-full min-w-0 items-center justify-between gap-3 text-left cursor-pointer min-h-[40px] sm:w-auto sm:flex-1"
+    id="module-trigger-mod-cs201-11"
+    type="button"
+  />
+
+  Name "Add file":
+  <button
+    class="inline-flex max-w-full shrink-0 items-center justify-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-[var(--border-control)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-2.5 py-1 text-[13px]"
+    data-slot="button"
+    tabindex="0"
+    type="button"
+  />
+
+  Name "Move Hash Tables up":
+  <button
+    aria-label="Move Hash Tables up"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-3 py-1.5 text-sm w-full justify-start"
+    data-slot="button"
+    tabindex="0"
+    title="Move module up"
+    type="button"
+  />
+
+  Name "Move Hash Tables down":
+  <button
+    aria-label="Move Hash Tables down"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-3 py-1.5 text-sm w-full justify-start"
+    data-slot="button"
+    tabindex="0"
+    title="Move module down"
+    type="button"
+  />
+
+  Name "Edit Hash Tables":
+  <button
+    aria-label="Edit Hash Tables"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-3 py-1.5 text-sm w-full justify-start"
+    data-slot="button"
+    tabindex="0"
+    title="Edit module"
+    type="button"
+  />
+
+  Name "Unpublish Hash Tables":
+  <button
+    aria-label="Unpublish Hash Tables"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-3 py-1.5 text-sm w-full justify-start"
+    data-slot="button"
+    tabindex="0"
+    title="Set to draft"
+    type="button"
+  />
+
+  Name "Delete Hash Tables":
+  <button
+    aria-label="Delete Hash Tables"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent min-h-9 px-3 py-1.5 text-sm w-full justify-start text-[var(--error)] hover:bg-[var(--error-bg)]"
+    data-slot="button"
+    tabindex="0"
+    type="button"
+  />
+
+  Name "12 Graph Fundamentals 8 materials4 required":
+  <button
+    aria-controls="module-panel-mod-cs201-12"
+    aria-expanded="false"
+    class="flex w-full min-w-0 items-center justify-between gap-3 text-left cursor-pointer min-h-[40px] sm:w-auto sm:flex-1"
+    id="module-trigger-mod-cs201-12"
+    type="button"
+  />
+
+  Name "Add file":
+  <button
+    class="inline-flex max-w-full shrink-0 items-center justify-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-[var(--border-control)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-2.5 py-1 text-[13px]"
+    data-slot="button"
+    tabindex="0"
+    type="button"
+  />
+
+  Name "Move Graph Fundamentals up":
+  <button
+    aria-label="Move Graph Fundamentals up"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-3 py-1.5 text-sm w-full justify-start"
+    data-slot="button"
+    tabindex="0"
+    title="Move module up"
+    type="button"
+  />
+
+  Name "Move Graph Fundamentals down":
+  <button
+    aria-label="Move Graph Fundamentals down"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-3 py-1.5 text-sm w-full justify-start"
+    data-slot="button"
+    tabindex="0"
+    title="Move module down"
+    type="button"
+  />
+
+  Name "Edit Graph Fundamentals":
+  <button
+    aria-label="Edit Graph Fundamentals"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-3 py-1.5 text-sm w-full justify-start"
+    data-slot="button"
+    tabindex="0"
+    title="Edit module"
+    type="button"
+  />
+
+  Name "Unpublish Graph Fundamentals":
+  <button
+    aria-label="Unpublish Graph Fundamentals"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-3 py-1.5 text-sm w-full justify-start"
+    data-slot="button"
+    tabindex="0"
+    title="Set to draft"
+    type="button"
+  />
+
+  Name "Delete Graph Fundamentals":
+  <button
+    aria-label="Delete Graph Fundamentals"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent min-h-9 px-3 py-1.5 text-sm w-full justify-start text-[var(--error)] hover:bg-[var(--error-bg)]"
+    data-slot="button"
+    tabindex="0"
+    type="button"
+  />
+
+  Name "13 Graph Traversal 8 materials4 required":
+  <button
+    aria-controls="module-panel-mod-cs201-13"
+    aria-expanded="false"
+    class="flex w-full min-w-0 items-center justify-between gap-3 text-left cursor-pointer min-h-[40px] sm:w-auto sm:flex-1"
+    id="module-trigger-mod-cs201-13"
+    type="button"
+  />
+
+  Name "Add file":
+  <button
+    class="inline-flex max-w-full shrink-0 items-center justify-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-[var(--border-control)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-2.5 py-1 text-[13px]"
+    data-slot="button"
+    tabindex="0"
+    type="button"
+  />
+
+  Name "Move Graph Traversal up":
+  <button
+    aria-label="Move Graph Traversal up"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-3 py-1.5 text-sm w-full justify-start"
+    data-slot="button"
+    tabindex="0"
+    title="Move module up"
+    type="button"
+  />
+
+  Name "Move Graph Traversal down":
+  <button
+    aria-label="Move Graph Traversal down"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-3 py-1.5 text-sm w-full justify-start"
+    data-slot="button"
+    tabindex="0"
+    title="Move module down"
+    type="button"
+  />
+
+  Name "Edit Graph Traversal":
+  <button
+    aria-label="Edit Graph Traversal"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-3 py-1.5 text-sm w-full justify-start"
+    data-slot="button"
+    tabindex="0"
+    title="Edit module"
+    type="button"
+  />
+
+  Name "Unpublish Graph Traversal":
+  <button
+    aria-label="Unpublish Graph Traversal"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-3 py-1.5 text-sm w-full justify-start"
+    data-slot="button"
+    tabindex="0"
+    title="Set to draft"
+    type="button"
+  />
+
+  Name "Delete Graph Traversal":
+  <button
+    aria-label="Delete Graph Traversal"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent min-h-9 px-3 py-1.5 text-sm w-full justify-start text-[var(--error)] hover:bg-[var(--error-bg)]"
+    data-slot="button"
+    tabindex="0"
+    type="button"
+  />
+
+  Name "14 Graph Algorithms 8 materials4 requiredCurrent week Current Week":
+  <button
+    aria-controls="module-panel-mod-cs201-14"
+    aria-expanded="false"
+    class="flex w-full min-w-0 items-center justify-between gap-3 text-left cursor-pointer min-h-[40px] sm:w-auto sm:flex-1"
+    id="module-trigger-mod-cs201-14"
+    type="button"
+  />
+
+  Name "Add file":
+  <button
+    class="inline-flex max-w-full shrink-0 items-center justify-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-[var(--border-control)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-2.5 py-1 text-[13px]"
+    data-slot="button"
+    tabindex="0"
+    type="button"
+  />
+
+  Name "Move Graph Algorithms up":
+  <button
+    aria-label="Move Graph Algorithms up"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-3 py-1.5 text-sm w-full justify-start"
+    data-slot="button"
+    tabindex="0"
+    title="Move module up"
+    type="button"
+  />
+
+  Name "Move Graph Algorithms down":
+  <button
+    aria-label="Move Graph Algorithms down"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-3 py-1.5 text-sm w-full justify-start"
+    data-slot="button"
+    tabindex="0"
+    title="Move module down"
+    type="button"
+  />
+
+  Name "Edit Graph Algorithms":
+  <button
+    aria-label="Edit Graph Algorithms"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-3 py-1.5 text-sm w-full justify-start"
+    data-slot="button"
+    tabindex="0"
+    title="Edit module"
+    type="button"
+  />
+
+  Name "Unpublish Graph Algorithms":
+  <button
+    aria-label="Unpublish Graph Algorithms"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-3 py-1.5 text-sm w-full justify-start"
+    data-slot="button"
+    tabindex="0"
+    title="Set to draft"
+    type="button"
+  />
+
+  Name "Delete Graph Algorithms":
+  <button
+    aria-label="Delete Graph Algorithms"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent min-h-9 px-3 py-1.5 text-sm w-full justify-start text-[var(--error)] hover:bg-[var(--error-bg)]"
+    data-slot="button"
+    tabindex="0"
+    type="button"
+  />
+
+  Name "15 Final Revision 9 materials4 required":
+  <button
+    aria-controls="module-panel-mod-cs201-15"
+    aria-expanded="false"
+    class="flex w-full min-w-0 items-center justify-between gap-3 text-left cursor-pointer min-h-[40px] sm:w-auto sm:flex-1"
+    id="module-trigger-mod-cs201-15"
+    type="button"
+  />
+
+  Name "Add file":
+  <button
+    class="inline-flex max-w-full shrink-0 items-center justify-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-[var(--border-control)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-2.5 py-1 text-[13px]"
+    data-slot="button"
+    tabindex="0"
+    type="button"
+  />
+
+  Name "Move Final Revision up":
+  <button
+    aria-label="Move Final Revision up"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-3 py-1.5 text-sm w-full justify-start"
+    data-slot="button"
+    tabindex="0"
+    title="Move module up"
+    type="button"
+  />
+
+  Name "Move Final Revision down":
+  <button
+    aria-label="Move Final Revision down"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-3 py-1.5 text-sm w-full justify-start"
+    data-disabled=""
+    data-slot="button"
+    disabled=""
+    tabindex="0"
+    title="Move module down"
+    type="button"
+  />
+
+  Name "Edit Final Revision":
+  <button
+    aria-label="Edit Final Revision"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-3 py-1.5 text-sm w-full justify-start"
+    data-slot="button"
+    tabindex="0"
+    title="Edit module"
+    type="button"
+  />
+
+  Name "Unpublish Final Revision":
+  <button
+    aria-label="Unpublish Final Revision"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent text-[var(--ink)] hover:bg-[var(--surface-muted)] min-h-9 px-3 py-1.5 text-sm w-full justify-start"
+    data-slot="button"
+    tabindex="0"
+    title="Set to draft"
+    type="button"
+  />
+
+  Name "Delete Final Revision":
+  <button
+    aria-label="Delete Final Revision"
+    class="inline-flex max-w-full shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border font-semibold whitespace-normal text-center transition-colors duration-120 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer border-transparent bg-transparent min-h-9 px-3 py-1.5 text-sm w-full justify-start text-[var(--error)] hover:bg-[var(--error-bg)]"
+    data-slot="button"
+    tabindex="0"
+    type="button"
+  />
+
+  Name "Drafts":
+  <button
+    class="flex min-h-14 flex-col items-center justify-center gap-0.5 text-[12px] font-medium cursor-pointer text-[var(--body)]"
+    type="button"
+  />
+
+  --------------------------------------------------
+  group:
+
+  Name "Demo role switch":
+  <div
+    aria-label="Demo role switch"
+    class="inline-flex rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] p-0.5 text-[13px]"
+    role="group"
+  />
+
+  Name "Switch between student and professor views":
+  <div
+    aria-label="Switch between student and professor views"
+    class="grid grid-cols-2 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] p-0.5 text-[12.5px]"
+    role="group"
+  />
+
+  Name "":
+  <details
+    class="action-disclosure relative"
+  />
+
+  Name "":
+  <details
+    class="action-disclosure relative"
+  />
+
+  Name "":
+  <details
+    class="action-disclosure relative"
+  />
+
+  Name "":
+  <details
+    class="action-disclosure relative"
+  />
+
+  Name "":
+  <details
+    class="action-disclosure relative"
+  />
+
+  Name "":
+  <details
+    class="action-disclosure relative"
+  />
+
+  Name "":
+  <details
+    class="action-disclosure relative"
+  />
+
+  Name "":
+  <details
+    class="action-disclosure relative"
+  />
+
+  Name "View mode for AVL Trees":
+  <div
+    aria-label="View mode for AVL Trees"
+    class="inline-flex items-center rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] p-0.5 text-[12px]"
+    role="group"
+  />
+
+  Name "":
+  <details
+    class="mt-1"
+  />
+
+  Name "":
+  <details
+    class="mt-1"
+  />
+
+  Name "":
+  <details
+    class="mt-1"
+  />
+
+  Name "":
+  <details
+    class="mt-1"
+  />
+
+  Name "":
+  <details
+    class="mt-1"
+  />
+
+  Name "":
+  <details
+    class="mt-1"
+  />
+
+  Name "":
+  <details
+    class="mt-1"
+  />
+
+  Name "":
+  <details
+    class="mt-1"
+  />
+
+  Name "":
+  <details
+    class="mt-1"
+  />
+
+  Name "":
+  <details
+    class="action-disclosure relative"
+  />
+
+  Name "":
+  <details
+    class="action-disclosure relative"
+  />
+
+  Name "":
+  <details
+    class="action-disclosure relative"
+  />
+
+  Name "":
+  <details
+    class="action-disclosure relative"
+  />
+
+  Name "":
+  <details
+    class="action-disclosure relative"
+  />
+
+  Name "":
+  <details
+    class="action-disclosure relative"
+  />
+
+  Name "":
+  <details
+    class="action-disclosure relative"
+  />
+
+  --------------------------------------------------
+  complementary:
+
+  Name "Course navigation":
+  <aside
+    aria-label="Course navigation"
+    class="hidden lg:flex lg:w-[225px] course-sidebar lg:shrink-0 lg:flex-col lg:justify-between lg:border-r lg:border-[var(--border)] lg:bg-[var(--sidebar)] lg:min-h-dvh lg:sticky lg:top-0 lg:max-h-dvh lg:overflow-y-auto"
+  />
+
+  Name "Professor course overview":
+  <aside
+    aria-label="Professor course overview"
+    class="course-overview"
+  />
+
+  --------------------------------------------------
+  navigation:
+
+  Name "Main sections":
+  <nav
+    aria-label="Main sections"
+    class="mt-1.5 space-y-0.5"
+  />
+
+  Name "Mobile navigation":
+  <nav
+    aria-label="Mobile navigation"
+    class="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-[var(--border)] bg-[var(--surface)] pb-[env(safe-area-inset-bottom)] lg:hidden"
+  />
+
+  --------------------------------------------------
+  img:
+
+  Name "3":
+  <span
+    aria-label="3"
+    class="inline-grid tabular-nums "
+    data-animated-number="3"
+    role="img"
+  />
+
+  Name "3":
+  <span
+    aria-label="3"
+    class="inline-grid tabular-nums "
+    data-animated-number="3"
+    role="img"
+  />
+
+  --------------------------------------------------
+  main:
+
+  Name "":
+  <main
+    class="workspace min-w-0 flex-1 bg-[var(--canvas)] px-4 py-5 pb-24 sm:px-6 sm:py-6 lg:px-8 lg:py-8 lg:pb-12"
+    id="main-content"
+  />
+
+  --------------------------------------------------
+  heading:
+
+  Name "Data Structures & Algorithms":
+  <h1
+    class="text-[24px] sm:text-[26px] font-semibold leading-tight tracking-[-0.02em] text-[var(--ink)]"
+  />
+
+  Name "Course content":
+  <h2
+    class="text-[20px] font-semibold leading-snug tracking-tight text-[var(--ink)]"
+  />
+
+  Name "Learning materials":
+  <h3
+    class="text-[14px] font-semibold text-[var(--ink)]"
+  />
+
+  Name "PDF documents 5 files":
+  <h4 />
+
+  Name "Documents 1 file":
+  <h4 />
+
+  Name "Videos 1 file":
+  <h4 />
+
+  Name "Code 1 file":
+  <h4 />
+
+  Name "Links 1 file":
+  <h4 />
+
+  --------------------------------------------------
+  paragraph:
+
+  Name "":
+  <p
+    class="mt-0.5 text-[13px] text-[var(--muted)] tabular-nums"
+  />
+
+  Name "":
+  <p
+    class="mt-1 text-[14px] leading-relaxed text-[var(--body)]"
+  />
+
+  --------------------------------------------------
+  searchbox:
+
+  Name "Search course materials":
+  <input
+    class="h-11 sm:h-9 w-full rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] pl-9 pr-14 text-[16px] sm:text-[13.5px] text-[var(--ink)] placeholder:text-[var(--muted)] transition-colors duration-120 hover:border-[var(--border-control)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] [&::-webkit-search-cancel-button]:hidden"
+    id="course-search"
+    placeholder="Search modules, resources, drafts or filenames..."
+    type="search"
+    value=""
+  />
+
+  --------------------------------------------------
+  tablist:
+
+  Name "Resource views":
+  <div
+    aria-label="Resource views"
+    class="flex flex-wrap items-center gap-x-1 gap-y-0 border-b border-[var(--border)]"
+    role="tablist"
+  />
+
+  --------------------------------------------------
+  tab:
+
+  Name "All modules(15)":
+  <button
+    aria-selected="true"
+    class="relative inline-flex min-h-11 shrink-0 items-center gap-1 px-2 py-2 text-[13.5px] sm:gap-1.5 sm:px-2.5 sm:text-[14px] transition-colors duration-120 cursor-pointer font-semibold text-[var(--accent)]"
+    role="tab"
+    tabindex="0"
+    type="button"
+  />
+
+  Name "All resources(122)":
+  <button
+    aria-selected="false"
+    class="relative inline-flex min-h-11 shrink-0 items-center gap-1 px-2 py-2 text-[13.5px] sm:gap-1.5 sm:px-2.5 sm:text-[14px] font-medium transition-colors duration-120 cursor-pointer text-[var(--muted)] hover:text-[var(--ink)]"
+    role="tab"
+    tabindex="-1"
+    type="button"
+  />
+
+  Name "Drafts(2)":
+  <button
+    aria-selected="false"
+    class="relative inline-flex min-h-11 shrink-0 items-center gap-1 px-2 py-2 text-[13.5px] sm:gap-1.5 sm:px-2.5 sm:text-[14px] font-medium transition-colors duration-120 cursor-pointer text-[var(--muted)] hover:text-[var(--ink)]"
+    role="tab"
+    tabindex="-1"
+    type="button"
+  />
+
+  --------------------------------------------------
+  region:
+
+  Name "08 AVL Trees 9 materials3 required":
+  <div
+    aria-labelledby="module-trigger-mod-cs201-08"
+    data-motion-accordion=""
+    id="module-panel-mod-cs201-08"
+    role="region"
+    style="overflow: hidden; height: auto; opacity: 1;"
+  />
+
+  Name "PDF documents 5 files":
+  <div
+    aria-labelledby="_r_15_-trigger"
+    data-motion-accordion=""
+    id="_r_15_-files"
+    role="region"
+    style="overflow: hidden; height: 0px; opacity: 0;"
+  />
+
+  Name "Documents 1 file":
+  <div
+    aria-labelledby="_r_17_-trigger"
+    data-motion-accordion=""
+    id="_r_17_-files"
+    role="region"
+    style="overflow: hidden; height: 0px; opacity: 0;"
+  />
+
+  Name "Videos 1 file":
+  <div
+    aria-labelledby="_r_19_-trigger"
+    data-motion-accordion=""
+    id="_r_19_-files"
+    role="region"
+    style="overflow: hidden; height: 0px; opacity: 0;"
+  />
+
+  Name "Code 1 file":
+  <div
+    aria-labelledby="_r_1b_-trigger"
+    data-motion-accordion=""
+    id="_r_1b_-files"
+    role="region"
+    style="overflow: hidden; height: 0px; opacity: 0;"
+  />
+
+  Name "Links 1 file":
+  <div
+    aria-labelledby="_r_1d_-trigger"
+    data-motion-accordion=""
+    id="_r_1d_-files"
+    role="region"
+    style="overflow: hidden; height: 0px; opacity: 0;"
+  />
+
+  --------------------------------------------------
+  menu:
+
+  Name "Actions for AVL Tree Lecture Notes":
+  <div
+    aria-label="Actions for AVL Tree Lecture Notes"
+    class="absolute right-0 top-full z-20 mt-1 w-56 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] py-1"
+    role="menu"
+    style="box-shadow: var(--shadow-overlay);"
+  />
+
+  --------------------------------------------------
+  menuitem:
+
+  Name "Add deadline / course info":
+  <button
+    class="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-[var(--ink)] hover:bg-[var(--surface-muted)] cursor-pointer"
+    role="menuitem"
+    type="button"
+  />
+
+  Name "Set as optional":
+  <button
+    class="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-[var(--ink)] hover:bg-[var(--surface-muted)] cursor-pointer"
+    role="menuitem"
+    type="button"
+  />
+
+  Name "Unpublish to draft":
+  <button
+    class="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-[var(--ink)] hover:bg-[var(--surface-muted)] cursor-pointer"
+    role="menuitem"
+    type="button"
+  />
+
+  Name "Delete resource":
+  <button
+    class="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-[var(--error)] hover:bg-[var(--error-bg)] cursor-pointer"
+    role="menuitem"
+    type="button"
+  />
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+<body
+  style=""
+>
+  <div
+    aria-hidden="true"
+    aria-labelledby="_r_r_"
+    class="fixed inset-0 z-50 flex justify-end bg-[#2F3B4B]/35"
+    style="pointer-events: none; opacity: 1;"
+  >
+    <div
+      class="overlay-panel flex h-dvh w-full flex-col border-l border-[var(--border)] bg-[var(--surface)] outline-none transition-transform duration-200 max-w-2xl"
+      style="box-shadow: var(--shadow-overlay);"
+      tabindex="-1"
+    >
+      <div
+        class="flex items-start justify-between gap-4 border-b border-[var(--border)] bg-[var(--surface-muted)] px-5 py-4"
+      >
+        <div
+          class="min-w-0"
+        >
+          <div
+            class="mb-1.5"
+          >
+            <div
+              class="flex flex-wrap items-center gap-2"
+            >
+              <span
+                aria-hidden="true"
+                class="inline-flex shrink-0 items-center justify-center rounded-[var(--radius-sm)] h-8 w-8"
+                style="background-color: rgb(221, 235, 247); color: rgb(47, 59, 75);"
+                title="PDF"
+              >
+                <svg
+                  aria-hidden="true"
+                  class="lucide lucide-file-text h-[18px] w-[18px]"
+                  fill="none"
+                  height="24"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.85"
+                  viewBox="0 0 24 24"
+                  width="24"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"
+                  />
+                  <path
+                    d="M14 2v5a1 1 0 0 0 1 1h5"
+                  />
+                  <path
+                    d="M10 9H8"
+                  />
+                  <path
+                    d="M16 13H8"
+                  />
+                  <path
+                    d="M16 17H8"
+                  />
+                </svg>
+              </span>
+              <span
+                class="text-[13px] text-[var(--muted)] break-all"
+              >
+                Lecture_17.pdf
+              </span>
+              <span
+                class="rounded-[var(--radius-sm)] bg-[var(--surface)] border border-[var(--border)] px-2 py-0.5 text-[13px] font-medium text-[var(--ink)] tabular-nums"
+              >
+                PDF
+                 · 
+                1 KB
+              </span>
+              <span
+                class="rounded-[var(--radius-sm)] bg-[var(--selected)] px-2 py-0.5 text-[13px] font-semibold text-[var(--primary)]"
+              >
+                Required
+              </span>
+            </div>
+          </div>
+          <h2
+            class="text-[21px] font-semibold leading-snug tracking-tight text-[var(--ink)] break-words"
+          >
+            AVL Tree Lecture Notes
+          </h2>
+          <p
+            class="mt-0.5 text-sm text-[var(--muted)] break-words"
+          >
+            Week 08 · AVL Trees
+          </p>
+        </div>
+        <button
+          aria-label="Close panel"
+          class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-sm)] text-[var(--muted)] hover:bg-[var(--selected)] hover:text-[var(--ink)] cursor-pointer"
+          type="button"
+        >
+          <svg
+            aria-hidden="true"
+            class="lucide lucide-x h-5 w-5"
+            fill="none"
+            height="24"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="1.85"
+            viewBox="0 0 24 24"
+            width="24"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M18 6 6 18"
+            />
+            <path
+              d="m6 6 12 12"
+            />
+          </svg>
+        </button>
+      </div>
+      <div
+        class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-5"
+      >
+        <div
+          class="space-y-4"
+        >
+          <div
+            class="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-muted)] px-3.5 py-2 text-[13px]"
+          >
+            <div
+              class="flex flex-wrap items-center gap-2"
+            >
+              <span
+                class="font-medium text-[var(--ink)]"
+              >
+                Opened, not marked complete
+              </span>
+            </div>
+          </div>
+          <div
+            class="rounded-[var(--radius-md)] border border-[var(--success)]/25 bg-[var(--success-bg)] p-3.5 text-sm space-y-2.5"
+          >
+            <div
+              class="flex flex-wrap items-center justify-between gap-2 font-semibold text-[var(--success)]"
+            >
+              <span
+                class="flex items-center g...
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/test/academic-learning-repair.test.jsx:284:33
+    282|     fireEvent.click(screen.getAllByText(/Replace file/i)[0]);
+    283|
+    284|     const replaceModal = screen.getByRole("dialog");
+       |                                 ^
+    285|     expect(within(replaceModal).getByText(/What changed in this versio…
+    286|     expect(within(replaceModal).getByLabelText(/Changed pages or secti…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  src/test/announcements-overview.test.jsx > Announcements contextual sidebar & feed > updates filters via At a glance, toggles acknowledgement, and adapts to CS305 & Professor view
+TestingLibraryElementError: Found multiple elements with the text: At a glance
+
+Here are the matching elements:
+
+Ignored nodes: comments, script, style
+<h3
+  class="text-[15px] font-semibold text-[var(--ink)]"
+>
+  At a glance
+</h3>
+
+Ignored nodes: comments, script, style
+<h3
+  class="text-[15px] font-semibold text-[var(--ink)]"
+>
+  At a glance
+</h3>
+
+(If this is intentional, then use the `*AllBy*` variant of the query (like `queryAllByText`, `getAllByText`, or `findAllByText`)).
+
+Ignored nodes: comments, script, style
+<aside
+  aria-label="Announcement overview"
+  class="announcements-sidebar"
+>
+  <div
+    class="xl:hidden"
+  >
+    <button
+      aria-expanded="true"
+      class="overview-toggle"
+      type="button"
+    >
+      <span>
+        Announcements overview & dates
+      </span>
+      <svg
+        aria-hidden="true"
+        class="lucide lucide-chevron-down h-4 w-4 transition-transform duration-150 rotate-180"
+        fill="none"
+        height="24"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="2"
+        viewBox="0 0 24 24"
+        width="24"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="m6 9 6 6 6-6"
+        />
+      </svg>
+    </button>
+    <div
+      class="mt-3"
+    >
+      <div
+        class="space-y-4"
+      >
+        <section
+          aria-label="At a glance"
+          class="overview-card"
+        >
+          <h3
+            class="text-[15px] font-semibold text-[var(--ink)]"
+          >
+            At a glance
+          </h3>
+          <div
+            class="mt-3 space-y-3 text-[13px]"
+          >
+            <div
+              class="space-y-1"
+            >
+              <button
+                class="flex w-full items-center justify-between gap-2.5 rounded-[var(--radius-sm)] px-2.5 py-2 text-[13px] transition-colors duration-150 cursor-pointer bg-[var(--soft-blue)] font-semibold text-[var(--accent)]"
+                type="button"
+              >
+                <span
+                  class="flex min-w-0 items-center gap-2"
+                >
+                  <svg
+                    aria-hidden="true"
+                    class="lucide lucide-megaphone h-4 w-4 shrink-0 text-[var(--accent)]"
+                    fill="none"
+                    height="24"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="1.8"
+                    viewBox="0 0 24 24"
+                    width="24"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"
+                    />
+                    <path
+                      d="M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14"
+                    />
+                    <path
+                      d="M8 6v8"
+                    />
+                  </svg>
+                  <span
+                    class="truncate"
+                  >
+                    Total announcements
+                  </span>
+                </span>
+                <span
+                  class="shrink-0 rounded-full px-2 py-0.5 text-[12px] font-semibold tabular-nums bg-white text-[var(--accent)]"
+                >
+                  <span
+                    aria-label="5"
+                    class="inline-grid tabular-nums "
+                    data-animated-number="5"
+                    role="img"
+                  >
+                    <span
+                      aria-hidden="true"
+                      class="invisible col-start-1 row-start-1"
+                    >
+                      5
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      class="motion-number-visual col-start-1 row-start-1"
+                      data-display="0"
+                    />
+                  </span>
+                </span>
+              </button>
+              <button
+                class="flex w-full items-center justify-between gap-2.5 rounded-[var(--radius-sm)] px-2.5 py-2 text-[13px] transition-colors duration-150 cursor-pointer text-[var(--body)] hover:bg-[var(--surface-muted)] hover:text-[var(--ink)]"
+                type="button"
+              >
+                <span
+                  class="flex min-w-0 items-center gap-2"
+                >
+                  <svg
+                    aria-hidden="true"
+                    class="lucide lucide-bell h-4 w-4 shrink-0 text-[var(--muted)]"
+                    fill="none"
+                    height="24"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="1.8"
+                    viewBox="0 0 24 24"
+                    width="24"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M10.268 21a2 2 0 0 0 3.464 0"
+                    />
+                    <path
+                      d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"
+                    />
+                  </svg>
+                  <span
+                    class="truncate"[39...
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ getElementError node_modules/@testing-library/dom/dist/query-helpers.js:20:35
+ ❯ getMultipleElementsFoundError node_modules/@testing-library/dom/dist/query-helpers.js:23:10
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:55:13
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/test/announcements-overview.test.jsx:23:35
+     21|
+     22|     // At a glance shows real CS201 counts and switches tabs when clic…
+     23|     expect(within(overviewRegion).getByText("At a glance")).toBeInTheD…
+       |                                   ^
+     24|     expect(within(overviewRegion).getByText("Important dates")).toBeIn…
+     25|     expect(within(overviewRegion).getByText("Lab 7 submission deadline…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  src/test/courseflow.test.jsx > End-to-End UI & Freshness Layer Workflows (Phases 2–5) > supports student search, CS305 empty state, professor correction preview/cancel, atomic publish, and persistence
+TestingLibraryElementError: Found multiple elements with the text: /Lab 7.*deadline updated/i
+
+Here are the matching elements:
+
+Ignored nodes: comments, script, style
+<h3
+  class="mt-3 text-[17.5px] sm:text-[18.5px] font-semibold leading-snug tracking-tight text-[var(--ink)] [overflow-wrap:anywhere]"
+>
+  Lab 7 deadline updated · 30 Nov → 3 Dec
+</h3>
+
+Ignored nodes: comments, script, style
+<button
+  class="mt-0.5 text-left text-sm font-medium text-[var(--link)] hover:underline cursor-pointer"
+  type="button"
+>
+  Lab 7 deadline updated · 30 Nov → 3 Dec
+   →
+</button>
+
+(If this is intentional, then use the `*AllBy*` variant of the query (like `queryAllByText`, `getAllByText`, or `findAllByText`)).
+
+Ignored nodes: comments, script, style
+<body
+  style=""
+>
+  <div>
+    <div
+      class="min-h-dvh bg-[var(--canvas)] text-[var(--ink)]"
+    >
+      <a
+        class="skip-link"
+        href="#main-content"
+      >
+        Skip to main content
+      </a>
+      <header
+        class="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--sidebar)] px-3.5 py-2 lg:hidden"
+      >
+        <div
+          class="flex min-w-0 flex-1 items-center gap-2"
+        >
+          <button
+            aria-expanded="false"
+            aria-label="Open navigation menu"
+            class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-sm)] text-[var(--ink)] hover:bg-white/60 cursor-pointer"
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-menu h-5 w-5"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M4 5h16"
+              />
+              <path
+                d="M4 12h16"
+              />
+              <path
+                d="M4 19h16"
+              />
+            </svg>
+          </button>
+          <span
+            class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-sm)] bg-[var(--primary)] text-[var(--on-primary)]"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-graduation-cap h-4 w-4"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"
+              />
+              <path
+                d="M22 10v6"
+              />
+              <path
+                d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"
+              />
+            </svg>
+          </span>
+          <div
+            class="min-w-0 flex-1"
+          >
+            <span
+              class="block text-[14.5px] font-semibold leading-none text-[var(--ink)]"
+            >
+              Scholera
+            </span>
+            <div
+              class="relative"
+            >
+              <button
+                aria-expanded="false"
+                aria-haspopup="listbox"
+                aria-label="Select course"
+                class="mt-0.5 flex w-full max-w-full items-center gap-1 text-left text-[13px] font-medium text-[var(--body)] hover:text-[var(--ink)] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] rounded"
+                type="button"
+              >
+                <span
+                  class="truncate"
+                >
+                  CS201
+                   · 
+                  Data Structures & Algorithms
+                </span>
+                <svg
+                  aria-hidden="true"
+                  class="lucide lucide-chevron-down h-3.5 w-3.5 shrink-0 text-[var(--muted)] transition-transform duration-150"
+                  fill="none"
+                  height="24"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  width="24"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="m6 9 6 6 6-6"
+                  />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div
+          aria-label="Demo role switch"
+          class="inline-flex rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] p-0.5 text-[13px]"
+          role="group"
+        >
+          <button
+            aria-pressed="true"
+            class="min-h-9 rounded-[6px] px-2.5 font-medium cursor-pointer transition-colors duration-150 bg-[var(--primary)] text-[var(--on-primary)]"
+            type="button"
+          >
+            Student
+          </button>
+          <button
+            aria-pressed="false"
+            class="min-h-9 rounded-[6px] px-2.5 font-medium cursor-pointer transition-colors duration-150 text-[var(--body)]"
+            type="button"
+          >
+            Prof
+          </button>
+        </div>
+      </header>
+      <div
+        class="app-frame flex w-full"
+      [3...
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ getElementError node_modules/@testing-library/dom/dist/query-helpers.js:20:35
+ ❯ getMultipleElementsFoundError node_modules/@testing-library/dom/dist/query-helpers.js:23:10
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:55:13
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/test/courseflow.test.jsx:168:19
+    166|     // Navigate to Announcements -> verify new correction announcement…
+    167|     fireEvent.click(screen.getByRole("link", { name: /Announcements/i …
+    168|     expect(screen.getByText(/Lab 7.*deadline updated/i)).toBeInTheDocu…
+       |                   ^
+    169|     // Original prose on historical announcement remains intact
+    170|     expect(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  src/test/learning-progress-ui.test.jsx > Learning Progress & Class Readiness End-to-End Connected Flows > completes the connected Student -> Prep Pack -> Professor Roster -> Correction Ack -> Reload flow cleanly
+TestingLibraryElementError: Unable to find an element with the text: /59 eligible required materials/i. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="min-h-dvh bg-[var(--canvas)] text-[var(--ink)]"
+    >
+      <a
+        class="skip-link"
+        href="#main-content"
+      >
+        Skip to main content
+      </a>
+      <header
+        class="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--sidebar)] px-3.5 py-2 lg:hidden"
+      >
+        <div
+          class="flex min-w-0 flex-1 items-center gap-2"
+        >
+          <button
+            aria-expanded="false"
+            aria-label="Open navigation menu"
+            class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-sm)] text-[var(--ink)] hover:bg-white/60 cursor-pointer"
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-menu h-5 w-5"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M4 5h16"
+              />
+              <path
+                d="M4 12h16"
+              />
+              <path
+                d="M4 19h16"
+              />
+            </svg>
+          </button>
+          <span
+            class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-sm)] bg-[var(--primary)] text-[var(--on-primary)]"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-graduation-cap h-4 w-4"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"
+              />
+              <path
+                d="M22 10v6"
+              />
+              <path
+                d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"
+              />
+            </svg>
+          </span>
+          <div
+            class="min-w-0 flex-1"
+          >
+            <span
+              class="block text-[14.5px] font-semibold leading-none text-[var(--ink)]"
+            >
+              Scholera
+            </span>
+            <div
+              class="relative"
+            >
+              <button
+                aria-expanded="false"
+                aria-haspopup="listbox"
+                aria-label="Select course"
+                class="mt-0.5 flex w-full max-w-full items-center gap-1 text-left text-[13px] font-medium text-[var(--body)] hover:text-[var(--ink)] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] rounded"
+                type="button"
+              >
+                <span
+                  class="truncate"
+                >
+                  CS201
+                   · 
+                  Data Structures & Algorithms
+                </span>
+                <svg
+                  aria-hidden="true"
+                  class="lucide lucide-chevron-down h-3.5 w-3.5 shrink-0 text-[var(--muted)] transition-transform duration-150"
+                  fill="none"
+                  height="24"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  width="24"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="m6 9 6 6 6-6"
+                  />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div
+          aria-label="Demo role switch"
+          class="inline-flex rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] p-0.5 text-[13px]"
+          role="group"
+        >
+          <button
+            aria-pressed="true"
+            class="min-h-9 rounded-[6px] px-2.5 font-medium cursor-pointer transition-colors duration-150 bg-[var(--primary)] text-[var(--on-primary)]"
+            type="button"
+          >
+            Student
+          </button>
+          <button
+            aria-pressed="false"
+            class="min-h-9 rounded-[6px] px-2.5 font-medium cursor-pointer transition-colors duration-150 text-[var(--body)]"
+            type="button"
+          >
+            Prof
+          </button>
+        </div>
+      </header>
+      <div
+        class="app-frame flex w-full"
+      >
+        <aside
+        ...
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:109:15
+ ❯ src/test/learning-progress-ui.test.jsx:25:19
+     23|     expect(screen.getAllByText(/1 of 2/i).length).toBeGreaterThanOrEqu…
+     24|     expect(screen.getAllByText(/20 min remaining/i).length).toBeGreate…
+     25|     expect(screen.getAllByText(/59 eligible required materials/i).leng…
+       |                   ^
+     26|
+     27|     // 2. Click "Continue preparation" on Week 14 Prep Pack -> opens u…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  src/test/ux-refinement-workflows.test.jsx > UX Discoverability, Workflows & Universal Freshness Refinement > allows professor to create and publish a Prep Pack (hiding drafts), syncs student completion, and supports searchable announcement linking
+Error: expect(element).not.toBeInTheDocument()
+
+expected document not to contain element, found <h3
+  class="text-[18px] font-semibold text-[var(--ink)]"
+>
+  Week 01 Fundamentals Prep Pack
+</h3> instead
+ ❯ src/test/ux-refinement-workflows.test.jsx:310:70
+    308|     // Switch to Student -> Draft Prep Pack must NOT be visible
+    309|     fireEvent.click(screen.getAllByRole("button", { name: "Student" })…
+    310|     expect(screen.queryByText("Week 01 Fundamentals Prep Pack")).not.t…
+       |                                                                      ^
+    311|
+    312|     // Switch back to Professor -> Edit & Publish Prep Pack
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  5 failed | 6 passed (11)
+      Tests  6 failed | 38 passed (44)
+   Start at  23:46:25
+   Duration  61.80s (tests 54%, environment 25%, import 10%, setup 7%, transform 4%, worker 1%)
+

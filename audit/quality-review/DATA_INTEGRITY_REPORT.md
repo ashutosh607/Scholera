@@ -48,3 +48,6 @@ Demo role switching is not authentication. All local records are available to th
 Use a fresh browser profile and a separate origin. Compare SHA-256 or byte arrays before/after upload/download, failed replacement, failed deletion, successful replacement, and structured correction. Inject localStorage quota after blob operations; inject IndexedDB open/transaction abort; restart the browser; confirm stored bytes and metadata agree. Run these checks after fixes and again on the final integrated commit. Do not declare submission readiness from this earlier baseline.
 
 VERDICT: FAIL — seven reproduced baseline integrity/progress defects remain unresolved.
+
+## Browser confirmation update
+QR-D02 independently reproduced in real Chromium IndexedDB: original QA text replaced with replacement bytes while version remains1 and error says unchanged. See evidence/advanced/advanced-results.json and replacement-quota-failure.jpg. Original upload bytes survived refresh before failure injection. QR-D01 real-browser deletion remains pending.

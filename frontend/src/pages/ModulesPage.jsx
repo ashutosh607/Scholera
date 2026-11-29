@@ -1,3 +1,4 @@
+import { AnimatedAccordion, MotionList } from "@/components/motion/MotionSystem";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -804,6 +805,7 @@ export function ModulesPage() {
               currentModule={courseModules.find((m) => m.id === currentModuleId) || courseModules[0]}
               summary={courseProgressSummary} student={demoStudentRecord} students={courseStudents}
               nextStudyResource={nextStudyResource} changes={changelogItems}
+              isLibraryView={isStudent && (activeTab === "saved" || activeTab === "recent")}
               onOpenResource={(res) => { if (isStudent) recordAccess(res.id, "open"); setPassportResource(res); }}
               onDetails={() => setStudentProgressOpen(true)}
               onChecklist={(pack) => { setSelectedPrepPackId(pack.id); setPrepDrawerOpen(true); }}
@@ -823,30 +825,42 @@ export function ModulesPage() {
               onAnalytics={(targetKey, tab = "overview") => setReadinessDrawerState({ open: true, initialTab: tab, initialTargetKey: targetKey, initialCorrectionId: "" })}
               onCorrect={setCorrectionResource}
             />
-            <div className="course-content-main min-w-0 space-y-3">
+            <div key={activeTab} className="course-content-main tab-panel-enter min-w-0 space-y-3.5">
               {/* Unified Section Toolbar & Accessible Filters Popover */}
               <div className="flex flex-wrap items-center justify-between gap-2.5">
-                <div className="flex items-center gap-2">
-                  <h2 className="text-[20px] font-semibold leading-snug tracking-tight text-[var(--ink)]">
-                    {isSearching
-                      ? "Search results"
-                      : activeTab === "saved"
-                      ? "Saved materials"
-                      : activeTab === "recent"
-                      ? "Recently opened"
-                      : activeTab === "whatsNew"
-                      ? "What's new"
-                      : activeTab === "drafts"
-                      ? "Draft materials"
-                      : activeTab === "all"
-                      ? "All resources"
-                      : "Course content"}
-                  </h2>
-                  {showListInsteadOfAccordions && (
-                    <span className="text-[13px] font-medium text-[var(--muted)] tabular-nums">
-                      · {filteredResources.length}{" "}
-                      {filteredResources.length === 1 ? "result" : "results"}
-                    </span>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <h2 className="text-[20px] font-semibold leading-snug tracking-tight text-[var(--ink)]">
+                      {isSearching
+                        ? "Search results"
+                        : activeTab === "saved"
+                        ? "Saved materials"
+                        : activeTab === "recent"
+                        ? "Recently opened"
+                        : activeTab === "whatsNew"
+                        ? "What's new"
+                        : activeTab === "drafts"
+                        ? "Draft materials"
+                        : activeTab === "all"
+                        ? "All resources"
+                        : "Course content"}
+                    </h2>
+                    {showListInsteadOfAccordions && (
+                      <span className="rounded-full bg-[var(--surface-muted)] px-2 py-0.5 text-[12px] font-semibold text-[var(--muted)] tabular-nums">
+                        {filteredResources.length}{" "}
+                        {filteredResources.length === 1 ? "resource" : "resources"}
+                      </span>
+                    )}
+                  </div>
+                  {!isSearching && activeTab === "saved" && (
+                    <p className="mt-0.5 text-[13px] text-[var(--muted)]">
+                      Bookmarked readings, slides, and labs saved for quick review across modules.
+                    </p>
+                  )}
+                  {!isSearching && activeTab === "recent" && (
+                    <p className="mt-0.5 text-[13px] text-[var(--muted)]">
+                      Materials you opened or downloaded recently, ordered by your latest visit.
+                    </p>
                   )}
                 </div>
 
@@ -1255,16 +1269,16 @@ export function ModulesPage() {
                           <h3 className="text-[13px] font-semibold text-[var(--muted)] tabular-nums">
                             {group.label} ({group.items.length})
                           </h3>
-                          <div className="overflow-hidden rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)]">
+                          <MotionList identity={group.items.map(r => r.id).join(":")} className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)]">
                             {group.items.map((res) => renderResourceItem(res, true))}
-                          </div>
+                          </MotionList>
                         </section>
                       ))}
                     </div>
                   ) : (
-                    <div className="overflow-hidden rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)]">
+                    <MotionList identity={filteredResources.map(r => r.id).join(":")} className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)]">
                       {filteredResources.map((res) => renderResourceItem(res, true))}
-                    </div>
+                    </MotionList>
                   )}
 
                   {isSearching && matchingAnnouncements.length > 0 && (
@@ -1322,6 +1336,12 @@ export function ModulesPage() {
                     const triggerId = `module-trigger-${mod.id}`;
                     const panelId = `module-panel-${mod.id}`;
 
+                    const isModuleComplete =
+                      isStudent &&
+                      modProgress &&
+                      !modProgress.emptyDenominator &&
+                      modProgress.completedCount === modProgress.totalRequired;
+
                     return (
                       <section
                         key={mod.id}
@@ -1329,20 +1349,23 @@ export function ModulesPage() {
                           moduleRefs.current[mod.id] = el;
                         }}
                         className={cn(
-                          "scroll-mt-20 rounded-[var(--radius-md)] border bg-[var(--surface)] transition-colors duration-[180ms]",
+                          "scroll-mt-20 rounded-[var(--radius-md)] border bg-[var(--surface)] transition-colors duration-200",
                           isExpanded
-                            ? "border-[var(--border-control)]/70"
+                            ? "border-[var(--accent)]/40"
                             : isCurrentWeek
-                            ? "border-[var(--primary)]/40"
+                            ? "border-[var(--accent)]/40 bg-[var(--soft-blue)]/40"
                             : "border-[var(--border)]"
                         )}
+                        style={{ boxShadow: "var(--shadow-feature)" }}
                       >
                         <div
                           className={cn(
-                            "flex flex-col gap-2 px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:px-4 sm:py-3 transition-colors duration-[180ms]",
+                            "flex flex-col gap-2 px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:px-4 sm:py-3 transition-colors duration-150",
                             isExpanded
-                              ? "rounded-t-[7px] border-b border-[var(--border)] bg-[var(--mist)]/75"
-                              : "rounded-[7px] hover:bg-[var(--canvas)]"
+                              ? "rounded-t-[9px] border-b border-[var(--border)] bg-[var(--soft-blue)]/70"
+                              : isCurrentWeek
+                              ? "rounded-[9px] hover:bg-[var(--soft-blue)]/70"
+                              : "rounded-[9px] hover:bg-[var(--surface-expanded)]"
                           )}
                         >
                           <button
@@ -1356,10 +1379,12 @@ export function ModulesPage() {
                             <div className="flex min-w-0 flex-1 items-center gap-3">
                               <span
                                 className={cn(
-                                  "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px] border text-[12px] font-semibold tabular-nums transition-colors duration-[180ms]",
+                                  "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[7px] border text-[12px] font-semibold tabular-nums transition-colors duration-150",
                                   isExpanded || isCurrentWeek
-                                    ? "border-[var(--primary)] bg-[var(--primary)] text-[var(--on-primary)]"
-                                    : "border-[var(--border)] bg-[var(--canvas)] text-[var(--primary)]"
+                                    ? "border-[var(--accent)] bg-[var(--accent)] text-white"
+                                    : isModuleComplete
+                                    ? "border-[var(--success)]/30 bg-[var(--success-bg)] text-[var(--success)]"
+                                    : "border-[var(--border)] bg-[var(--surface-muted)] text-[var(--ink)]"
                                 )}
                               >
                                 {String(mod.number).padStart(2, "0")}
@@ -1443,9 +1468,9 @@ export function ModulesPage() {
                                   {correctionCount === 1 ? "correction" : "corrections"}
                                 </span>
                               )}
-                              {isCurrentWeek && (
-                                <span className="hidden sm:inline rounded-[4px] bg-[var(--mist)] px-2 py-0.5 text-[11.5px] font-semibold text-[var(--primary)]">
-                                  Current week
+                                {isCurrentWeek && (
+                                <span className="hidden sm:inline rounded-full border border-[var(--powder)] bg-[var(--soft-blue)] px-2.5 py-0.5 text-[11.5px] font-semibold text-[var(--accent)]">
+                                  Current Week
                                 </span>
                               )}
                               <ChevronDown
@@ -1551,8 +1576,7 @@ export function ModulesPage() {
                           )}
                         </div>
 
-                        {isExpanded &&
-                          (() => {
+                        {(() => {
                             const modulePrepPack = state.prepPacks.find(
                               (p) =>
                                 p.courseId === courseId &&
@@ -1563,24 +1587,24 @@ export function ModulesPage() {
                             const modGroupedResources =
                               modViewMode === "grouped" ? groupResourcesForModule(modResources) : [];
                             return (
-                              <div
+                              <AnimatedAccordion open={isExpanded}
                                 id={panelId}
                                 role="region"
                                 aria-labelledby={triggerId}
-                                className="module-body-enter rounded-b-[11px] bg-[var(--surface-expanded)] p-3 sm:p-4 lg:p-5 space-y-4"
+                                className="motion-module-content rounded-b-[11px] bg-[var(--surface-expanded)] p-3 sm:p-4 lg:p-5 space-y-4"
                               >
-                                {/* Start Here Academic Guidance Card */}
+                                {/* Lightweight Module Introduction */}
                                 {(mod.objective || modulePrepPack || !isStudent) && (
-                                  <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:p-4">
-                                    <div className="flex items-center gap-2 text-[14px] font-semibold text-[var(--ink)]">
+                                  <div className="border-b border-[var(--border)]/70 pb-3.5">
+                                    <div className="flex items-center gap-2 text-[13.5px] font-semibold text-[var(--ink)]">
                                       <Compass
-                                        className="h-4 w-4 shrink-0 text-[var(--primary)]"
+                                        className="h-4 w-4 shrink-0 text-[var(--accent)]"
                                         aria-hidden="true"
                                       />
                                       <span>Start here</span>
                                     </div>
                                     {mod.objective && (
-                                      <p className="mt-1.5 text-[14px] leading-relaxed text-[var(--muted)]">
+                                      <p className="mt-1 text-[14px] leading-relaxed text-[var(--body)]">
                                         {mod.objective}
                                       </p>
                                     )}
@@ -1593,10 +1617,10 @@ export function ModulesPage() {
                                               setSelectedPrepPackId(modulePrepPack.id);
                                               setPrepDrawerOpen(true);
                                             }}
-                                            className="inline-flex min-h-8 items-center gap-1.5 text-[13px] sm:text-[14px] font-semibold text-[var(--link)] hover:underline cursor-pointer"
+                                            className="inline-flex min-h-8 items-center gap-1.5 text-[13.5px] font-semibold text-[var(--accent)] hover:underline cursor-pointer"
                                           >
                                             <BookOpen
-                                              className="h-4 w-4 shrink-0 text-[var(--primary)]"
+                                              className="h-4 w-4 shrink-0"
                                               aria-hidden="true"
                                             />
                                             <span>
@@ -1739,7 +1763,7 @@ export function ModulesPage() {
                                     </button>
                                   </div>
                                 )}
-                              </div>
+                              </AnimatedAccordion>
                             );
                           })()}
                       </section>

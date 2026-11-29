@@ -187,8 +187,8 @@ describe("End-to-End UI & Freshness Layer Workflows (Phases 2–5)", () => {
     expect(saved.facts.find((f) => f.id === "fact-prep-week14").value).toBe("2026-11-29");
 
     // 8. Switch course to CS305 -> verify empty course state
-    const courseSelect = screen.getByLabelText("Current course");
-    fireEvent.change(courseSelect, { target: { value: "cs305" } });
+    fireEvent.click(screen.getByRole("button", { name: "Current course" }));
+    fireEvent.click(screen.getByRole("option", { name: /CS305/i }));
     expect(
       screen.getByText(/CS305 has no published modules yet/i)
     ).toBeInTheDocument();
@@ -200,7 +200,8 @@ describe("End-to-End UI & Freshness Layer Workflows (Phases 2–5)", () => {
     openMaterialSections();
 
     // Switch to CS305 as Professor and create a Draft module
-    fireEvent.change(screen.getByLabelText("Current course"), { target: { value: "cs305" } });
+    fireEvent.click(screen.getByRole("button", { name: "Current course" }));
+    fireEvent.click(screen.getByRole("option", { name: /CS305/i }));
     fireEvent.click(screen.getAllByRole("button", { name: "Professor" })[0]);
 
     fireEvent.click(screen.getByRole("button", { name: /Create first module/i }));

@@ -138,8 +138,8 @@ describe("Learning Progress & Class Readiness End-to-End Connected Flows", () =>
     render(<App />);
     openMaterialSections();
 
-    const courseSelect = screen.getByLabelText("Select course");
-    fireEvent.change(courseSelect, { target: { value: "cs305" } });
+    fireEvent.click(screen.getByRole("button", { name: "Select course" }));
+    fireEvent.click(screen.getByRole("option", { name: /CS305/i }));
 
     expect(screen.getByText(/CS305 has no published modules yet/i)).toBeInTheDocument();
     expect(screen.queryByText(/Your learning progress/i)).not.toBeInTheDocument();

@@ -1,0 +1,382 @@
+{
+  "source": "738ab9b plus working snapshot + isolated motion changes",
+  "results": [
+    {
+      "label": "Numbers reveal from below final values",
+      "pass": true,
+      "detail": [
+        {
+          "target": 2,
+          "display": 2
+        },
+        {
+          "target": 2,
+          "display": 2
+        },
+        {
+          "target": 2,
+          "display": 1
+        },
+        {
+          "target": 1,
+          "display": 1
+        },
+        {
+          "target": 2,
+          "display": 1
+        },
+        {
+          "target": 56,
+          "display": 28
+        },
+        {
+          "target": 2,
+          "display": 2
+        }
+      ]
+    },
+    {
+      "label": "Numbers reach exact real values",
+      "pass": true,
+      "detail": [
+        {
+          "target": 2,
+          "display": 2
+        },
+        {
+          "target": 2,
+          "display": 2
+        },
+        {
+          "target": 2,
+          "display": 2
+        },
+        {
+          "target": 1,
+          "display": 1
+        },
+        {
+          "target": 2,
+          "display": 2
+        },
+        {
+          "target": 56,
+          "display": 56
+        },
+        {
+          "target": 2,
+          "display": 2
+        }
+      ]
+    },
+    {
+      "label": "Module has measured intermediate opening height",
+      "pass": true,
+      "detail": {
+        "opening": 340.171875,
+        "expanded": 527.265625
+      }
+    },
+    {
+      "label": "Module exits before unmounting",
+      "pass": true,
+      "detail": {
+        "closing": 464.078125,
+        "expanded": 527.265625
+      }
+    },
+    {
+      "label": "Rapid toggle settles open with visible overflow",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Nested material section expands",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Expand All exposes 15 module regions",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Collapse All removes module bodies",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Dialog immediately owns focus",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Completion retargets displayed count without zero reset",
+      "pass": true,
+      "detail": [
+        {
+          "target": 2,
+          "display": 2
+        },
+        {
+          "target": 2,
+          "display": 2
+        },
+        {
+          "target": 3,
+          "display": 2
+        },
+        {
+          "target": 2,
+          "display": 1
+        },
+        {
+          "target": 2,
+          "display": 3
+        },
+        {
+          "target": 55,
+          "display": 55
+        },
+        {
+          "target": 2,
+          "display": 2
+        }
+      ]
+    },
+    {
+      "label": "Completion updates real progress denominator",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Focus stays in dialog during tab cycle",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Closed overlay is inaccessible and focus restored immediately",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Exit snapshots cleaned up",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Donut segments preserve complete proportions",
+      "pass": true,
+      "detail": {
+        "label": "59 of 200 completed all required items for Week 03 · Linked Lists.",
+        "sum": 370.7079331235956,
+        "circumference": 370.7079331235956,
+        "offsets": [
+          0,
+          -109.35884027146069,
+          -348.46545713617985
+        ]
+      }
+    },
+    {
+      "label": "Course dropdown uses entrance animation",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Course switch removes previous course content",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Route transition preserves sidebar DOM",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Browser back returns to modules",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Browser forward returns to announcements",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "label": "Zero horizontal overflow (Student modules 320)",
+      "pass": true,
+      "detail": "{\"cw\":320,\"sw\":320,\"overflow\":false,\"offenders\":[]}"
+    },
+    {
+      "label": "Zero horizontal overflow (Student modules 768)",
+      "pass": true,
+      "detail": "{\"cw\":753,\"sw\":753,\"overflow\":false,\"offenders\":[]}"
+    },
+    {
+      "label": "Zero horizontal overflow (Student modules 1366)",
+      "pass": true,
+      "detail": "{\"cw\":1351,\"sw\":1351,\"overflow\":false,\"offenders\":[]}"
+    },
+    {
+      "label": "Zero horizontal overflow (Student modules 1440)",
+      "pass": true,
+      "detail": "{\"cw\":1425,\"sw\":1425,\"overflow\":false,\"offenders\":[]}"
+    },
+    {
+      "label": "Zero horizontal overflow (Student announcements 320)",
+      "pass": true,
+      "detail": "{\"cw\":320,\"sw\":320,\"overflow\":false,\"offenders\":[]}"
+    },
+    {
+      "label": "Zero horizontal overflow (Student announcements 768)",
+      "pass": true,
+      "detail": "{\"cw\":753,\"sw\":753,\"overflow\":false,\"offenders\":[]}"
+    },
+    {
+      "label": "Zero horizontal overflow (Student announcements 1366)",
+      "pass": true,
+      "detail": "{\"cw\":1351,\"sw\":1351,\"overflow\":false,\"offenders\":[]}"
+    },
+    {
+      "label": "Zero horizontal overflow (Student announcements 1440)",
+      "pass": true,
+      "detail": "{\"cw\":1425,\"sw\":1425,\"overflow\":false,\"offenders\":[]}"
+    },
+    {
+      "label": "Zero horizontal overflow (Student clarifications 320)",
+      "pass": true,
+      "detail": "{\"cw\":320,\"sw\":320,\"overflow\":false,\"offenders\":[]}"
+    },
+    {
+      "label": "Zero horizontal overflow (Student clarifications 768)",
+      "pass": true,
+      "detail": "{\"cw\":768,\"sw\":768,\"overflow\":false,\"offenders\":[]}"
+    },
+    {
+      "label": "Zero horizontal overflow (Student clarifications 1366)",
+      "pass": true,
+      "detail": "{\"cw\":1366,\"sw\":1366,\"overflow\":false,\"offenders\":[]}"
+    },
+    {
+      "label": "Zero horizontal overflow (Student clarifications 1440)",
+      "pass": true,
+      "detail": "{\"cw\":1440,\"sw\":1440,\"overflow\":false,\"offenders\":[]}"
+    },
+    {
+      "label": "Zero horizontal overflow (Professor modules 320)",
+      "pass": true,
+      "detail": "{\"cw\":320,\"sw\":320,\"overflow\":false,\"offenders\":[]}"
+    },
+    {
+      "label": "Zero horizontal overflow (Professor modules 768)",
+      "pass": true,
+      "detail": "{\"cw\":753,\"sw\":753,\"overflow\":false,\"offenders\":[]}"
+    },
+    {
+      "label": "Zero horizontal overflow (Professor modules 1366)",
+      "pass": true,
+      "detail": "{\"cw\":1351,\"sw\":1351,\"overflow\":false,\"offenders\":[]}"
+    },
+    {
+      "label": "Zero horizontal overflow (Professor modules 1440)",
+      "pass": true,
+      "detail": "{\"cw\":1425,\"sw\":1425,\"overflow\":false,\"offenders\":[]}"
+    },
+    {
+      "label": "Zero horizontal overflow (Professor announcements 320)",
+      "pass": true,
+      "detail": "{\"cw\":320,\"sw\":320,\"overflow\":false,\"offenders\":[]}"
+    },
+    {
+      "label": "Zero horizontal overflow (Professor announcements 768)",
+      "pass": true,
+      "detail": "{\"cw\":753,\"sw\":753,\"overflow\":false,\"offenders\":[]}"
+    },
+    {
+      "label": "Zero horizontal overflow (Professor announcements 1366)",
+      "pass": true,
+      "detail": "{\"cw\":1351,\"sw\":1351,\"overflow\":false,\"offenders\":[]}"
+    },
+    {
+      "label": "Zero horizontal overflow (Professor announcements 1440)",
+      "pass": true,
+      "detail": "{\"cw\":1425,\"sw\":1425,\"overflow\":false,\"offenders\":[]}"
+    },
+    {
+      "label": "Zero horizontal overflow (Professor clarifications 320)",
+      "pass": true,
+      "detail": "{\"cw\":320,\"sw\":320,\"overflow\":false,\"offenders\":[]}"
+    },
+    {
+      "label": "Zero horizontal overflow (Professor clarifications 768)",
+      "pass": true,
+      "detail": "{\"cw\":768,\"sw\":768,\"overflow\":false,\"offenders\":[]}"
+    },
+    {
+      "label": "Zero horizontal overflow (Professor clarifications 1366)",
+      "pass": true,
+      "detail": "{\"cw\":1351,\"sw\":1351,\"overflow\":false,\"offenders\":[]}"
+    },
+    {
+      "label": "Zero horizontal overflow (Professor clarifications 1440)",
+      "pass": true,
+      "detail": "{\"cw\":1440,\"sw\":1440,\"overflow\":false,\"offenders\":[]}"
+    },
+    {
+      "label": "Reduced motion shows final counters immediately",
+      "pass": true,
+      "detail": [
+        {
+          "target": 2,
+          "display": 2
+        },
+        {
+          "target": 2,
+          "display": 2
+        },
+        {
+          "target": 3,
+          "display": 3
+        },
+        {
+          "target": 2,
+          "display": 2
+        },
+        {
+          "target": 2,
+          "display": 2
+        },
+        {
+          "target": 55,
+          "display": 55
+        },
+        {
+          "target": 2,
+          "display": 2
+        }
+      ]
+    },
+    {
+      "label": "Reduced motion accordion settles without prolonged interpolation",
+      "pass": true,
+      "detail": {
+        "reducedHeight": 527.265625,
+        "final": 527.265625
+      }
+    }
+  ],
+  "passed": 46,
+  "failed": 0,
+  "consoleErrors": [],
+  "failedRequests": [],
+  "notes": [
+    {
+      "name": "Expand all frame intervals, local Chrome, not 60fps guarantee",
+      "count": 51,
+      "maxMs": 33.40000000000009,
+      "over33ms": 1
+    }
+  ],
+  "captures": []
+}

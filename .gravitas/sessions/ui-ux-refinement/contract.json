@@ -1,0 +1,28 @@
+{
+  "mode": "implement",
+  "objective": "Perform a complete UI/UX refinement of Scholera CourseFlow into a calm, spacious, modern academic workspace combining Notion's simplicity and Linear's precision across Student and Professor interfaces without altering business logic, routes, data models, or progress calculations.",
+  "acceptance_criteria": [
+    "AC-1 (Design System & Typography): Plus Jakarta Sans primary font with system fallbacks; exact Phase 2 colour tokens (#F7F8FA canvas, #EEF2F7 sidebar, #FFFFFF cards, #243247 primary text/buttons, #46556A body text, #64748B secondary text, #4263B8 primary accent blue, #EAF0FC soft blue, #E0E6EE border, #268267/#EAF5EF success, #B77920/#FCF5E8 warning, #C24141 error, #8464B5 optional purple); 4px/8px spacing scale; reduced nested borders.",
+    "AC-2 (Sidebar & Navigation): ~225px desktop sidebar with #EEF2F7 surface, soft blue (#EAF0FC) + #4263B8 accent indicator for active item, refined Course/Library spacing, small readable badges, accessible role switch & demo controls, plus responsive drawer-based navigation on smaller screens.",
+    "AC-3 (Modules, Prep Pack & Expanded Resources): Balanced compact PrepPack banner with Continue Preparation CTA and real progress/time; Week 14 Current Week highlight; distinct expanded/completed/unopened module states; simplified expanded module intro & resource rows (title strongest, concise secondary metadata, technical details moved to accessible disclosure, aligned Bookmark/Open/Download with Open primary).",
+    "AC-4 (Learning Progress Panel & Personal Library): Compact contextual right-hand panel with coloured counts (completed green, in-progress blue, not-started muted), unified deadlines/updates without duplicate Quick Access links or scroll traps; Saved Materials & Recently Opened render as clean personal library views without the full course dashboard.",
+    "AC-5 (Announcements, Clarifications & Professor Views): Announcements use comfortable reading width with distinct items (pinned/important soft blue, acknowledged subdued); Clarifications use compact softly coloured status summaries (amber/blue/green), conversational split-view, calm waiting state, secondary Withdraw Request; Professor pages match the refined system with management-first hierarchy.",
+    "AC-6 (Accessibility, Motion & Verification): 150-250ms restrained transitions respecting prefers-reduced-motion; responsive checks at 1920px, 1440px, 1280px, 1024px, 768px, 390px with zero horizontal overflow and zero console errors; oxlint, vite build, vitest (41/41), and browser screenshot review pass."
+  ],
+  "non_goals": [
+    "Do not change business logic, backend APIs, data models, routes, or progress calculations",
+    "Do not replace real application data with mock data",
+    "Do not remove existing working functionality",
+    "Do not add unnecessary charts, decorative illustrations, emojis, or gamification"
+  ],
+  "risk": "medium",
+  "budget": "deep",
+  "verification_depth": "suite",
+  "allowed_write_scope": [
+    "frontend/index.html",
+    "frontend/src/",
+    "audit/",
+    "DESIGN.md",
+    ".gravitas/"
+  ]
+}

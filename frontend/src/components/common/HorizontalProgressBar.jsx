@@ -1,3 +1,6 @@
+import { useRef } from "react";
+import { motion, useReducedMotion, useInView } from "motion/react";
+import { timing, easing } from "@/components/motion/tokens";
 import { cn } from "@/lib/utils";
 
 export function HorizontalProgressBar({
@@ -8,12 +11,17 @@ export function HorizontalProgressBar({
   heightClass = "h-2",
   className,
 }) {
+  const reduced = useReducedMotion();
+  const ref = useRef(null);
+  const seen = useInView(ref, { once: true, initial: typeof IntersectionObserver === "undefined" });
+  const visible = typeof IntersectionObserver === "undefined" || seen;
   const safeMax = max > 0 ? max : 100;
-  const clampedValue = Math.max(0, Math.min(safeMax, value));
+  const clampedValue = Math.max(0, Math.min(safeMax, Number.isFinite(value) ? value : 0));
   const pct = max > 0 ? Math.min(100, Math.round((clampedValue / max) * 100)) : 0;
 
   return (
     <div
+      ref={ref}
       role="progressbar"
       aria-label={label}
       aria-valuenow={clampedValue}
@@ -25,10 +33,14 @@ export function HorizontalProgressBar({
         className
       )}
     >
-      <div
-        className="h-full rounded-full transition-[width] duration-180 ease-out"
-        style={{ width: `${pct}%`, backgroundColor: color }}
+      <motion.div
+        initial={{ scaleX: reduced ? pct / 100 : 0 }}
+        animate={{ scaleX: reduced || visible ? pct / 100 : 0 }}
+        transition={{ duration: reduced ? 0 : timing.progress, ease: easing.entrance }}
+        className="h-full w-full rounded-full"
+        style={{ transformOrigin: "left", backgroundColor: color }}
       />
     </div>
   );
 }
+

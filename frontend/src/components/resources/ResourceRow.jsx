@@ -1,3 +1,4 @@
+import { motion, useIsPresent, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import {
   Bookmark,
@@ -39,6 +40,8 @@ export function ResourceRow({
   needsRevisionReview = false,
   hasPublishedClarification = false,
 }) {
+  const present = useIsPresent();
+  const reduced = useReducedMotion();
   const isDraft = resource.status === "draft";
   const primaryFactItem = linkedFacts[0] || null;
   const isFactCorrected = Boolean(
@@ -74,8 +77,11 @@ export function ResourceRow({
   }, [menuOpen]);
 
   return (
-    <div
+    <motion.div initial={false} exit={{ opacity: 0, height: 0, transition: { duration: reduced ? 0 : .16 } }} inert={!present ? true : undefined} aria-hidden={!present ? true : undefined}
       data-resource-module={resource.moduleId}
+      data-motion-item={resource.id}
+      data-bookmarked={isBookmarked}
+      data-completed={isCompleted}
       className={cn(
         "group bg-[var(--surface)] transition-colors duration-[120ms]",
         nested
@@ -102,39 +108,29 @@ export function ResourceRow({
             <button
               type="button"
               onClick={() => onOpen(resource)}
-              className="max-w-full text-left text-[15px] sm:text-[16px] font-semibold leading-snug text-[var(--ink)] hover:text-[var(--link)] hover:underline cursor-pointer break-words [overflow-wrap:anywhere]"
+              className="max-w-full text-left text-[15.5px] font-semibold leading-snug text-[var(--ink)] hover:text-[var(--accent)] hover:underline cursor-pointer break-words [overflow-wrap:anywhere]"
             >
               {resource.title}
             </button>
 
-            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px] font-normal leading-relaxed text-[var(--muted)]">
-              <span className="[overflow-wrap:anywhere]">{resource.originalFilename}</span>
-              <span aria-hidden="true">·</span>
+            <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[13px] font-normal leading-relaxed text-[var(--muted)]">
               <span>{getResourceFormatMeta(resource).label}</span>
-              {resource.purpose && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span>{getPurposeLabel(resource.purpose)}</span>
-                </>
-              )}
-              {resource.size && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span className="tabular-nums">{resource.size}</span>
-                </>
-              )}
               <span aria-hidden="true">·</span>
-              <span className={resource.required ? "font-medium text-[var(--ink)]" : undefined}>
+              <span
+                className={
+                  resource.required
+                    ? "font-medium text-[var(--ink)]"
+                    : "font-medium text-[var(--purple)]"
+                }
+              >
                 {resource.required ? "Required" : "Optional"}
               </span>
-              {(resource.uploadedAt || resource.updatedAt) && (
+              {resource.estimatedMinutes ? (
                 <>
                   <span aria-hidden="true">·</span>
-                  <span className="tabular-nums">
-                    Uploaded {formatShortDateTime(resource.uploadedAt || resource.updatedAt)}
-                  </span>
+                  <span className="tabular-nums">{resource.estimatedMinutes} min</span>
                 </>
-              )}
+              ) : null}
               {moduleName && (
                 <>
                   <span aria-hidden="true">·</span>
@@ -143,8 +139,37 @@ export function ResourceRow({
               )}
             </div>
 
+            <details className="mt-1">
+              <summary className="inline-flex items-center gap-1 text-[12px] font-medium text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer select-none">
+                <span>File details</span>
+              </summary>
+              <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px] text-[var(--muted)]">
+                <span className="[overflow-wrap:anywhere]">{resource.originalFilename}</span>
+                {resource.purpose && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span>{getPurposeLabel(resource.purpose)}</span>
+                  </>
+                )}
+                {resource.size && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span className="tabular-nums">{resource.size}</span>
+                  </>
+                )}
+                {(resource.uploadedAt || resource.updatedAt) && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span className="tabular-nums">
+                      Uploaded {formatShortDateTime(resource.uploadedAt || resource.updatedAt)}
+                    </span>
+                  </>
+                )}
+              </div>
+            </details>
+
             {hasSecondaryStatus && (
-              <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] font-medium leading-relaxed">
+              <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] font-medium leading-relaxed">
                 {resource.version > 1 && (
                   <span className="text-[var(--success)] tabular-nums">
                     Updated v{resource.version}
@@ -154,7 +179,9 @@ export function ResourceRow({
                   <span className="text-[var(--muted)]">Transcript available</span>
                 )}
                 {resource.isNew && role === "student" && !isDraft && (
-                  <span className="text-[var(--primary)]">New</span>
+                  <span className="rounded bg-[var(--soft-blue)] px-1.5 py-0.5 text-[11.5px] font-semibold text-[var(--accent)]">
+                    New
+                  </span>
                 )}
                 {role === "student" && isCompleted && (
                   <span className="inline-flex items-center gap-1 text-[var(--success)]">
@@ -168,7 +195,7 @@ export function ResourceRow({
                   </span>
                 )}
                 {hasPublishedClarification && !isDraft && (
-                  <span className="text-[var(--primary)]">
+                  <span className="text-[var(--accent)]">
                     Clarification posted
                   </span>
                 )}
@@ -205,19 +232,20 @@ export function ResourceRow({
               <button
                 type="button"
                 onClick={() => onToggleBookmark?.(resource.id)}
+                title={isBookmarked ? "Remove from saved" : "Save material"}
                 aria-label={isBookmarked ? `Remove ${resource.title} from saved` : `Save ${resource.title}`}
                 aria-pressed={isBookmarked}
                 className={cn(
-                  "inline-flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-[var(--radius-sm)] border transition-colors duration-[120ms] cursor-pointer",
+                  "inline-flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-[var(--radius-sm)] border transition-colors duration-150 cursor-pointer",
                   isBookmarked
-                    ? "border-[var(--primary)]/30 bg-[var(--selected)] text-[var(--primary)]"
+                    ? "border-[var(--powder)] bg-[var(--soft-blue)] text-[var(--accent)]"
                     : "border-transparent text-[var(--muted)] hover:bg-[var(--surface-muted)] hover:text-[var(--ink)]"
                 )}
               >
                 <Bookmark
                   className="h-4 w-4"
                   fill={isBookmarked ? "currentColor" : "none"}
-                  strokeWidth={1.85}
+                  strokeWidth={1.8}
                 />
               </button>
 
@@ -225,7 +253,7 @@ export function ResourceRow({
                 variant="outline"
                 size="sm"
                 onClick={() => onOpen(resource)}
-                className="min-h-10 sm:min-h-9 px-3 text-[14px] font-medium"
+                className="min-h-10 sm:min-h-9 border-[var(--powder)] bg-[var(--soft-blue)] px-3.5 text-[13.5px] font-semibold text-[var(--accent)] hover:bg-[var(--accent)] hover:text-white hover:border-[var(--accent)]"
               >
                 <span>{resource.externalUrl ? "Details" : "Open"}</span>
               </Button>
@@ -236,7 +264,8 @@ export function ResourceRow({
                   target="_blank"
                   rel="noreferrer"
                   onClick={() => onDownload?.(resource, "open")}
-                  className="inline-flex min-h-10 sm:min-h-9 items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-1.5 text-[14px] font-medium text-[var(--ink)] hover:bg-[var(--selected)]"
+                  title={`Visit ${resource.title}`}
+                  className="inline-flex min-h-10 sm:min-h-9 items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-[13.5px] font-medium text-[var(--body)] hover:bg-[var(--surface-muted)] hover:text-[var(--ink)]"
                 >
                   <ExternalLink className="h-4 w-4" aria-hidden="true" />
                   <span>Visit</span>
@@ -246,8 +275,9 @@ export function ResourceRow({
                   variant="ghost"
                   size="sm"
                   onClick={() => onDownload?.(resource)}
+                  title={`Download ${resource.title} (${resource.size})`}
                   aria-label={`Download ${resource.title} (${resource.size})`}
-                  className="min-h-10 sm:min-h-9 px-2.5 text-[14px] font-medium text-[var(--link)] hover:bg-[var(--selected)]"
+                  className="min-h-10 sm:min-h-9 px-2.5 text-[13.5px] font-medium text-[var(--body)] hover:bg-[var(--surface-muted)] hover:text-[var(--ink)]"
                 >
                   <Download className="h-4 w-4" aria-hidden="true" />
                   <span>{resource.mediaUnavailable ? "Transcript" : "Download"}</span>
@@ -392,6 +422,6 @@ export function ResourceRow({
           />
         </div>
       )}
-    </div>
+    </motion.div>
   );
 }

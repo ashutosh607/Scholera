@@ -12,7 +12,7 @@ const ICON_BY_STATUS = {
 
 const TONE_CLASSES = {
   amber: "border-[var(--correction-border)] bg-[var(--correction-bg)] text-[var(--correction)]",
-  mist: "border-[var(--primary)]/25 bg-[var(--selected)] text-[var(--primary)]",
+  mist: "border-[var(--powder)] bg-[var(--soft-blue)] text-[var(--accent)]",
   success: "border-[var(--success)]/25 bg-[var(--success-bg)] text-[var(--success)]",
   muted: "border-[var(--border)] bg-[var(--surface-muted)] text-[var(--muted)]",
 };
@@ -23,8 +23,8 @@ export function ClarificationStatusBadge({ status }) {
   const toneClass = TONE_CLASSES[meta.tone] || TONE_CLASSES.muted;
 
   return (
-    <span
-      className={`inline-flex items-center gap-1 rounded-[var(--radius-sm)] border px-2 py-0.5 text-[12px] font-semibold ${toneClass}`}
+    <span data-motion-status={meta.key}
+      className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[12px] font-semibold ${toneClass}`}
     >
       <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
       <span>{meta.label}</span>

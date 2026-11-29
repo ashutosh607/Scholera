@@ -1,0 +1,1209 @@
+--- a/frontend/src/components/announcements/AnnouncementItem.jsx
++++ b/frontend/src/components/announcements/AnnouncementItem.jsx
+@@ -1,3 +1,4 @@
++import { motion, useIsPresent, useReducedMotion } from "motion/react";
+ import { useState } from "react";
+ import {
+   ArrowRight,
+@@ -47,13 +48,15 @@
+   onEditDraft,
+ }) {
+   const [showStatsDetails, setShowStatsDetails] = useState(false);
++  const present = useIsPresent();
++  const reduced = useReducedMotion();
+   const isDraft = announcement.status === "draft";
+   const isCorrection = announcement.category === "deadline_change" || Boolean(announcement.factChangeId);
+ 
+   const isPinnedOrImportant = announcement.pinned || announcement.priority === "important";
+ 
+   return (
+-    <article
++    <motion.article initial={false} exit={{ opacity: 0, height: 0, transition: { duration: reduced ? 0 : .16 } }} inert={!present ? true : undefined} aria-hidden={!present ? true : undefined} data-motion-item={announcement.id}
+       id={`announcement-${announcement.id}`}
+       className={cn(
+         "scroll-mt-20 rounded-[var(--radius-feature)] border px-5 py-5 sm:px-6 sm:py-6 transition-colors duration-150",
+@@ -404,6 +407,6 @@
+           </div>
+         )}
+       </div>
+-    </article>
++    </motion.article>
+   );
+ }
+--- a/frontend/src/components/announcements/AnnouncementsOverview.jsx
++++ b/frontend/src/components/announcements/AnnouncementsOverview.jsx
+@@ -1,3 +1,4 @@
++import { AnimatedNumber } from "@/components/motion/MotionSystem";
+ import { useMemo, useState } from "react";
+ import { useNavigate } from "react-router-dom";
+ import {
+@@ -189,7 +190,7 @@
+                       : "bg-[var(--surface-muted)] text-[var(--ink)]"
+                   )}
+                 >
+-                  {row.count}
++                  <AnimatedNumber value={row.count} />
+                 </span>
+               </button>
+             );
+--- a/frontend/src/components/clarifications/ClarificationStatusBadge.jsx
++++ b/frontend/src/components/clarifications/ClarificationStatusBadge.jsx
+@@ -23,7 +23,7 @@
+   const toneClass = TONE_CLASSES[meta.tone] || TONE_CLASSES.muted;
+ 
+   return (
+-    <span
++    <span data-motion-status={meta.key}
+       className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[12px] font-semibold ${toneClass}`}
+     >
+       <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+--- a/frontend/src/components/clarifications/ProfessorClarificationsView.jsx
++++ b/frontend/src/components/clarifications/ProfessorClarificationsView.jsx
+@@ -1,3 +1,4 @@
++import { AnimatedNumber } from "@/components/motion/MotionSystem";
+ import { useMemo, useState } from "react";
+ import {
+   AlertCircle,
+@@ -267,25 +268,25 @@
+         <div className="inline-flex items-center gap-2.5 rounded-[var(--radius-md)] border border-[var(--correction-border)] bg-[var(--correction-bg)] px-3.5 py-2">
+           <span className="text-[12.5px] font-medium text-[var(--correction)]">Awaiting response</span>
+           <span className="text-[16px] font-bold text-[var(--correction)] tabular-nums">
+-            {counts.professorSummary.awaiting}
++            <AnimatedNumber value={counts.professorSummary.awaiting} />
+           </span>
+         </div>
+         <div className="inline-flex items-center gap-2.5 rounded-[var(--radius-md)] border border-[var(--correction-border)] bg-[var(--correction-bg)] px-3.5 py-2">
+           <span className="text-[12.5px] font-medium text-[var(--correction)]">Follow-up needed</span>
+           <span className="text-[16px] font-bold text-[var(--correction)] tabular-nums">
+-            {counts.professorSummary.followupNeeded}
++            <AnimatedNumber value={counts.professorSummary.followupNeeded} />
+           </span>
+         </div>
+         <div className="inline-flex items-center gap-2.5 rounded-[var(--radius-md)] border border-[var(--powder)] bg-[var(--soft-blue)] px-3.5 py-2">
+           <span className="text-[12.5px] font-medium text-[var(--accent)]">Answered</span>
+           <span className="text-[16px] font-bold text-[var(--accent)] tabular-nums">
+-            {counts.professorSummary.answered}
++            <AnimatedNumber value={counts.professorSummary.answered} />
+           </span>
+         </div>
+         <div className="inline-flex items-center gap-2.5 rounded-[var(--radius-md)] border border-[var(--success)]/25 bg-[var(--success-bg)] px-3.5 py-2">
+           <span className="text-[12.5px] font-medium text-[var(--success)]">Student resolved</span>
+           <span className="text-[16px] font-bold text-[var(--success)] tabular-nums">
+-            {counts.professorSummary.resolved}
++            <AnimatedNumber value={counts.professorSummary.resolved} />
+           </span>
+         </div>
+       </div>
+@@ -592,7 +593,7 @@
+                         const isProf = msg.authorRole === "professor";
+                         return (
+                           <div
+-                            key={msg.id}
++                            key={msg.id} data-motion-message=""
+                             className={`rounded-[var(--radius-sm)] border p-3.5 space-y-1.5 ${
+                               isProf
+                                 ? "border-[var(--primary)]/25 bg-[var(--selected)]/60"
+--- a/frontend/src/components/clarifications/StudentClarificationsView.jsx
++++ b/frontend/src/components/clarifications/StudentClarificationsView.jsx
+@@ -1,3 +1,4 @@
++import { AnimatedNumber } from "@/components/motion/MotionSystem";
+ import { useMemo, useState } from "react";
+ import {
+   ArrowLeft,
+@@ -218,7 +219,7 @@
+         <div className="inline-flex items-center gap-2.5 rounded-[var(--radius-md)] border border-[var(--correction-border)] bg-[var(--correction-bg)] px-3.5 py-2">
+           <span className="text-[12.5px] font-medium text-[var(--correction)]">Awaiting response</span>
+           <span className="text-[16px] font-bold text-[var(--correction)] tabular-nums">
+-            {counts.studentSummary.awaiting}
++            <AnimatedNumber value={counts.studentSummary.awaiting} />
+           </span>
+         </div>
+         <div className="inline-flex items-center gap-2.5 rounded-[var(--radius-md)] border border-[var(--powder)] bg-[var(--soft-blue)] px-3.5 py-2">
+@@ -226,13 +227,13 @@
+             Answered &amp; awaiting review
+           </span>
+           <span className="text-[16px] font-bold text-[var(--accent)] tabular-nums">
+-            {counts.studentSummary.answered}
++            <AnimatedNumber value={counts.studentSummary.answered} />
+           </span>
+         </div>
+         <div className="inline-flex items-center gap-2.5 rounded-[var(--radius-md)] border border-[var(--success)]/25 bg-[var(--success-bg)] px-3.5 py-2">
+           <span className="text-[12.5px] font-medium text-[var(--success)]">Resolved</span>
+           <span className="text-[16px] font-bold text-[var(--success)] tabular-nums">
+-            {counts.studentSummary.resolved}
++            <AnimatedNumber value={counts.studentSummary.resolved} />
+           </span>
+         </div>
+       </div>
+@@ -560,7 +561,7 @@
+                       const isProf = msg.authorRole === "professor";
+                       return (
+                         <div
+-                          key={msg.id}
++                          key={msg.id} data-motion-message=""
+                           className={`rounded-[var(--radius-md)] border p-4 space-y-2 ${
+                             isProf
+                               ? "border-[var(--powder)] bg-[var(--soft-blue)]/65"
+--- a/frontend/src/components/common/Drawer.jsx
++++ b/frontend/src/components/common/Drawer.jsx
+@@ -1,9 +1,10 @@
++import { useOverlayMotion } from "@/components/motion/hooks";
+ import { useId, useRef } from "react";
+ import { useDialogFocus } from "./useDialogFocus";
+ import { X } from "lucide-react";
+ import { cn } from "@/lib/utils";
+ 
+-export function Drawer({
++function DrawerBody({
+   open,
+   onClose,
+   title,
+@@ -15,6 +16,8 @@
+   className,
+ }) {
+   const panelRef = useRef(null);
++  const overlayRef = useRef(null);
++  useOverlayMotion(overlayRef, "drawer");
+   const titleId = useId();
+   useDialogFocus(open, panelRef, onClose);
+ 
+@@ -22,6 +25,7 @@
+ 
+   return (
+     <div
++      ref={overlayRef}
+       className="fixed inset-0 z-50 flex justify-end bg-[#2F3B4B]/35"
+       role="dialog"
+       aria-modal="true"
+@@ -76,3 +80,5 @@
+     </div>
+   );
+ }
++
++export function Drawer(props) { return props.open ? <DrawerBody {...props} /> : null; }
+--- a/frontend/src/components/common/HorizontalProgressBar.jsx
++++ b/frontend/src/components/common/HorizontalProgressBar.jsx
+@@ -1,3 +1,6 @@
++import { useRef } from "react";
++import { motion, useReducedMotion, useInView } from "motion/react";
++import { timing, easing } from "@/components/motion/tokens";
+ import { cn } from "@/lib/utils";
+ 
+ export function HorizontalProgressBar({
+@@ -8,12 +11,17 @@
+   heightClass = "h-2",
+   className,
+ }) {
++  const reduced = useReducedMotion();
++  const ref = useRef(null);
++  const seen = useInView(ref, { once: true, initial: typeof IntersectionObserver === "undefined" });
++  const visible = typeof IntersectionObserver === "undefined" || seen;
+   const safeMax = max > 0 ? max : 100;
+-  const clampedValue = Math.max(0, Math.min(safeMax, value));
++  const clampedValue = Math.max(0, Math.min(safeMax, Number.isFinite(value) ? value : 0));
+   const pct = max > 0 ? Math.min(100, Math.round((clampedValue / max) * 100)) : 0;
+ 
+   return (
+     <div
++      ref={ref}
+       role="progressbar"
+       aria-label={label}
+       aria-valuenow={clampedValue}
+@@ -25,10 +33,14 @@
+         className
+       )}
+     >
+-      <div
+-        className="h-full rounded-full transition-[width] duration-180 ease-out"
+-        style={{ width: `${pct}%`, backgroundColor: color }}
++      <motion.div
++        initial={{ scaleX: reduced ? pct / 100 : 0 }}
++        animate={{ scaleX: reduced || visible ? pct / 100 : 0 }}
++        transition={{ duration: reduced ? 0 : timing.progress, ease: easing.entrance }}
++        className="h-full w-full rounded-full"
++        style={{ transformOrigin: "left", backgroundColor: color }}
+       />
+     </div>
+   );
+ }
++
+--- a/frontend/src/components/common/Modal.jsx
++++ b/frontend/src/components/common/Modal.jsx
+@@ -1,9 +1,10 @@
++import { useOverlayMotion } from "@/components/motion/hooks";
+ import { useId, useRef } from "react";
+ import { useDialogFocus } from "./useDialogFocus";
+ import { X } from "lucide-react";
+ import { cn } from "@/lib/utils";
+ 
+-export function Modal({
++function ModalBody({
+   open,
+   onClose,
+   title,
+@@ -14,6 +15,8 @@
+   className,
+ }) {
+   const panelRef = useRef(null);
++  const overlayRef = useRef(null);
++  useOverlayMotion(overlayRef, "dialog");
+   const titleId = useId();
+   useDialogFocus(open, panelRef, onClose);
+ 
+@@ -21,6 +24,7 @@
+ 
+   return (
+     <div
++      ref={overlayRef}
+       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#2F3B4B]/35 p-0 sm:p-4"
+       role="dialog"
+       aria-modal="true"
+@@ -72,3 +76,5 @@
+     </div>
+   );
+ }
++
++export function Modal(props) { return props.open ? <ModalBody {...props} /> : null; }
+--- a/frontend/src/components/common/SoftDonutChart.jsx
++++ b/frontend/src/components/common/SoftDonutChart.jsx
+@@ -1,3 +1,6 @@
++import { useRef } from "react";
++import { AnimatedNumber } from "@/components/motion/MotionSystem";
++import { useNumericTween } from "@/components/motion/hooks";
+ import { cn } from "@/lib/utils";
+ 
+ /**
+@@ -20,10 +23,12 @@
+   const circumference = 2 * Math.PI * radius;
+   const center = size / 2;
+ 
++  const arcRefs = useRef([]);
++  const centerRef = useRef(null);
+   const computedSegments = [];
+   let runningFraction = 0;
+   for (const seg of segments) {
+-    const val = Math.max(0, seg.value || 0);
++    const val = Math.max(0, Number.isFinite(seg.value) ? seg.value : 0);
+     const fraction = total > 0 ? Math.min(1, val / total) : 0;
+     computedSegments.push({
+       ...seg,
+@@ -34,6 +39,21 @@
+     });
+     runningFraction += fraction;
+   }
++
++  const parsedCenter = /^(-?\d+(?:\.\d+)?)(.*)$/.exec(String(centerValue));
++  const centerNumber = parsedCenter ? Number(parsedCenter[1]) : 0;
++  const suffix = parsedCenter?.[2] || '';
++  const decimals = parsedCenter?.[1].split('.')[1]?.length || 0;
++  useNumericTween([...computedSegments.map(s => s.fraction), centerNumber], values => {
++    let offset = 0;
++    computedSegments.forEach((seg, index) => {
++      const circle = arcRefs.current[index];
++      const fraction = values[index] || 0;
++      if (circle) { circle.setAttribute('stroke-dasharray', `${fraction * circumference} ${circumference}`); circle.setAttribute('stroke-dashoffset', `${-offset * circumference}`); }
++      offset += fraction;
++    });
++    if (centerRef.current && parsedCenter) centerRef.current.textContent = values.at(-1).toFixed(decimals) + suffix;
++  });
+ 
+   return (
+     <div
+@@ -63,10 +83,10 @@
+             strokeWidth={strokeWidth}
+           />
+           {total > 0 &&
+-            computedSegments.map((seg) =>
+-              seg.val > 0 ? (
++            computedSegments.map((seg, index) => (
+                 <circle
+                   key={seg.label}
++                  ref={el => { arcRefs.current[index] = el; }}
+                   cx={center}
+                   cy={center}
+                   r={radius}
+@@ -76,9 +96,9 @@
+                   strokeDasharray={`${seg.dashLength} ${circumference}`}
+                   strokeDashoffset={-(seg.offsetFraction * circumference)}
+                   strokeLinecap="butt"
+-                  className="transition-[stroke-dasharray,stroke-dashoffset] duration-180 ease-out"
++                  data-motion-arc={seg.label}
+                 />
+-              ) : null
++              )
+             )}
+         </svg>
+ 
+@@ -89,7 +109,7 @@
+               size <= 80 ? "text-[14px]" : "text-[20px]"
+             )}
+           >
+-            {centerValue}
++            <span role="img" aria-label={String(centerValue)}><span aria-hidden="true" ref={centerRef}>{centerValue}</span></span>
+           </span>
+           {centerLabel && (
+             <span className="mt-1 text-[11px] font-medium leading-tight text-[var(--muted)]">
+@@ -112,7 +132,7 @@
+                 <span className="truncate">{seg.label}</span>
+               </span>
+               <span className="shrink-0 font-semibold text-[var(--ink)] tabular-nums">
+-                {seg.val}
++                <AnimatedNumber value={seg.val} duration={1} />
+               </span>
+             </li>
+           ))}
+--- a/frontend/src/components/common/Tabs.jsx
++++ b/frontend/src/components/common/Tabs.jsx
+@@ -1,7 +1,10 @@
+-import { useRef } from "react";
++import { LayoutGroup, motion, useReducedMotion } from "motion/react";
++import { useId, useRef } from "react";
+ import { cn } from "@/lib/utils";
+ 
+ export function Tabs({ tabs, activeTab, onChange, ariaLabel = "View options", className }) {
++  const groupId = useId();
++  const reduced = useReducedMotion();
+   const tabRefs = useRef([]);
+ 
+   const handleKeyDown = (event, index) => {
+@@ -24,7 +27,7 @@
+   };
+ 
+   return (
+-    <div
++    <LayoutGroup id={groupId}><div
+       role="tablist"
+       aria-label={ariaLabel}
+       className={cn(
+@@ -65,7 +68,9 @@
+               </span>
+             )}
+             {isActive && (
+-              <span
++              <motion.span
++                layoutId="active-tab"
++                transition={{ duration: reduced ? 0 : .2, ease: [.2,0,0,1] }}
+                 aria-hidden="true"
+                 className="absolute inset-x-0 bottom-0 h-[2px] bg-[var(--accent)] transition-all duration-150"
+               />
+@@ -73,6 +78,6 @@
+           </button>
+         );
+       })}
+-    </div>
++    </div></LayoutGroup>
+   );
+ }
+--- a/frontend/src/components/layout/AppShell.jsx
++++ b/frontend/src/components/layout/AppShell.jsx
+@@ -1,4 +1,7 @@
+-import { useEffect, useMemo, useState } from "react";
++import { AnimatePresence, motion, useReducedMotion } from "motion/react";
++import { useDialogFocus } from "@/components/common/useDialogFocus";
++import { ContentTransition, AnimatedNumber, NavigationSurface } from "@/components/motion/MotionSystem";
++import { useEffect, useMemo, useRef, useState } from "react";
+ import { NavLink, useLocation, useNavigate } from "react-router-dom";
+ import {
+   AlertTriangle,
+@@ -37,6 +40,9 @@
+   const location = useLocation();
+   const isStudent = state.role === "student";
+   const [mobileNavOpen, setMobileNavOpen] = useState(false);
++  const mobilePanelRef = useRef(null);
++  const reduced = useReducedMotion();
++  useDialogFocus(mobileNavOpen, mobilePanelRef, () => setMobileNavOpen(false));
+ 
+   useEffect(() => {
+     if (!mobileNavOpen) return;
+@@ -168,8 +174,9 @@
+       </header>
+ 
+       {/* Mobile / Tablet Slide-over Navigation Drawer */}
++      <AnimatePresence>
+       {mobileNavOpen && (
+-        <div
++        <NavigationSurface
+           className="fixed inset-0 z-50 flex lg:hidden"
+           role="dialog"
+           aria-modal="true"
+@@ -179,7 +186,7 @@
+             className="fixed inset-0 bg-[#243247]/30 backdrop-blur-[1px]"
+             onClick={() => setMobileNavOpen(false)}
+           />
+-          <aside className="relative z-10 flex w-[272px] max-w-[85vw] flex-col justify-between border-r border-[var(--border)] bg-[var(--sidebar)] overflow-y-auto">
++          <aside ref={mobilePanelRef} tabIndex={-1} className="relative z-10 flex w-[272px] max-w-[85vw] flex-col justify-between border-r border-[var(--border)] bg-[var(--sidebar)] overflow-y-auto">
+             <div className="p-4">
+               <div className="flex items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
+                 <div className="flex items-center gap-2.5">
+@@ -249,7 +256,7 @@
+                       </span>
+                       {isStudent && unreadCount > 0 && (
+                         <span className="rounded-full bg-[var(--soft-blue)] px-1.5 py-0.5 text-[11.5px] font-semibold tabular-nums text-[var(--accent)]">
+-                          {unreadCount}
++                          <AnimatedNumber value={unreadCount} initialAnimation={false} />
+                         </span>
+                       )}
+                     </NavLink>
+@@ -271,7 +278,7 @@
+                       </span>
+                       {clarificationBadgeCount > 0 && (
+                         <span className="rounded-full bg-[var(--soft-blue)] px-1.5 py-0.5 text-[11.5px] font-semibold tabular-nums text-[var(--accent)]">
+-                          {clarificationBadgeCount}
++                          <AnimatedNumber value={clarificationBadgeCount} initialAnimation={false} />
+                         </span>
+                       )}
+                     </NavLink>
+@@ -304,7 +311,7 @@
+                           </span>
+                           {savedCount > 0 && (
+                             <span className="text-[12px] font-medium tabular-nums text-[var(--muted)]">
+-                              {savedCount}
++                              <AnimatedNumber value={savedCount} initialAnimation={false} />
+                             </span>
+                           )}
+                         </button>
+@@ -390,8 +397,9 @@
+               </button>
+             </div>
+           </aside>
+-        </div>
++        </NavigationSurface>
+       )}
++      </AnimatePresence>
+ 
+       <div className="app-frame flex w-full">
+         {/* Desktop Sidebar (~225px Linear/Notion workspace rail) */}
+@@ -461,7 +469,7 @@
+                         moduleFilterPreset !== "saved" &&
+                         moduleFilterPreset !== "recent" &&
+                         moduleFilterPreset !== "drafts" && (
+-                          <span
++                          <motion.span layoutId="sidebar-active" transition={{ duration: reduced ? 0 : .22, ease: [.2,0,0,1] }}
+                             aria-hidden="true"
+                             className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r bg-[var(--accent)]"
+                           />
+@@ -488,7 +496,7 @@
+                   {({ isActive }) => (
+                     <>
+                       {isActive && (
+-                        <span
++                        <motion.span layoutId="sidebar-active" transition={{ duration: reduced ? 0 : .22, ease: [.2,0,0,1] }}
+                           aria-hidden="true"
+                           className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r bg-[var(--accent)]"
+                         />
+@@ -499,7 +507,7 @@
+                       </span>
+                       {isStudent && unreadCount > 0 && (
+                         <span className="rounded-full bg-[var(--soft-blue)] px-1.5 py-0.5 text-[11.5px] font-semibold tabular-nums text-[var(--accent)]">
+-                          {unreadCount}
++                          <AnimatedNumber value={unreadCount} initialAnimation={false} />
+                         </span>
+                       )}
+                     </>
+@@ -520,7 +528,7 @@
+                   {({ isActive }) => (
+                     <>
+                       {isActive && (
+-                        <span
++                        <motion.span layoutId="sidebar-active" transition={{ duration: reduced ? 0 : .22, ease: [.2,0,0,1] }}
+                           aria-hidden="true"
+                           className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r bg-[var(--accent)]"
+                         />
+@@ -531,7 +539,7 @@
+                       </span>
+                       {clarificationBadgeCount > 0 && (
+                         <span className="rounded-full bg-[var(--soft-blue)] px-1.5 py-0.5 text-[11.5px] font-semibold tabular-nums text-[var(--accent)]">
+-                          {clarificationBadgeCount}
++                          <AnimatedNumber value={clarificationBadgeCount} initialAnimation={false} />
+                         </span>
+                       )}
+                     </>
+@@ -559,7 +567,7 @@
+                       )}
+                     >
+                       {location.pathname === "/modules" && moduleFilterPreset === "saved" && (
+-                        <span
++                        <motion.span layoutId="sidebar-active" transition={{ duration: reduced ? 0 : .22, ease: [.2,0,0,1] }}
+                           aria-hidden="true"
+                           className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r bg-[var(--accent)]"
+                         />
+@@ -570,7 +578,7 @@
+                       </span>
+                       {savedCount > 0 && (
+                         <span className="text-[12px] font-medium tabular-nums text-[var(--muted)]">
+-                          {savedCount}
++                          <AnimatedNumber value={savedCount} initialAnimation={false} />
+                         </span>
+                       )}
+                     </button>
+@@ -585,7 +593,7 @@
+                       )}
+                     >
+                       {location.pathname === "/modules" && moduleFilterPreset === "recent" && (
+-                        <span
++                        <motion.span layoutId="sidebar-active" transition={{ duration: reduced ? 0 : .22, ease: [.2,0,0,1] }}
+                           aria-hidden="true"
+                           className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r bg-[var(--accent)]"
+                         />
+@@ -609,7 +617,7 @@
+                       )}
+                     >
+                       {location.pathname === "/modules" && moduleFilterPreset === "drafts" && (
+-                        <span
++                        <motion.span layoutId="sidebar-active" transition={{ duration: reduced ? 0 : .22, ease: [.2,0,0,1] }}
+                           aria-hidden="true"
+                           className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r bg-[var(--accent)]"
+                         />
+@@ -739,7 +747,7 @@
+                 </button>
+               </div>
+             )}
+-            {children}
++            <ContentTransition identity={`${location.pathname}:${state.role}:${activeCourse?.id}`}>{children}</ContentTransition>
+           </div>
+         </main>
+       </div>
+@@ -785,7 +793,7 @@
+             <span>Updates</span>
+             {isStudent && unreadCount > 0 && (
+               <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--accent)] px-1 text-[10.5px] font-semibold leading-none text-[var(--on-primary)] tabular-nums">
+-                {unreadCount}
++                <AnimatedNumber value={unreadCount} initialAnimation={false} />
+               </span>
+             )}
+           </span>
+@@ -806,7 +814,7 @@
+             <span>Clarify</span>
+             {clarificationBadgeCount > 0 && (
+               <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--accent)] px-1 text-[10.5px] font-semibold leading-none text-[var(--on-primary)] tabular-nums">
+-                {clarificationBadgeCount}
++                <AnimatedNumber value={clarificationBadgeCount} initialAnimation={false} />
+               </span>
+             )}
+           </span>
+--- a/frontend/src/components/layout/CourseSwitcher.jsx
++++ b/frontend/src/components/layout/CourseSwitcher.jsx
+@@ -1,3 +1,5 @@
++import { AnimatePresence, motion, useReducedMotion } from "motion/react";
++import { timing, easing } from "@/components/motion/tokens";
+ import { useEffect, useId, useRef, useState } from "react";
+ import { BookOpen, Check, ChevronDown } from "lucide-react";
+ import { cn } from "@/lib/utils";
+@@ -9,12 +11,17 @@
+   variant = "sidebar",
+   label = "Current course",
+ }) {
++  const reduced = useReducedMotion();
+   const [open, setOpen] = useState(false);
+   const [highlightedIndex, setHighlightedIndex] = useState(-1);
+   const containerRef = useRef(null);
+   const triggerRef = useRef(null);
+   const optionRefs = useRef([]);
+   const listboxId = useId();
++  useEffect(() => {
++    const popup = containerRef.current?.querySelector("[data-course-popup]");
++    if (popup) { popup.inert = !open; popup.setAttribute("aria-hidden", String(!open)); }
++  }, [open]);
+   const headingId = useId();
+ 
+   const activeIndex = courses.findIndex((c) => c.id === activeCourse?.id);
+@@ -152,10 +159,15 @@
+         </button>
+       )}
+ 
++      <AnimatePresence>
+       {open && (
+-        <div
++        <motion.div data-course-popup=""
++          initial={{ opacity: 0, y: reduced ? 0 : -4, scale: reduced ? 1 : .98 }}
++          animate={{ opacity: 1, y: 0, scale: 1 }}
++          exit={{ opacity: 0, transition: { duration: reduced ? 0 : .12 } }}
++          transition={{ duration: reduced ? 0 : timing.popover, ease: easing.entrance }}
+           className={cn(
+-            "course-dropdown-enter absolute top-full z-50 mt-1.5 rounded-[11px] border border-[var(--border)] bg-[var(--surface)] overflow-hidden",
++            "absolute top-full z-50 mt-1.5 rounded-[11px] border border-[var(--border)] bg-[var(--surface)] overflow-hidden",
+             variant === "sidebar"
+               ? "left-0 right-0 w-full"
+               : "left-0 w-[264px] max-w-[calc(100vw-24px)]"
+@@ -250,8 +262,9 @@
+               );
+             })}
+           </ul>
+-        </div>
++        </motion.div>
+       )}
++      </AnimatePresence>
+     </div>
+   );
+ }
+--- a/frontend/src/components/modules/MaterialSection.jsx
++++ b/frontend/src/components/modules/MaterialSection.jsx
+@@ -1,3 +1,4 @@
++import { AnimatedAccordion } from "@/components/motion/MotionSystem";
+ import { useId, useState } from "react";
+ import { ChevronDown } from "lucide-react";
+ import { FileTile } from "@/components/common/FileTile";
+@@ -25,9 +26,9 @@
+           <ChevronDown aria-hidden="true" className={`h-4 w-4 shrink-0 ${open ? "rotate-180" : ""}`} />
+         </button>
+       </h4>
+-      <div id={`${id}-files`} role="region" aria-labelledby={`${id}-trigger`} hidden={!open} className="material-section-files">
++      <AnimatedAccordion open={open} id={`${id}-files`} role="region" aria-labelledby={`${id}-trigger`} className="material-section-files">
+         {children}
+-      </div>
++      </AnimatedAccordion>
+     </section>
+   );
+ }
+--- /dev/null
++++ b/frontend/src/components/motion/hooks.js
+@@ -0,0 +1,71 @@
++import { useEffectEvent, useLayoutEffect, useRef } from "react";
++import { animate, useReducedMotion } from "motion/react";
++import { timing, easing } from "./tokens";
++// Retains an exiting overlay even when its owning resource/conditional wrapper unmounts.
++// The snapshot is visual-only, inert and aria-hidden; live focus management ends immediately.
++export function useOverlayMotion(ref, kind = 'dialog') {
++  const reduced = useReducedMotion();
++  useLayoutEffect(() => {
++    const element = ref.current;
++    if (!element || reduced) return;
++    const panel = element.querySelector('.overlay-panel');
++    const entrance = animate(element, { opacity: [0, 1] }, { duration: timing.overlay });
++    const panelMotion = panel && animate(panel, kind === 'drawer' ? { x: [24, 0] } : { y: [6, 0], scale: [.97, 1] }, { duration: timing.overlay, ease: easing.entrance });
++    return () => {
++      entrance.stop(); panelMotion?.stop();
++      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
++      const snapshot = element.cloneNode(true);
++      snapshot.inert = true; snapshot.setAttribute('aria-hidden', 'true'); snapshot.removeAttribute('role'); snapshot.removeAttribute('aria-modal');
++      snapshot.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
++      snapshot.style.pointerEvents = 'none'; snapshot.style.opacity = '1';
++      const host = document.createElement('div');
++      host.dataset.motionExit = '';
++      host.inert = true; host.setAttribute('aria-hidden', 'true');
++      const shadow = host.attachShadow({ mode: 'closed' });
++      const style = document.createElement('style');
++      style.textContent = [...document.styleSheets].map(sheet => { try { return [...sheet.cssRules].map(rule => rule.cssText).join('\n'); } catch { return ''; } }).join('\n');
++      shadow.append(style, snapshot);
++      document.body.appendChild(host);
++      const exit = animate(snapshot, { opacity: 0 }, { duration: .16, ease: easing.exit, onComplete: () => host.remove() });
++      const timeout = setTimeout(() => { exit.stop(); host.remove(); }, 220);
++      exit.then(() => clearTimeout(timeout));
++    };
++  }, [ref, kind, reduced]);
++}
++
++export function useNumericTween(targets, draw, duration = timing.chart) {
++  const current = useRef(targets.map(() => 0));
++  const onDraw = useEffectEvent(draw);
++  const reduced = useReducedMotion();
++  const key = JSON.stringify(targets);
++  useLayoutEffect(() => {
++    const to = JSON.parse(key);
++    const from = to.map((_, i) => current.current[i] || 0);
++    const render = t => { current.current = to.map((n, i) => from[i] + (n - from[i]) * t); onDraw(current.current); };
++    if (reduced) { render(1); return; }
++    const animation = animate(0, 1, { duration, ease: easing.entrance, onUpdate: render, onComplete: () => render(1) });
++    return () => animation.stop();
++  }, [key, duration, reduced]);
++}
++
++export function useListMotion(ref, identity) {
++  const reduced = useReducedMotion();
++  const previous = useRef(new Map());
++  useLayoutEffect(() => {
++    const root = ref.current;
++    if (!root) return;
++    const nodes = [...root.querySelectorAll('[data-motion-item]')];
++    const next = new Map(); const animations = [];
++    nodes.forEach((node, index) => {
++      const id = node.dataset.motionItem; const rect = node.getBoundingClientRect();
++      next.set(id, rect);
++      if (reduced || index > 19 || rect.bottom < 0 || rect.top > innerHeight) return;
++      const old = previous.current.get(id);
++      if (old && Math.abs(old.top - rect.top) > 1) animations.push(animate(node, { y: [old.top - rect.top, 0] }, { duration: timing.content, ease: easing.standard }));
++      else if (!old) animations.push(animate(node, { opacity: [0, 1], y: [4, 0] }, { duration: timing.content, delay: Math.min(index * .03, .12), ease: easing.entrance }));
++    });
++    previous.current = next;
++    return () => animations.forEach(a => a.stop());
++  }, [identity, reduced, ref]);
++}
++
+--- /dev/null
++++ b/frontend/src/components/motion/MotionSystem.jsx
+@@ -0,0 +1,73 @@
++import { useLayoutEffect, useRef, useState } from 'react';
++import { animate, AnimatePresence, motion, useIsPresent, useReducedMotion, useInView } from 'motion/react';
++
++import { timing, easing } from "./tokens";
++import { useListMotion } from "./hooks";
++export function AnimatedNumber({ value = 0, decimals = 0, suffix = '', duration = timing.number, initialAnimation = true, className = '' }) {
++  const reduced = useReducedMotion();
++  const target = Number.isFinite(Number(value)) ? Number(value) : 0;
++  const visual = useRef(null);
++  const seen = useInView(visual, { once: true, initial: typeof IntersectionObserver === "undefined" });
++  const visible = typeof IntersectionObserver === "undefined" || seen;
++  const current = useRef(initialAnimation ? 0 : target);
++  const format = number => number.toLocaleString(undefined, { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) + suffix;
++  const formatted = format(target);
++  useLayoutEffect(() => {
++    const draw = v => { current.current = v; if (visual.current) visual.current.dataset.display = v.toLocaleString(undefined, { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) + suffix; };
++    if (!visible && !reduced) return;
++    if (reduced || current.current === target) { draw(target); return; }
++    draw(current.current);
++    const animation = animate(current.current, target, { duration, ease: easing.entrance, onUpdate: draw, onComplete: () => draw(target) });
++    return () => animation.stop();
++  }, [target, decimals, suffix, duration, reduced, visible]);
++  return <span role="img" aria-label={formatted} data-animated-number={target} className={`inline-grid tabular-nums ${className}`}>
++    <span className="invisible col-start-1 row-start-1" aria-hidden="true">{formatted}</span>
++    <span aria-hidden="true" ref={visual} data-display={formatted} className="motion-number-visual col-start-1 row-start-1" />
++  </span>;
++}
++
++function AccordionBody({ children, className, ...props }) {
++  const reduced = useReducedMotion();
++  const present = useIsPresent();
++  const [moving, setMoving] = useState(true);
++  return <motion.div {...props} inert={!present ? true : undefined} aria-hidden={!present ? true : undefined}
++    initial={{ height: 0, opacity: reduced ? 1 : 0 }} animate={{ height: 'auto', opacity: 1 }}
++    exit={{ height: 0, opacity: reduced ? 1 : 0, transition: { duration: reduced ? 0 : timing.collapse, ease: easing.exit } }}
++    transition={{ duration: reduced ? 0 : timing.expand, ease: easing.standard }}
++    onAnimationStart={() => setMoving(true)} onAnimationComplete={() => setMoving(false)}
++    style={{ overflow: moving || !present ? 'hidden' : 'visible' }} data-motion-accordion="">
++    <div className={className}>{children}</div>
++  </motion.div>;
++}
++
++export function AnimatedAccordion({ open, children, ...props }) {
++  return <AnimatePresence initial={false}>{open && <AccordionBody key="body" {...props}>{children}</AccordionBody>}</AnimatePresence>;
++}
++
++// Same wrapper identity across navigation: animation never resets child inputs or page state.
++export function ContentTransition({ identity, children }) {
++  const ref = useRef(null);
++  const reduced = useReducedMotion();
++  useLayoutEffect(() => {
++    document.querySelectorAll("[data-motion-exit]").forEach(node => node.remove());
++    const element = ref.current;
++    if (!element || reduced) return;
++    const animation = animate(element, { opacity: [0, 1], y: [6, 0] }, { duration: timing.page, ease: easing.entrance });
++    return () => { animation.stop(); element.style.opacity = '1'; element.style.transform = 'none'; };
++  }, [identity, reduced]);
++  return <div ref={ref} data-motion-content="">{children}</div>;
++}
++
++export function MotionList({ children, identity, className }) {
++  const ref = useRef(null); useListMotion(ref, identity);
++  return <div ref={ref} className={className}><AnimatePresence initial={false}>{children}</AnimatePresence></div>;
++}
++
++export function NavigationSurface({ children, ...props }) {
++  const present = useIsPresent();
++  const reduced = useReducedMotion();
++  return <motion.div {...props} inert={!present ? true : undefined} aria-hidden={!present ? true : undefined}
++    initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
++    transition={{ duration: reduced ? 0 : timing.popover }}>{children}</motion.div>;
++}
++
+--- /dev/null
++++ b/frontend/src/components/motion/tokens.js
+@@ -0,0 +1,3 @@
++export const timing = { feedback: .1, control: .15, popover: .18, content: .22, page: .25, overlay: .24, expand: .32, collapse: .24, number: .85, progress: .8, chart: 1 };
++export const easing = { standard: [.2, 0, 0, 1], entrance: [.16, 1, .3, 1], exit: [.4, 0, 1, 1] };
++
+--- a/frontend/src/components/progress/CourseOverview.jsx
++++ b/frontend/src/components/progress/CourseOverview.jsx
+@@ -1,3 +1,4 @@
++import { AnimatedNumber } from "@/components/motion/MotionSystem";
+ import { useEffect, useState } from "react";
+ import {
+   Bookmark,
+@@ -243,7 +244,7 @@
+                               <div className="mb-1 flex justify-between text-[12.5px]">
+                                 <span className="text-[var(--body)]">{label}</span>
+                                 <span className="font-medium tabular-nums text-[var(--ink)]">
+-                                  {count} / {students.length}
++                                  <AnimatedNumber value={count} duration={.8} /> / {students.length}
+                                 </span>
+                               </div>
+                               <HorizontalProgressBar
+--- a/frontend/src/components/progress/LearningProgressCard.jsx
++++ b/frontend/src/components/progress/LearningProgressCard.jsx
+@@ -1,3 +1,4 @@
++import { AnimatedNumber } from "@/components/motion/MotionSystem";
+ import { formatStudyTime } from "@/utils/overview";
+ import { ArrowRight } from "lucide-react";
+ import { HorizontalProgressBar } from "@/components/common/HorizontalProgressBar";
+@@ -16,7 +17,7 @@
+         <>
+           <div className="flex items-baseline justify-between gap-2">
+             <strong className="text-[26px] font-bold tracking-tight tabular-nums text-[var(--ink)]">
+-              {summary.percentComplete}%
++              <AnimatedNumber value={summary.percentComplete} suffix="%" duration={0.8} />
+             </strong>
+             <span className="text-[12.5px] font-medium text-[var(--muted)] tabular-nums">
+               {summary.completedCount} of {summary.totalRequired} required
+@@ -35,19 +36,19 @@
+           <dl className="grid grid-cols-3 gap-2 border-y border-[var(--border)]/70 py-2.5 text-center">
+             <div>
+               <dd className="text-[16px] font-semibold tabular-nums text-[var(--success)]">
+-                {summary.completedCount}
++                <AnimatedNumber value={summary.completedCount} duration={0.8} />
+               </dd>
+               <dt className="text-[11.5px] text-[var(--muted)]">Completed</dt>
+             </div>
+             <div className="border-x border-[var(--border)]/70">
+               <dd className="text-[16px] font-semibold tabular-nums text-[var(--accent)]">
+-                {summary.openedIncompleteCount}
++                <AnimatedNumber value={summary.openedIncompleteCount} />
+               </dd>
+               <dt className="text-[11.5px] text-[var(--muted)]">In progress</dt>
+             </div>
+             <div>
+               <dd className="text-[16px] font-semibold tabular-nums text-[var(--muted)]">
+-                {summary.notOpenedCount}
++                <AnimatedNumber value={summary.notOpenedCount} />
+               </dd>
+               <dt className="text-[11.5px] text-[var(--muted)]">Not started</dt>
+             </div>
+--- a/frontend/src/components/progress/OverviewCard.jsx
++++ b/frontend/src/components/progress/OverviewCard.jsx
+@@ -1,3 +1,4 @@
++import { AnimatedNumber } from "@/components/motion/MotionSystem";
+ import { ArrowRight } from "lucide-react";
+ 
+ export function OverviewCard({ title, children }) {
+@@ -11,7 +12,7 @@
+   return <button type="button" onClick={onClick} className="overview-action">
+     {Icon && <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />}
+     <span className="flex-1 text-left">{children}</span>
+-    {count != null && <span className="tabular-nums text-[var(--muted)]">{count}</span>}
++    {count != null && <span className="tabular-nums text-[var(--muted)]"><AnimatedNumber value={count} /></span>}
+     <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+   </button>;
+ }
+@@ -19,7 +20,7 @@
+ export function OverviewStats({ items }) {
+   return <dl className="grid grid-cols-3 gap-1.5">
+     {items.map(([label, value]) => <div key={label} className="rounded-[6px] bg-[var(--surface-expanded)] px-1.5 py-2">
+-      <dd className="text-lg font-semibold tabular-nums">{value}</dd>
++      <dd className="text-lg font-semibold tabular-nums"><AnimatedNumber value={value} /></dd>
+       <dt className="text-[11px] leading-snug [overflow-wrap:normal] text-[var(--muted)]">{label}</dt>
+     </div>)}
+   </dl>;
+--- a/frontend/src/components/resources/ResourceRow.jsx
++++ b/frontend/src/components/resources/ResourceRow.jsx
+@@ -1,3 +1,4 @@
++import { motion, useIsPresent, useReducedMotion } from "motion/react";
+ import { useEffect, useRef, useState } from "react";
+ import {
+   Bookmark,
+@@ -39,6 +40,8 @@
+   needsRevisionReview = false,
+   hasPublishedClarification = false,
+ }) {
++  const present = useIsPresent();
++  const reduced = useReducedMotion();
+   const isDraft = resource.status === "draft";
+   const primaryFactItem = linkedFacts[0] || null;
+   const isFactCorrected = Boolean(
+@@ -74,8 +77,11 @@
+   }, [menuOpen]);
+ 
+   return (
+-    <div
++    <motion.div initial={false} exit={{ opacity: 0, height: 0, transition: { duration: reduced ? 0 : .16 } }} inert={!present ? true : undefined} aria-hidden={!present ? true : undefined}
+       data-resource-module={resource.moduleId}
++      data-motion-item={resource.id}
++      data-bookmarked={isBookmarked}
++      data-completed={isCompleted}
+       className={cn(
+         "group bg-[var(--surface)] transition-colors duration-[120ms]",
+         nested
+@@ -416,6 +422,6 @@
+           />
+         </div>
+       )}
+-    </div>
++    </motion.div>
+   );
+ }
+--- a/frontend/src/index.css
++++ b/frontend/src/index.css
+@@ -228,3 +228,46 @@
+   .material-section-trigger { gap: 8px; padding: 10px 12px; }
+   .material-section-files > [data-resource-module] { padding: 12px; }
+ }
++
++/* Shared motion language: functional feedback only, no changes to design tokens. */
++:root {
++  --motion-feedback: 100ms;
++  --motion-control: 150ms;
++  --motion-popover: 180ms;
++  --motion-content: 220ms;
++  --motion-standard: cubic-bezier(.2,0,0,1);
++  --motion-entrance: cubic-bezier(.16,1,.3,1);
++  --motion-exit: cubic-bezier(.4,0,1,1);
++}
++.motion-number-visual::after { content: attr(data-display); }
++button:not(:disabled), a, summary { transition-property: color, background-color, border-color, opacity, scale; transition-duration: var(--motion-control); transition-timing-function: var(--motion-standard); }
++button:not(:disabled):active { scale: .98; }
++button:disabled { scale: 1; }
++button svg, summary svg { transition: color var(--motion-control), transform var(--motion-content) var(--motion-standard), fill var(--motion-control); }
++[data-bookmarked=true] .lucide-bookmark { animation: bookmark-confirm 180ms var(--motion-standard); }
++[data-completed=true] .lucide-circle-check, [data-completed=true] .lucide-circle-check-2 { animation: state-confirm 180ms var(--motion-entrance); }
++[data-motion-item] { transition: background-color var(--motion-control), border-color var(--motion-control); }
++.overlay-panel { animation: none; }
++.motion-module-content > :first-child { animation: content-arrive 180ms var(--motion-entrance); }
++[role=status], [role=alert] { animation: feedback-arrive 150ms var(--motion-standard); }
++.action-disclosure[open] > div { animation: popover-arrive var(--motion-popover) var(--motion-entrance); transform-origin: top right; }
++@keyframes bookmark-confirm { 50% { transform: scale(1.12); } }
++@keyframes state-confirm { from { opacity: .4; transform: scale(.92); } to { opacity: 1; transform: scale(1); } }
++@keyframes content-arrive { from { opacity: .4; transform: translateY(3px); } to { opacity: 1; transform: none; } }
++@keyframes feedback-arrive { from { opacity: .4; } to { opacity: 1; } }
++@keyframes popover-arrive { from { opacity: 0; transform: translateY(-4px) scale(.98); } to { opacity: 1; transform: none; } }
++@supports (interpolate-size: allow-keywords) {
++  details::details-content { interpolate-size: allow-keywords; height: 0; opacity: 0; overflow: clip; transition: height var(--motion-content) var(--motion-standard), opacity var(--motion-control), content-visibility var(--motion-content) allow-discrete; }
++  details[open]::details-content { height: auto; opacity: 1; overflow: visible; }
++}
++@media (prefers-reduced-motion: reduce) {
++  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
++  button:not(:disabled):active { scale: 1; }
++}
++[aria-label="Demo role switch"] { position: relative; display: inline-grid; grid-template-columns: repeat(2, minmax(0,1fr)); isolation: isolate; }
++[aria-label="Demo role switch"]::before { content: ''; position: absolute; top: 2px; bottom: 2px; left: 2px; width: calc(50% - 2px); border-radius: 6px; background: var(--primary); transition: transform var(--motion-content) var(--motion-standard); z-index: -1; }
++[aria-label="Demo role switch"]:has(button:last-child[aria-pressed=true])::before { transform: translateX(100%); }
++[aria-label="Demo role switch"] button { background: transparent !important; }
++[data-motion-message] { animation: content-arrive 200ms var(--motion-entrance); }
++[data-motion-status] { transition: background-color var(--motion-control), border-color var(--motion-control), color var(--motion-control); }
++[data-motion-status=resolved] svg { animation: state-confirm 180ms var(--motion-entrance); }
+--- a/frontend/src/pages/AnnouncementsPage.jsx
++++ b/frontend/src/pages/AnnouncementsPage.jsx
+@@ -1,3 +1,4 @@
++import { MotionList } from "@/components/motion/MotionSystem";
+ import { useMemo, useState } from "react";
+ import { Plus } from "lucide-react";
+ import { SearchField } from "@/components/common/SearchField";
+@@ -307,7 +308,7 @@
+               }
+             />
+           ) : (
+-            <div key={activeTab} className="tab-panel-enter space-y-4">
++            <MotionList identity={filteredAnnouncements.map(a => a.id).join(":")} className="space-y-4">
+           {filteredAnnouncements.map((ann) => {
+             const allLinkedIds = ann.linkedResourceIds || [];
+             const linkedResources = allLinkedIds
+@@ -394,7 +395,7 @@
+               />
+             );
+           })}
+-            </div>
++            </MotionList>
+           )}
+         </div>
+       </div>
+--- a/frontend/src/pages/ModulesPage.jsx
++++ b/frontend/src/pages/ModulesPage.jsx
+@@ -1,3 +1,4 @@
++import { AnimatedAccordion, MotionList } from "@/components/motion/MotionSystem";
+ import { useEffect, useMemo, useRef, useState } from "react";
+ import { useNavigate } from "react-router-dom";
+ import {
+@@ -1268,16 +1269,16 @@
+                           <h3 className="text-[13px] font-semibold text-[var(--muted)] tabular-nums">
+                             {group.label} ({group.items.length})
+                           </h3>
+-                          <div className="overflow-hidden rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)]">
++                          <MotionList identity={group.items.map(r => r.id).join(":")} className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)]">
+                             {group.items.map((res) => renderResourceItem(res, true))}
+-                          </div>
++                          </MotionList>
+                         </section>
+                       ))}
+                     </div>
+                   ) : (
+-                    <div className="overflow-hidden rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)]">
++                    <MotionList identity={filteredResources.map(r => r.id).join(":")} className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)]">
+                       {filteredResources.map((res) => renderResourceItem(res, true))}
+-                    </div>
++                    </MotionList>
+                   )}
+ 
+                   {isSearching && matchingAnnouncements.length > 0 && (
+@@ -1575,8 +1576,7 @@
+                           )}
+                         </div>
+ 
+-                        {isExpanded &&
+-                          (() => {
++                        {(() => {
+                             const modulePrepPack = state.prepPacks.find(
+                               (p) =>
+                                 p.courseId === courseId &&
+@@ -1587,11 +1587,11 @@
+                             const modGroupedResources =
+                               modViewMode === "grouped" ? groupResourcesForModule(modResources) : [];
+                             return (
+-                              <div
++                              <AnimatedAccordion open={isExpanded}
+                                 id={panelId}
+                                 role="region"
+                                 aria-labelledby={triggerId}
+-                                className="module-body-enter rounded-b-[11px] bg-[var(--surface-expanded)] p-3 sm:p-4 lg:p-5 space-y-4"
++                                className="motion-module-content rounded-b-[11px] bg-[var(--surface-expanded)] p-3 sm:p-4 lg:p-5 space-y-4"
+                               >
+                                 {/* Lightweight Module Introduction */}
+                                 {(mod.objective || modulePrepPack || !isStudent) && (
+@@ -1763,7 +1763,7 @@
+                                     </button>
+                                   </div>
+                                 )}
+-                              </div>
++                              </AnimatedAccordion>
+                             );
+                           })()}
+                       </section>
+--- /dev/null
++++ b/frontend/src/test/motion.test.jsx
+@@ -0,0 +1,39 @@
++import { cleanup, render, screen, waitFor } from '@testing-library/react';
++import { afterEach, describe, expect, it } from 'vitest';
++import { AnimatedNumber, AnimatedAccordion } from '@/components/motion/MotionSystem';
++import { HorizontalProgressBar } from '@/components/common/HorizontalProgressBar';
++import { SoftDonutChart } from '@/components/common/SoftDonutChart';
++
++afterEach(cleanup);
++describe('Motion preserves data and semantics', () => {
++  it('exposes the real decimal immediately and retargets without changing the input', async () => {
++    const { rerender, container } = render(<AnimatedNumber value={59.25} decimals={2} suffix="%" duration={.03} />);
++    expect(screen.getByRole('img', { name: '59.25%' })).toBeInTheDocument();
++    await waitFor(() => expect(container.querySelector('[data-display]').dataset.display).toBe('59.25%'));
++    rerender(<AnimatedNumber value={62.5} decimals={2} suffix="%" duration={.03} />);
++    expect(screen.getByRole('img', { name: '62.50%' })).toBeInTheDocument();
++    await waitFor(() => expect(container.querySelector('[data-display]').dataset.display).toBe('62.50%'));
++  });
++  it('keeps zero static and handles invalid visual input', () => {
++    const { rerender, container } = render(<AnimatedNumber value={0} />);
++    expect(container.querySelector('[data-display]').dataset.display).toBe('0');
++    rerender(<AnimatedNumber value={NaN} />);
++    expect(screen.getByRole('img', { name: '0' })).toBeInTheDocument();
++  });
++  it('progress semantics retain actual completion before animation finishes', () => {
++    render(<HorizontalProgressBar value={2} max={59} label="Required progress" />);
++    expect(screen.getByRole('progressbar', { name: 'Required progress' })).toHaveAttribute('aria-valuenow', '2');
++    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuemax', '59');
++  });
++  it('empty chart avoids invalid arcs while exposing its real summary', () => {
++    const { container } = render(<SoftDonutChart total={0} segments={[]} centerValue="0%" ariaSummary="No required resources" />);
++    expect(screen.getByRole('img', { name: 'No required resources' })).toBeInTheDocument();
++    expect(container.querySelectorAll('[data-motion-arc]')).toHaveLength(0);
++  });
++  it('accordion removes closed controls from accessibility immediately on exit', () => {
++    const { rerender } = render(<AnimatedAccordion open role="region" aria-label="Materials"><button>Open reading</button></AnimatedAccordion>);
++    expect(screen.getByRole('button', { name: 'Open reading' })).toBeInTheDocument();
++    rerender(<AnimatedAccordion open={false} role="region" aria-label="Materials"><button>Open reading</button></AnimatedAccordion>);
++    expect(screen.queryByRole('button', { name: 'Open reading' })).not.toBeInTheDocument();
++  });
++});
+--- a/frontend/package.json
++++ b/frontend/package.json
+@@ -20,6 +20,7 @@
+     "clsx": "^2.1.1",
+     "cn": "^0.5.2",
+     "lucide-react": "^1.83.0",
++    "motion": "^14.14.0",
+     "react": "^19.3.1",
+     "react-dom": "^19.3.1",
+     "react-router-dom": "^7.18.7",
+--- a/frontend/package-lock.json
++++ b/frontend/package-lock.json
+@@ -17,6 +17,7 @@
+         "clsx": "^2.1.1",
+         "cn": "^0.5.2",
+         "lucide-react": "^1.83.0",
++        "motion": "^14.14.0",
+         "react": "^19.3.1",
+         "react-dom": "^19.3.1",
+         "react-router-dom": "^7.18.7",
+@@ -3379,6 +3380,33 @@
+         "node": ">= 6"
+       }
+     },
++    "node_modules/framer-motion": {
++      "version": "14.14.0",
++      "resolved": "https://registry.npmjs.org/framer-motion/-/framer-motion-14.14.0.tgz",
++      "integrity": "sha512-fidRX0VzkZdA9OovFiBSzJtt9/jLcJpna78Z+KCqQQZIWoIpN3tOhEXAhhAw/FObUUh+o3Y18yx1F4BP0mVJ8Q==",
++      "license": "MIT",
++      "dependencies": {
++        "motion-dom": "14.14.0",
++        "motion-utils": "14.7.0",
++        "tslib": "^2.4.0"
++      },
++      "peerDependencies": {
++        "react": "^18.0.0 || ^19.0.0",
++        "react-dom": "^18.0.0 || ^19.0.0",
++        "remix": "^3.1.0"
++      },
++      "peerDependenciesMeta": {
++        "react": {
++          "optional": true
++        },
++        "react-dom": {
++          "optional": true
++        },
++        "remix": {
++          "optional": true
++        }
++      }
++    },
+     "node_modules/fs-extra": {
+       "version": "11.4.1",
+       "resolved": "https://registry.npmjs.org/fs-extra/-/fs-extra-11.4.1.tgz",
+@@ -4416,6 +4444,47 @@
+       "funding": {
+         "url": "https://github.com/sponsors/ljharb"
+       }
++    },
++    "node_modules/motion": {
++      "version": "14.14.0",
++      "resolved": "https://registry.npmjs.org/motion/-/motion-14.14.0.tgz",
++      "integrity": "sha512-a306U6sV5VKq1abtzKiinB+UQjiY88jrsvQzWORP3WPv/DFANyoYVlPbdnmJPMEbusyPXB4GyQJVANaq/pSIYQ==",
++      "license": "MIT",
++      "dependencies": {
++        "framer-motion": "14.14.0",
++        "tslib": "^2.4.0"
++      },
++      "peerDependencies": {
++        "react": "^18.0.0 || ^19.0.0",
++        "react-dom": "^18.0.0 || ^19.0.0",
++        "remix": "^3.1.0"
++      },
++      "peerDependenciesMeta": {
++        "react": {
++          "optional": true
++        },
++        "react-dom": {
++          "optional": true
++        },
++        "remix": {
++          "optional": true
++        }
++      }
++    },
++    "node_modules/motion-dom": {
++      "version": "14.14.0",
++      "resolved": "https://registry.npmjs.org/motion-dom/-/motion-dom-14.14.0.tgz",
++      "integrity": "sha512-IAxcKhYkuQA2W0Tlx1AvVgImfqEoF3/t3IovbPQJlYkefmGsmrXjn967lMII5VmFmLpQEab4+ZkHo/ijJ4Esig==",
++      "license": "MIT",
++      "dependencies": {
++        "motion-utils": "14.7.0"
++      }
++    },
++    "node_modules/motion-utils": {
++      "version": "14.7.0",
++      "resolved": "https://registry.npmjs.org/motion-utils/-/motion-utils-14.7.0.tgz",
++      "integrity": "sha512-woO0/Nb7ys75f94fjvQi/6leiHGvZUYkeHUPEZ3vxsV+9OpEVhkxp01x8MlRwX0zt31EqgXsKDAoBoJLC148Tw==",
++      "license": "MIT"
+     },
+     "node_modules/ms": {
+       "version": "2.1.3",

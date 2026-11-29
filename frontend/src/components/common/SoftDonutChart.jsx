@@ -1,3 +1,6 @@
+import { useRef } from "react";
+import { AnimatedNumber } from "@/components/motion/MotionSystem";
+import { useNumericTween } from "@/components/motion/hooks";
 import { cn } from "@/lib/utils";
 
 /**
@@ -20,10 +23,12 @@ export function SoftDonutChart({
   const circumference = 2 * Math.PI * radius;
   const center = size / 2;
 
+  const arcRefs = useRef([]);
+  const centerRef = useRef(null);
   const computedSegments = [];
   let runningFraction = 0;
   for (const seg of segments) {
-    const val = Math.max(0, seg.value || 0);
+    const val = Math.max(0, Number.isFinite(seg.value) ? seg.value : 0);
     const fraction = total > 0 ? Math.min(1, val / total) : 0;
     computedSegments.push({
       ...seg,
@@ -34,6 +39,21 @@ export function SoftDonutChart({
     });
     runningFraction += fraction;
   }
+
+  const parsedCenter = /^(-?\d+(?:\.\d+)?)(.*)$/.exec(String(centerValue));
+  const centerNumber = parsedCenter ? Number(parsedCenter[1]) : 0;
+  const suffix = parsedCenter?.[2] || '';
+  const decimals = parsedCenter?.[1].split('.')[1]?.length || 0;
+  useNumericTween([...computedSegments.map(s => s.fraction), centerNumber], values => {
+    let offset = 0;
+    computedSegments.forEach((seg, index) => {
+      const circle = arcRefs.current[index];
+      const fraction = values[index] || 0;
+      if (circle) { circle.setAttribute('stroke-dasharray', `${fraction * circumference} ${circumference}`); circle.setAttribute('stroke-dashoffset', `${-offset * circumference}`); }
+      offset += fraction;
+    });
+    if (centerRef.current && parsedCenter) centerRef.current.textContent = values.at(-1).toFixed(decimals) + suffix;
+  });
 
   return (
     <div
@@ -63,10 +83,10 @@ export function SoftDonutChart({
             strokeWidth={strokeWidth}
           />
           {total > 0 &&
-            computedSegments.map((seg) =>
-              seg.val > 0 ? (
+            computedSegments.map((seg, index) => (
                 <circle
                   key={seg.label}
+                  ref={el => { arcRefs.current[index] = el; }}
                   cx={center}
                   cy={center}
                   r={radius}
@@ -76,9 +96,9 @@ export function SoftDonutChart({
                   strokeDasharray={`${seg.dashLength} ${circumference}`}
                   strokeDashoffset={-(seg.offsetFraction * circumference)}
                   strokeLinecap="butt"
-                  className="transition-[stroke-dasharray,stroke-dashoffset] duration-180 ease-out"
+                  data-motion-arc={seg.label}
                 />
-              ) : null
+              )
             )}
         </svg>
 
@@ -89,7 +109,7 @@ export function SoftDonutChart({
               size <= 80 ? "text-[14px]" : "text-[20px]"
             )}
           >
-            {centerValue}
+            <span role="img" aria-label={String(centerValue)}><span aria-hidden="true" ref={centerRef}>{centerValue}</span></span>
           </span>
           {centerLabel && (
             <span className="mt-1 text-[11px] font-medium leading-tight text-[var(--muted)]">
@@ -112,7 +132,7 @@ export function SoftDonutChart({
                 <span className="truncate">{seg.label}</span>
               </span>
               <span className="shrink-0 font-semibold text-[var(--ink)] tabular-nums">
-                {seg.val}
+                <AnimatedNumber value={seg.val} duration={1} />
               </span>
             </li>
           ))}

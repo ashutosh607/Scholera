@@ -1,3 +1,4 @@
+import { AnimatedNumber } from "@/components/motion/MotionSystem";
 import { useMemo, useState } from "react";
 import {
   AlertCircle,
@@ -254,39 +255,39 @@ export function ProfessorClarificationsView({
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-[28px] font-semibold tracking-tight text-[var(--ink)]">
+        <h1 className="text-[30px] sm:text-[32px] font-semibold leading-tight tracking-[-0.02em] text-[var(--ink)]">
           Clarifications
         </h1>
-        <p className="mt-1 text-sm text-[var(--muted)]">
+        <p className="mt-1 text-[14.5px] text-[var(--body)]">
           Review student questions, respond individually or publish shared course explanations, and connect updates to Freshness Layer or Revision Delta.
         </p>
       </div>
 
-      {/* Compact status counts */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5">
-          <div className="text-[12px] font-medium text-[var(--muted)]">Awaiting response</div>
-          <div className="mt-0.5 text-[20px] font-semibold text-[var(--ink)] tabular-nums">
-            {counts.professorSummary.awaiting}
-          </div>
+      {/* Compact softly coloured status summaries */}
+      <div className="flex flex-wrap items-center gap-2.5">
+        <div className="inline-flex items-center gap-2.5 rounded-[var(--radius-md)] border border-[var(--correction-border)] bg-[var(--correction-bg)] px-3.5 py-2">
+          <span className="text-[12.5px] font-medium text-[var(--correction)]">Awaiting response</span>
+          <span className="text-[16px] font-bold text-[var(--correction)] tabular-nums">
+            <AnimatedNumber value={counts.professorSummary.awaiting} />
+          </span>
         </div>
-        <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5">
-          <div className="text-[12px] font-medium text-[var(--muted)]">Follow-up needed</div>
-          <div className="mt-0.5 text-[20px] font-semibold text-[var(--correction)] tabular-nums">
-            {counts.professorSummary.followupNeeded}
-          </div>
+        <div className="inline-flex items-center gap-2.5 rounded-[var(--radius-md)] border border-[var(--correction-border)] bg-[var(--correction-bg)] px-3.5 py-2">
+          <span className="text-[12.5px] font-medium text-[var(--correction)]">Follow-up needed</span>
+          <span className="text-[16px] font-bold text-[var(--correction)] tabular-nums">
+            <AnimatedNumber value={counts.professorSummary.followupNeeded} />
+          </span>
         </div>
-        <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5">
-          <div className="text-[12px] font-medium text-[var(--muted)]">Answered</div>
-          <div className="mt-0.5 text-[20px] font-semibold text-[var(--ink)] tabular-nums">
-            {counts.professorSummary.answered}
-          </div>
+        <div className="inline-flex items-center gap-2.5 rounded-[var(--radius-md)] border border-[var(--powder)] bg-[var(--soft-blue)] px-3.5 py-2">
+          <span className="text-[12.5px] font-medium text-[var(--accent)]">Answered</span>
+          <span className="text-[16px] font-bold text-[var(--accent)] tabular-nums">
+            <AnimatedNumber value={counts.professorSummary.answered} />
+          </span>
         </div>
-        <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5">
-          <div className="text-[12px] font-medium text-[var(--muted)]">Student resolved</div>
-          <div className="mt-0.5 text-[20px] font-semibold text-[var(--success)] tabular-nums">
-            {counts.professorSummary.resolved}
-          </div>
+        <div className="inline-flex items-center gap-2.5 rounded-[var(--radius-md)] border border-[var(--success)]/25 bg-[var(--success-bg)] px-3.5 py-2">
+          <span className="text-[12.5px] font-medium text-[var(--success)]">Student resolved</span>
+          <span className="text-[16px] font-bold text-[var(--success)] tabular-nums">
+            <AnimatedNumber value={counts.professorSummary.resolved} />
+          </span>
         </div>
       </div>
 
@@ -592,7 +593,7 @@ export function ProfessorClarificationsView({
                         const isProf = msg.authorRole === "professor";
                         return (
                           <div
-                            key={msg.id}
+                            key={msg.id} data-motion-message=""
                             className={`rounded-[var(--radius-sm)] border p-3.5 space-y-1.5 ${
                               isProf
                                 ? "border-[var(--primary)]/25 bg-[var(--selected)]/60"

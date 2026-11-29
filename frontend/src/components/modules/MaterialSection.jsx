@@ -1,3 +1,4 @@
+import { AnimatedAccordion } from "@/components/motion/MotionSystem";
 import { useId, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { FileTile } from "@/components/common/FileTile";
@@ -25,9 +26,9 @@ export function MaterialSection({ group, children }) {
           <ChevronDown aria-hidden="true" className={`h-4 w-4 shrink-0 ${open ? "rotate-180" : ""}`} />
         </button>
       </h4>
-      <div id={`${id}-files`} role="region" aria-labelledby={`${id}-trigger`} hidden={!open} className="material-section-files">
+      <AnimatedAccordion open={open} id={`${id}-files`} role="region" aria-labelledby={`${id}-trigger`} className="material-section-files">
         {children}
-      </div>
+      </AnimatedAccordion>
     </section>
   );
 }

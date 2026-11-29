@@ -9,8 +9,10 @@ const buttonVariants = cva(
       variant: {
         default:
           "border-transparent bg-[var(--primary)] text-[var(--on-primary)] hover:bg-[var(--primary-hover)] active:translate-y-px",
+        accent:
+          "border-transparent bg-[var(--accent)] text-[var(--on-primary)] hover:bg-[var(--accent-hover)] active:translate-y-px",
         success:
-          "border-transparent bg-[var(--success)] text-[var(--on-primary)] hover:bg-[#1e523a] active:translate-y-px",
+          "border-transparent bg-[var(--success)] text-[var(--on-primary)] hover:bg-[#1E6B54] active:translate-y-px",
         outline:
           "border-[var(--border-control)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-muted)]",
         secondary:

@@ -1,20 +1,24 @@
-import { useMemo } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useDialogFocus } from "@/components/common/useDialogFocus";
+import { ContentTransition, AnimatedNumber, NavigationSurface } from "@/components/motion/MotionSystem";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
   AlertTriangle,
   BookOpen,
   Bookmark,
-  ChevronDown,
   Clock,
   Eye,
   FileEdit,
   GraduationCap,
   HelpCircle,
   Megaphone,
+  Menu,
   RotateCcw,
   Info,
   X,
 } from "lucide-react";
+import { CourseSwitcher } from "@/components/layout/CourseSwitcher";
 import { useCourseFlow } from "@/store/useCourseFlow";
 import { getClarificationNavCounts } from "@/utils/learningRepair";
 import { cn } from "@/lib/utils";
@@ -35,6 +39,19 @@ export function AppShell({ children }) {
   const navigate = useNavigate();
   const location = useLocation();
   const isStudent = state.role === "student";
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const mobilePanelRef = useRef(null);
+  const reduced = useReducedMotion();
+  useDialogFocus(mobileNavOpen, mobilePanelRef, () => setMobileNavOpen(false));
+
+  useEffect(() => {
+    if (!mobileNavOpen) return;
+    const onKey = (e) => {
+      if (e.key === "Escape") setMobileNavOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [mobileNavOpen]);
 
   const unreadCount = useMemo(() => {
     return state.announcements.filter(
@@ -87,8 +104,6 @@ export function AppShell({ children }) {
     }
   };
 
-  const semesterShort = (activeCourse?.semester || "Semester IV").split("·")[0].trim();
-
   return (
     <div className="min-h-dvh bg-[var(--canvas)] text-[var(--ink)]">
       <a href="#main-content" className="skip-link">
@@ -96,47 +111,48 @@ export function AppShell({ children }) {
       </a>
 
       {/* Mobile Top Header */}
-      <header className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--sidebar)] px-3.5 py-2.5 lg:hidden">
+      <header className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--sidebar)] px-3.5 py-2 lg:hidden">
         <div className="flex min-w-0 flex-1 items-center gap-2">
-          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] bg-[var(--primary)] text-[var(--on-primary)]">
+          <button
+            type="button"
+            onClick={() => setMobileNavOpen(true)}
+            aria-label="Open navigation menu"
+            aria-expanded={mobileNavOpen}
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-sm)] text-[var(--ink)] hover:bg-white/60 cursor-pointer"
+          >
+            <Menu className="h-5 w-5" aria-hidden="true" />
+          </button>
+          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-sm)] bg-[var(--primary)] text-[var(--on-primary)]">
             <GraduationCap className="h-4 w-4" aria-hidden="true" />
           </span>
           <div className="min-w-0 flex-1">
-            <span className="block text-[15px] font-semibold leading-none text-[var(--ink)]">
+            <span className="block text-[14.5px] font-semibold leading-none text-[var(--ink)]">
               Scholera
             </span>
-            <label htmlFor="mobile-course-select" className="sr-only">
-              Select course
-            </label>
-            <select
-              id="mobile-course-select"
-              value={activeCourse?.id || ""}
-              onChange={(e) => setActiveCourseId(e.target.value)}
-              className="mt-0.5 w-full max-w-full truncate bg-transparent text-[13px] font-medium text-[var(--ink)] focus:outline-none"
-            >
-              {state.courses.map((c) => (
-                <option key={c.id} value={c.id} className="bg-[var(--surface)] text-[var(--ink)]">
-                  {c.code} · {c.title}
-                </option>
-              ))}
-            </select>
+            <CourseSwitcher
+              courses={state.courses}
+              activeCourse={activeCourse}
+              onSelectCourse={setActiveCourseId}
+              variant="compact"
+              label="Select course"
+            />
           </div>
         </div>
 
         <div
           role="group"
           aria-label="Demo role switch"
-          className="inline-flex rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface)] p-0.5 text-[13px]"
+          className="inline-flex rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] p-0.5 text-[13px]"
         >
           <button
             type="button"
             onClick={() => setRole("student")}
             aria-pressed={isStudent}
             className={cn(
-              "min-h-11 rounded-[3px] px-2.5 font-medium cursor-pointer transition-colors duration-120",
+              "min-h-9 rounded-[6px] px-2.5 font-medium cursor-pointer transition-colors duration-150",
               isStudent
                 ? "bg-[var(--primary)] text-[var(--on-primary)]"
-                : "text-[var(--ink)]"
+                : "text-[var(--body)]"
             )}
           >
             Student
@@ -146,10 +162,10 @@ export function AppShell({ children }) {
             onClick={() => setRole("professor")}
             aria-pressed={!isStudent}
             className={cn(
-              "min-h-11 rounded-[3px] px-2.5 font-medium cursor-pointer transition-colors duration-120",
+              "min-h-9 rounded-[6px] px-2.5 font-medium cursor-pointer transition-colors duration-150",
               !isStudent
                 ? "bg-[var(--primary)] text-[var(--on-primary)]"
-                : "text-[var(--ink)]"
+                : "text-[var(--body)]"
             )}
           >
             Prof
@@ -157,20 +173,248 @@ export function AppShell({ children }) {
         </div>
       </header>
 
+      {/* Mobile / Tablet Slide-over Navigation Drawer */}
+      <AnimatePresence>
+      {mobileNavOpen && (
+        <NavigationSurface
+          className="fixed inset-0 z-50 flex lg:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Course navigation drawer"
+        >
+          <div
+            className="fixed inset-0 bg-[#243247]/30 backdrop-blur-[1px]"
+            onClick={() => setMobileNavOpen(false)}
+          />
+          <aside ref={mobilePanelRef} tabIndex={-1} className="relative z-10 flex w-[272px] max-w-[85vw] flex-col justify-between border-r border-[var(--border)] bg-[var(--sidebar)] overflow-y-auto">
+            <div className="p-4">
+              <div className="flex items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
+                <div className="flex items-center gap-2.5">
+                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-[var(--radius-sm)] bg-[var(--primary)] text-[var(--on-primary)]">
+                    <GraduationCap className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <div className="text-[14.5px] font-semibold leading-tight text-[var(--ink)]">
+                      Scholera
+                    </div>
+                    <div className="text-[12px] font-medium text-[var(--muted)]">
+                      CourseFlow
+                    </div>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setMobileNavOpen(false)}
+                  aria-label="Close navigation menu"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-[var(--radius-sm)] text-[var(--muted)] hover:bg-white/60 hover:text-[var(--ink)] cursor-pointer"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+
+              <div className="mt-4 space-y-5">
+                <div>
+                  <div className="px-2.5 text-[11.5px] font-semibold uppercase tracking-[0.05em] text-[var(--muted)]">
+                    Course
+                  </div>
+                  <div className="mt-1.5 space-y-0.5">
+                    <NavLink
+                      to="/modules"
+                      onClick={() => {
+                        if (["saved", "recent", "drafts"].includes(moduleFilterPreset)) {
+                          setModuleFilterPreset("byModule");
+                        }
+                        setMobileNavOpen(false);
+                      }}
+                      className={({ isActive }) =>
+                        cn(
+                          "relative flex min-h-10 items-center gap-2.5 rounded-[var(--radius-sm)] px-3 py-2 text-[14px] font-medium",
+                          isActive && !["saved", "recent", "drafts"].includes(moduleFilterPreset)
+                            ? "bg-[var(--soft-blue)] text-[var(--accent)] font-semibold"
+                            : "text-[var(--sidebar-text)] hover:bg-white/60"
+                        )
+                      }
+                    >
+                      <BookOpen className="h-[17px] w-[17px]" strokeWidth={1.75} aria-hidden="true" />
+                      <span>Modules</span>
+                    </NavLink>
+                    <NavLink
+                      to="/announcements"
+                      onClick={() => setMobileNavOpen(false)}
+                      className={({ isActive }) =>
+                        cn(
+                          "relative flex min-h-10 items-center justify-between rounded-[var(--radius-sm)] px-3 py-2 text-[14px] font-medium",
+                          isActive
+                            ? "bg-[var(--soft-blue)] text-[var(--accent)] font-semibold"
+                            : "text-[var(--sidebar-text)] hover:bg-white/60"
+                        )
+                      }
+                    >
+                      <span className="flex items-center gap-2.5">
+                        <Megaphone className="h-[17px] w-[17px]" strokeWidth={1.75} aria-hidden="true" />
+                        <span>Announcements</span>
+                      </span>
+                      {isStudent && unreadCount > 0 && (
+                        <span className="rounded-full bg-[var(--soft-blue)] px-1.5 py-0.5 text-[11.5px] font-semibold tabular-nums text-[var(--accent)]">
+                          <AnimatedNumber value={unreadCount} initialAnimation={false} />
+                        </span>
+                      )}
+                    </NavLink>
+                    <NavLink
+                      to="/clarifications"
+                      onClick={() => setMobileNavOpen(false)}
+                      className={({ isActive }) =>
+                        cn(
+                          "relative flex min-h-10 items-center justify-between rounded-[var(--radius-sm)] px-3 py-2 text-[14px] font-medium",
+                          isActive
+                            ? "bg-[var(--soft-blue)] text-[var(--accent)] font-semibold"
+                            : "text-[var(--sidebar-text)] hover:bg-white/60"
+                        )
+                      }
+                    >
+                      <span className="flex items-center gap-2.5">
+                        <HelpCircle className="h-[17px] w-[17px]" strokeWidth={1.75} aria-hidden="true" />
+                        <span>Clarifications</span>
+                      </span>
+                      {clarificationBadgeCount > 0 && (
+                        <span className="rounded-full bg-[var(--soft-blue)] px-1.5 py-0.5 text-[11.5px] font-semibold tabular-nums text-[var(--accent)]">
+                          <AnimatedNumber value={clarificationBadgeCount} initialAnimation={false} />
+                        </span>
+                      )}
+                    </NavLink>
+                  </div>
+                </div>
+
+                <div>
+                  <div className="px-2.5 text-[11.5px] font-semibold uppercase tracking-[0.05em] text-[var(--muted)]">
+                    {isStudent ? "Your Library" : "Publishing Tools"}
+                  </div>
+                  <div className="mt-1.5 space-y-0.5">
+                    {isStudent ? (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            handleQuickFilter("saved");
+                            setMobileNavOpen(false);
+                          }}
+                          className={cn(
+                            "flex min-h-10 w-full items-center justify-between rounded-[var(--radius-sm)] px-3 py-2 text-[14px] font-medium cursor-pointer",
+                            location.pathname === "/modules" && moduleFilterPreset === "saved"
+                              ? "bg-[var(--soft-blue)] text-[var(--accent)] font-semibold"
+                              : "text-[var(--sidebar-text)] hover:bg-white/60"
+                          )}
+                        >
+                          <span className="flex items-center gap-2.5">
+                            <Bookmark className="h-[17px] w-[17px]" strokeWidth={1.75} aria-hidden="true" />
+                            <span>Saved materials</span>
+                          </span>
+                          {savedCount > 0 && (
+                            <span className="text-[12px] font-medium tabular-nums text-[var(--muted)]">
+                              <AnimatedNumber value={savedCount} initialAnimation={false} />
+                            </span>
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            handleQuickFilter("recent");
+                            setMobileNavOpen(false);
+                          }}
+                          className={cn(
+                            "flex min-h-10 w-full items-center gap-2.5 rounded-[var(--radius-sm)] px-3 py-2 text-[14px] font-medium cursor-pointer",
+                            location.pathname === "/modules" && moduleFilterPreset === "recent"
+                              ? "bg-[var(--soft-blue)] text-[var(--accent)] font-semibold"
+                              : "text-[var(--sidebar-text)] hover:bg-white/60"
+                          )}
+                        >
+                          <Clock className="h-[17px] w-[17px]" strokeWidth={1.75} aria-hidden="true" />
+                          <span>Recently opened</span>
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            handleQuickFilter("drafts");
+                            setMobileNavOpen(false);
+                          }}
+                          className={cn(
+                            "flex min-h-10 w-full items-center justify-between rounded-[var(--radius-sm)] px-3 py-2 text-[14px] font-medium cursor-pointer",
+                            location.pathname === "/modules" && moduleFilterPreset === "drafts"
+                              ? "bg-[var(--soft-blue)] text-[var(--accent)] font-semibold"
+                              : "text-[var(--sidebar-text)] hover:bg-white/60"
+                          )}
+                        >
+                          <span className="flex items-center gap-2.5">
+                            <FileEdit className="h-[17px] w-[17px]" strokeWidth={1.75} aria-hidden="true" />
+                            <span>Drafts</span>
+                          </span>
+                          {draftResourceCount > 0 && (
+                            <span className="text-[12px] font-semibold tabular-nums text-[var(--muted)]">
+                              {draftResourceCount}
+                            </span>
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setRole("student");
+                            setMobileNavOpen(false);
+                          }}
+                          className="flex min-h-10 w-full items-center gap-2.5 rounded-[var(--radius-sm)] px-3 py-2 text-[14px] font-medium text-[var(--sidebar-text)] hover:bg-white/60 cursor-pointer"
+                        >
+                          <Eye className="h-[17px] w-[17px]" strokeWidth={1.75} aria-hidden="true" />
+                          <span>Preview as student</span>
+                        </button>
+                      </>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="border-t border-[var(--border)] p-4 flex items-center justify-between text-[13px]">
+              <NavLink
+                to="/design-rationale"
+                onClick={() => setMobileNavOpen(false)}
+                className="inline-flex items-center gap-1.5 font-medium text-[var(--body)] hover:text-[var(--ink)]"
+              >
+                <Info className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Design rationale</span>
+              </NavLink>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileNavOpen(false);
+                  handleReset();
+                }}
+                className="inline-flex items-center gap-1 font-medium text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer"
+              >
+                <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                <span>Reset</span>
+              </button>
+            </div>
+          </aside>
+        </NavigationSurface>
+      )}
+      </AnimatePresence>
+
       <div className="app-frame flex w-full">
         {/* Desktop Sidebar (~225px Linear/Notion workspace rail) */}
         <aside
           aria-label="Course navigation"
           className="hidden lg:flex lg:w-[225px] course-sidebar lg:shrink-0 lg:flex-col lg:justify-between lg:border-r lg:border-[var(--border)] lg:bg-[var(--sidebar)] lg:min-h-dvh lg:sticky lg:top-0 lg:max-h-dvh lg:overflow-y-auto"
         >
-          <div className="p-3.5">
+          <div className="p-4">
             {/* Brand */}
-            <div className="flex items-center gap-2 px-1 py-0.5">
-              <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px] bg-[var(--primary)] text-[var(--on-primary)]">
+            <div className="flex items-center gap-2.5 px-1 py-0.5">
+              <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-sm)] bg-[var(--primary)] text-[var(--on-primary)]">
                 <GraduationCap className="h-4 w-4" aria-hidden="true" />
               </span>
               <div className="min-w-0">
-                <div className="text-[14px] font-semibold leading-tight tracking-tight text-[var(--ink)]">
+                <div className="text-[14.5px] font-semibold leading-tight tracking-tight text-[var(--ink)]">
                   Scholera
                 </div>
                 <div className="text-[12px] font-medium text-[var(--muted)]">
@@ -179,49 +423,23 @@ export function AppShell({ children }) {
               </div>
             </div>
 
-            {/* Course Selector Card */}
-            <div className="mt-3">
-              <div className="relative rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] px-2.5 py-2 transition-colors duration-120 hover:border-[var(--border-control)] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--focus)]">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[12px] font-semibold text-[var(--primary)]">
-                    {activeCourse?.code}
-                  </span>
-                  <ChevronDown
-                    className="h-3.5 w-3.5 shrink-0 text-[var(--muted)]"
-                    aria-hidden="true"
-                  />
-                </div>
-                <div className="mt-0.5 text-[13px] font-semibold leading-snug text-[var(--ink)]">
-                  {activeCourse?.title}
-                </div>
-                <div className="mt-0.5 text-[11.5px] text-[var(--muted)]">
-                  {semesterShort}
-                </div>
-
-                <label htmlFor="desktop-course-select" className="sr-only">
-                  Current course
-                </label>
-                <select
-                  id="desktop-course-select"
-                  value={activeCourse?.id || ""}
-                  onChange={(e) => setActiveCourseId(e.target.value)}
-                  className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-                >
-                  {state.courses.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.code} — {c.title}
-                    </option>
-                  ))}
-                </select>
-              </div>
+            {/* Course Selector */}
+            <div className="mt-3.5">
+              <CourseSwitcher
+                courses={state.courses}
+                activeCourse={activeCourse}
+                onSelectCourse={setActiveCourseId}
+                variant="sidebar"
+                label="Current course"
+              />
             </div>
 
             {/* Course Navigation */}
-            <div className="mt-4">
-              <div className="px-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)]">
+            <div className="mt-5">
+              <div className="px-2.5 text-[11.5px] font-semibold tracking-[0.04em] text-[var(--muted)]">
                 Course
               </div>
-              <nav className="mt-1 space-y-0.5" aria-label="Main sections">
+              <nav className="mt-1.5 space-y-0.5" aria-label="Main sections">
                 <NavLink
                   to="/modules"
                   onClick={() => {
@@ -235,13 +453,13 @@ export function AppShell({ children }) {
                   }}
                   className={({ isActive }) =>
                     cn(
-                      "relative flex min-h-8 items-center justify-between rounded-[6px] px-2.5 py-1.5 text-[13.5px] font-medium transition-colors duration-120",
+                      "relative flex min-h-9 items-center justify-between rounded-[var(--radius-sm)] px-3 py-1.5 text-[13.5px] font-medium transition-colors duration-150",
                       isActive &&
                         moduleFilterPreset !== "saved" &&
                         moduleFilterPreset !== "recent" &&
                         moduleFilterPreset !== "drafts"
-                        ? "border border-[var(--border)] bg-[var(--surface)] text-[var(--primary)] font-semibold"
-                        : "border border-transparent text-[var(--sidebar-text)] hover:bg-[var(--mist)]"
+                        ? "bg-[var(--soft-blue)] text-[var(--accent)] font-semibold"
+                        : "text-[var(--sidebar-text)] hover:bg-white/60 hover:text-[var(--ink)]"
                     )
                   }
                 >
@@ -251,13 +469,13 @@ export function AppShell({ children }) {
                         moduleFilterPreset !== "saved" &&
                         moduleFilterPreset !== "recent" &&
                         moduleFilterPreset !== "drafts" && (
-                          <span
+                          <motion.span layoutId="sidebar-active" transition={{ duration: reduced ? 0 : .22, ease: [.2,0,0,1] }}
                             aria-hidden="true"
-                            className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r bg-[var(--primary)]"
+                            className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r bg-[var(--accent)]"
                           />
                         )}
                       <span className="flex items-center gap-2.5">
-                        <BookOpen className="h-[17px] w-[17px]" strokeWidth={1.85} aria-hidden="true" />
+                        <BookOpen className="h-[16px] w-[16px]" strokeWidth={1.75} aria-hidden="true" />
                         <span>Modules</span>
                       </span>
                     </>
@@ -268,28 +486,28 @@ export function AppShell({ children }) {
                   to="/announcements"
                   className={({ isActive }) =>
                     cn(
-                      "relative flex min-h-10 items-center justify-between rounded-[6px] px-3 py-2 text-[14px] font-medium transition-colors duration-120",
+                      "relative flex min-h-9 items-center justify-between rounded-[var(--radius-sm)] px-3 py-1.5 text-[13.5px] font-medium transition-colors duration-150",
                       isActive
-                        ? "bg-[var(--surface)] text-[var(--primary)] font-semibold"
-                        : "text-[var(--sidebar-text)] hover:bg-[var(--mist)]/80"
+                        ? "bg-[var(--soft-blue)] text-[var(--accent)] font-semibold"
+                        : "text-[var(--sidebar-text)] hover:bg-white/60 hover:text-[var(--ink)]"
                     )
                   }
                 >
                   {({ isActive }) => (
                     <>
                       {isActive && (
-                        <span
+                        <motion.span layoutId="sidebar-active" transition={{ duration: reduced ? 0 : .22, ease: [.2,0,0,1] }}
                           aria-hidden="true"
-                          className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r bg-[var(--primary)]"
+                          className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r bg-[var(--accent)]"
                         />
                       )}
                       <span className="flex items-center gap-2.5">
-                        <Megaphone className="h-[17px] w-[17px]" strokeWidth={1.85} aria-hidden="true" />
+                        <Megaphone className="h-[16px] w-[16px]" strokeWidth={1.75} aria-hidden="true" />
                         <span>Announcements</span>
                       </span>
                       {isStudent && unreadCount > 0 && (
-                        <span className="rounded-full bg-[var(--border)]/80 px-2 py-0.5 text-[13px] font-semibold tabular-nums text-[var(--ink)]">
-                          {unreadCount}
+                        <span className="rounded-full bg-[var(--soft-blue)] px-1.5 py-0.5 text-[11.5px] font-semibold tabular-nums text-[var(--accent)]">
+                          <AnimatedNumber value={unreadCount} initialAnimation={false} />
                         </span>
                       )}
                     </>
@@ -300,28 +518,28 @@ export function AppShell({ children }) {
                   to="/clarifications"
                   className={({ isActive }) =>
                     cn(
-                      "relative flex min-h-10 items-center justify-between rounded-[6px] px-3 py-2 text-[14px] font-medium transition-colors duration-120",
+                      "relative flex min-h-9 items-center justify-between rounded-[var(--radius-sm)] px-3 py-1.5 text-[13.5px] font-medium transition-colors duration-150",
                       isActive
-                        ? "bg-[var(--surface)] text-[var(--primary)] font-semibold"
-                        : "text-[var(--sidebar-text)] hover:bg-[var(--mist)]/80"
+                        ? "bg-[var(--soft-blue)] text-[var(--accent)] font-semibold"
+                        : "text-[var(--sidebar-text)] hover:bg-white/60 hover:text-[var(--ink)]"
                     )
                   }
                 >
                   {({ isActive }) => (
                     <>
                       {isActive && (
-                        <span
+                        <motion.span layoutId="sidebar-active" transition={{ duration: reduced ? 0 : .22, ease: [.2,0,0,1] }}
                           aria-hidden="true"
-                          className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r bg-[var(--primary)]"
+                          className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r bg-[var(--accent)]"
                         />
                       )}
                       <span className="flex items-center gap-2.5">
-                        <HelpCircle className="h-[17px] w-[17px]" strokeWidth={1.85} aria-hidden="true" />
+                        <HelpCircle className="h-[16px] w-[16px]" strokeWidth={1.75} aria-hidden="true" />
                         <span>Clarifications</span>
                       </span>
                       {clarificationBadgeCount > 0 && (
-                        <span className="rounded-full bg-[var(--border)]/80 px-2 py-0.5 text-[13px] font-semibold tabular-nums text-[var(--ink)]">
-                          {clarificationBadgeCount}
+                        <span className="rounded-full bg-[var(--soft-blue)] px-1.5 py-0.5 text-[11.5px] font-semibold tabular-nums text-[var(--accent)]">
+                          <AnimatedNumber value={clarificationBadgeCount} initialAnimation={false} />
                         </span>
                       )}
                     </>
@@ -332,29 +550,35 @@ export function AppShell({ children }) {
 
             {/* Role-specific Quick Links */}
             <div className="mt-6">
-              <div className="px-2 text-[13px] font-semibold uppercase tracking-wider text-[var(--ink)]">
-                {isStudent ? "Your library" : "Publishing tools"}
+              <div className="px-2.5 text-[11.5px] font-semibold tracking-[0.04em] text-[var(--muted)]">
+                {isStudent ? "Your Library" : "Publishing Tools"}
               </div>
-              <div className="mt-1.5 space-y-1">
+              <div className="mt-1.5 space-y-0.5">
                 {isStudent ? (
                   <>
                     <button
                       type="button"
                       onClick={() => handleQuickFilter("saved")}
                       className={cn(
-                        "flex min-h-10 w-full items-center justify-between rounded-[6px] px-3 py-2 text-[14px] font-medium transition-colors duration-120 cursor-pointer",
+                        "relative flex min-h-9 w-full items-center justify-between rounded-[var(--radius-sm)] px-3 py-1.5 text-[13.5px] font-medium transition-colors duration-150 cursor-pointer",
                         location.pathname === "/modules" && moduleFilterPreset === "saved"
-                          ? "bg-[var(--surface)] text-[var(--primary)] font-semibold"
-                          : "text-[var(--sidebar-text)] hover:bg-[var(--mist)]/80"
+                          ? "bg-[var(--soft-blue)] text-[var(--accent)] font-semibold"
+                          : "text-[var(--sidebar-text)] hover:bg-white/60 hover:text-[var(--ink)]"
                       )}
                     >
+                      {location.pathname === "/modules" && moduleFilterPreset === "saved" && (
+                        <motion.span layoutId="sidebar-active" transition={{ duration: reduced ? 0 : .22, ease: [.2,0,0,1] }}
+                          aria-hidden="true"
+                          className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r bg-[var(--accent)]"
+                        />
+                      )}
                       <span className="flex items-center gap-2.5">
-                        <Bookmark className="h-[17px] w-[17px]" strokeWidth={1.85} aria-hidden="true" />
+                        <Bookmark className="h-[16px] w-[16px]" strokeWidth={1.75} aria-hidden="true" />
                         <span>Saved materials</span>
                       </span>
                       {savedCount > 0 && (
-                        <span className="text-[13px] tabular-nums text-[var(--ink)]">
-                          {savedCount}
+                        <span className="text-[12px] font-medium tabular-nums text-[var(--muted)]">
+                          <AnimatedNumber value={savedCount} initialAnimation={false} />
                         </span>
                       )}
                     </button>
@@ -362,14 +586,20 @@ export function AppShell({ children }) {
                       type="button"
                       onClick={() => handleQuickFilter("recent")}
                       className={cn(
-                        "flex min-h-10 w-full items-center justify-between rounded-[6px] px-3 py-2 text-[14px] font-medium transition-colors duration-120 cursor-pointer",
+                        "relative flex min-h-9 w-full items-center justify-between rounded-[var(--radius-sm)] px-3 py-1.5 text-[13.5px] font-medium transition-colors duration-150 cursor-pointer",
                         location.pathname === "/modules" && moduleFilterPreset === "recent"
-                          ? "bg-[var(--surface)] text-[var(--primary)] font-semibold"
-                          : "text-[var(--sidebar-text)] hover:bg-[var(--mist)]/80"
+                          ? "bg-[var(--soft-blue)] text-[var(--accent)] font-semibold"
+                          : "text-[var(--sidebar-text)] hover:bg-white/60 hover:text-[var(--ink)]"
                       )}
                     >
+                      {location.pathname === "/modules" && moduleFilterPreset === "recent" && (
+                        <motion.span layoutId="sidebar-active" transition={{ duration: reduced ? 0 : .22, ease: [.2,0,0,1] }}
+                          aria-hidden="true"
+                          className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r bg-[var(--accent)]"
+                        />
+                      )}
                       <span className="flex items-center gap-2.5">
-                        <Clock className="h-[17px] w-[17px]" strokeWidth={1.85} aria-hidden="true" />
+                        <Clock className="h-[16px] w-[16px]" strokeWidth={1.75} aria-hidden="true" />
                         <span>Recently opened</span>
                       </span>
                     </button>
@@ -380,18 +610,24 @@ export function AppShell({ children }) {
                       type="button"
                       onClick={() => handleQuickFilter("drafts")}
                       className={cn(
-                        "flex min-h-10 w-full items-center justify-between rounded-[6px] px-3 py-2 text-[14px] font-medium transition-colors duration-120 cursor-pointer",
+                        "relative flex min-h-9 w-full items-center justify-between rounded-[var(--radius-sm)] px-3 py-1.5 text-[13.5px] font-medium transition-colors duration-150 cursor-pointer",
                         location.pathname === "/modules" && moduleFilterPreset === "drafts"
-                          ? "bg-[var(--surface)] text-[var(--primary)] font-semibold"
-                          : "text-[var(--sidebar-text)] hover:bg-[var(--mist)]/80"
+                          ? "bg-[var(--soft-blue)] text-[var(--accent)] font-semibold"
+                          : "text-[var(--sidebar-text)] hover:bg-white/60 hover:text-[var(--ink)]"
                       )}
                     >
+                      {location.pathname === "/modules" && moduleFilterPreset === "drafts" && (
+                        <motion.span layoutId="sidebar-active" transition={{ duration: reduced ? 0 : .22, ease: [.2,0,0,1] }}
+                          aria-hidden="true"
+                          className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r bg-[var(--accent)]"
+                        />
+                      )}
                       <span className="flex items-center gap-2.5">
-                        <FileEdit className="h-[17px] w-[17px]" strokeWidth={1.85} aria-hidden="true" />
+                        <FileEdit className="h-[16px] w-[16px]" strokeWidth={1.75} aria-hidden="true" />
                         <span>Drafts</span>
                       </span>
                       {draftResourceCount > 0 && (
-                        <span className="rounded-full bg-[var(--surface)] border border-[var(--border)] px-2 py-0.5 text-[13px] font-semibold tabular-nums text-[var(--ink)]">
+                        <span className="rounded-full bg-[var(--surface)] border border-[var(--border)] px-1.5 py-0.5 text-[11.5px] font-semibold tabular-nums text-[var(--ink)]">
                           {draftResourceCount}
                         </span>
                       )}
@@ -399,9 +635,9 @@ export function AppShell({ children }) {
                     <button
                       type="button"
                       onClick={() => setRole("student")}
-                      className="flex min-h-10 w-full items-center gap-2.5 rounded-[6px] px-3 py-2 text-[14px] font-medium text-[var(--sidebar-text)] hover:bg-[var(--mist)]/80 cursor-pointer transition-colors duration-120"
+                      className="flex min-h-9 w-full items-center gap-2.5 rounded-[var(--radius-sm)] px-3 py-1.5 text-[13.5px] font-medium text-[var(--sidebar-text)] hover:bg-white/60 hover:text-[var(--ink)] cursor-pointer transition-colors duration-150"
                     >
-                      <Eye className="h-[17px] w-[17px]" strokeWidth={1.85} aria-hidden="true" />
+                      <Eye className="h-[16px] w-[16px]" strokeWidth={1.75} aria-hidden="true" />
                       <span>Preview as student</span>
                     </button>
                   </>
@@ -411,11 +647,11 @@ export function AppShell({ children }) {
           </div>
 
           {/* Sidebar Footer: Avatar + Demo Role Switch + Design Rationale */}
-          <div className="border-t border-[var(--border)] p-3 space-y-2.5">
+          <div className="border-t border-[var(--border)] p-3.5 space-y-2.5">
             <div className="flex items-center gap-2">
               <span
                 aria-hidden="true"
-                className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--surface)] text-[12px] font-semibold text-[var(--primary)] border border-[var(--border)]"
+                className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--surface)] text-[11.5px] font-semibold text-[var(--primary)] border border-[var(--border)]"
               >
                 {isStudent ? "AS" : "PS"}
               </span>
@@ -437,10 +673,10 @@ export function AppShell({ children }) {
                 onClick={() => setRole("student")}
                 aria-pressed={isStudent}
                 className={cn(
-                  "min-h-8 rounded-[4px] font-medium transition-colors duration-120 cursor-pointer",
+                  "min-h-8 rounded-[6px] font-medium transition-colors duration-150 cursor-pointer",
                   isStudent
                     ? "bg-[var(--primary)] text-[var(--on-primary)]"
-                    : "text-[var(--ink)] hover:bg-[var(--surface-muted)]"
+                    : "text-[var(--body)] hover:bg-[var(--surface-muted)]"
                 )}
               >
                 Student
@@ -450,23 +686,23 @@ export function AppShell({ children }) {
                 onClick={() => setRole("professor")}
                 aria-pressed={!isStudent}
                 className={cn(
-                  "min-h-8 rounded-[4px] font-medium transition-colors duration-120 cursor-pointer",
+                  "min-h-8 rounded-[6px] font-medium transition-colors duration-150 cursor-pointer",
                   !isStudent
                     ? "bg-[var(--primary)] text-[var(--on-primary)]"
-                    : "text-[var(--ink)] hover:bg-[var(--surface-muted)]"
+                    : "text-[var(--body)] hover:bg-[var(--surface-muted)]"
                 )}
               >
                 Professor
               </button>
             </div>
 
-            <div className="flex items-center justify-between pt-1 text-[13px]">
+            <div className="flex items-center justify-between pt-0.5 text-[12.5px]">
               <NavLink
                 to="/design-rationale"
                 className={({ isActive }) =>
                   cn(
                     "inline-flex items-center gap-1 font-medium hover:underline",
-                    isActive ? "text-[var(--primary)]" : "text-[var(--ink)]"
+                    isActive ? "text-[var(--accent)]" : "text-[var(--body)]"
                   )
                 }
               >
@@ -477,7 +713,7 @@ export function AppShell({ children }) {
                 type="button"
                 onClick={handleReset}
                 title="Reset demo data to initial seeded state"
-                className="inline-flex items-center gap-1 text-[var(--ink)] hover:text-[var(--ink)] cursor-pointer"
+                className="inline-flex items-center gap-1 text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer"
               >
                 <RotateCcw className="h-3 w-3" aria-hidden="true" />
                 <span>Reset</span>
@@ -489,7 +725,7 @@ export function AppShell({ children }) {
         {/* Main Content */}
         <main
           id="main-content"
-          className="workspace min-w-0 flex-1 bg-[var(--surface)] px-4 py-5 pb-24 sm:px-6 lg:px-8 lg:py-7 lg:pb-10"
+          className="workspace min-w-0 flex-1 bg-[var(--canvas)] px-4 py-5 pb-24 sm:px-6 sm:py-6 lg:px-8 lg:py-8 lg:pb-12"
         >
           <div className="mx-auto max-w-[1500px]">
             {storageWarning && (
@@ -511,7 +747,7 @@ export function AppShell({ children }) {
                 </button>
               </div>
             )}
-            {children}
+            <ContentTransition identity={`${location.pathname}:${state.role}:${activeCourse?.id}`}>{children}</ContentTransition>
           </div>
         </main>
       </div>
@@ -530,12 +766,12 @@ export function AppShell({ children }) {
           }}
           className={({ isActive }) =>
             cn(
-              "flex min-h-14 flex-col items-center justify-center gap-0.5 text-[13px] font-medium",
+              "flex min-h-14 flex-col items-center justify-center gap-0.5 text-[12px] font-medium",
               isActive &&
                 moduleFilterPreset !== "saved" &&
                 moduleFilterPreset !== "drafts"
-                ? "text-[var(--primary)]"
-                : "text-[var(--ink)]"
+                ? "text-[var(--accent)] font-semibold"
+                : "text-[var(--body)]"
             )
           }
         >
@@ -547,8 +783,8 @@ export function AppShell({ children }) {
           to="/announcements"
           className={({ isActive }) =>
             cn(
-              "relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-[13px] font-medium",
-              isActive ? "text-[var(--primary)]" : "text-[var(--ink)]"
+              "relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-[12px] font-medium",
+              isActive ? "text-[var(--accent)] font-semibold" : "text-[var(--body)]"
             )
           }
         >
@@ -556,8 +792,8 @@ export function AppShell({ children }) {
           <span className="inline-flex items-center gap-1">
             <span>Updates</span>
             {isStudent && unreadCount > 0 && (
-              <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--primary)] px-1 text-[11px] font-semibold leading-none text-[var(--on-primary)] tabular-nums">
-                {unreadCount}
+              <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--accent)] px-1 text-[10.5px] font-semibold leading-none text-[var(--on-primary)] tabular-nums">
+                <AnimatedNumber value={unreadCount} initialAnimation={false} />
               </span>
             )}
           </span>
@@ -569,7 +805,7 @@ export function AppShell({ children }) {
           className={({ isActive }) =>
             cn(
               "relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-[12px] font-medium",
-              isActive ? "text-[var(--primary)]" : "text-[var(--ink)]"
+              isActive ? "text-[var(--accent)] font-semibold" : "text-[var(--body)]"
             )
           }
         >
@@ -577,8 +813,8 @@ export function AppShell({ children }) {
           <span className="inline-flex items-center gap-1">
             <span>Clarify</span>
             {clarificationBadgeCount > 0 && (
-              <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--primary)] px-1 text-[11px] font-semibold leading-none text-[var(--on-primary)] tabular-nums">
-                {clarificationBadgeCount}
+              <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--accent)] px-1 text-[10.5px] font-semibold leading-none text-[var(--on-primary)] tabular-nums">
+                <AnimatedNumber value={clarificationBadgeCount} initialAnimation={false} />
               </span>
             )}
           </span>
@@ -589,10 +825,10 @@ export function AppShell({ children }) {
             type="button"
             onClick={() => handleQuickFilter("saved")}
             className={cn(
-              "flex min-h-14 flex-col items-center justify-center gap-0.5 text-[13px] font-medium cursor-pointer",
+              "flex min-h-14 flex-col items-center justify-center gap-0.5 text-[12px] font-medium cursor-pointer",
               location.pathname === "/modules" && moduleFilterPreset === "saved"
-                ? "text-[var(--primary)]"
-                : "text-[var(--ink)]"
+                ? "text-[var(--accent)] font-semibold"
+                : "text-[var(--body)]"
             )}
           >
             <Bookmark className="h-5 w-5" aria-hidden="true" />
@@ -603,10 +839,10 @@ export function AppShell({ children }) {
             type="button"
             onClick={() => handleQuickFilter("drafts")}
             className={cn(
-              "flex min-h-14 flex-col items-center justify-center gap-0.5 text-[13px] font-medium cursor-pointer",
+              "flex min-h-14 flex-col items-center justify-center gap-0.5 text-[12px] font-medium cursor-pointer",
               location.pathname === "/modules" && moduleFilterPreset === "drafts"
-                ? "text-[var(--primary)]"
-                : "text-[var(--ink)]"
+                ? "text-[var(--accent)] font-semibold"
+                : "text-[var(--body)]"
             )}
           >
             <FileEdit className="h-5 w-5" aria-hidden="true" />

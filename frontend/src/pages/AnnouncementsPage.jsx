@@ -1,3 +1,4 @@
+import { MotionList } from "@/components/motion/MotionSystem";
 import { useMemo, useState } from "react";
 import { Plus } from "lucide-react";
 import { SearchField } from "@/components/common/SearchField";
@@ -5,6 +6,7 @@ import { Tabs } from "@/components/common/Tabs";
 import { EmptyState } from "@/components/common/EmptyState";
 import { Button } from "@/components/ui/button";
 import { AnnouncementItem } from "@/components/announcements/AnnouncementItem";
+import { AnnouncementsOverview } from "@/components/announcements/AnnouncementsOverview";
 import { AnnouncementComposerModal } from "@/components/announcements/AnnouncementComposerModal";
 import { ResourcePassport } from "@/components/resources/ResourcePassport";
 import { PrepPackDrawer } from "@/components/modules/PrepPackDrawer";
@@ -157,6 +159,20 @@ export function AnnouncementsPage() {
         },
       ];
 
+  const handleFocusAnnouncement = (annId) => {
+    setActiveTab("all");
+    setSearchQuery("");
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    setTimeout(() => {
+      document.getElementById(`announcement-${annId}`)?.scrollIntoView({
+        behavior: prefersReduced ? "auto" : "smooth",
+        block: "start",
+      });
+    }, 60);
+  };
+
   return (
     <div className="space-y-5">
       {/* Compact Header matching ModulesPage */}
@@ -212,71 +228,87 @@ export function AnnouncementsPage() {
       />
 
       {/* Tabs */}
-      <div className="space-y-1.5">
-        <Tabs
-          tabs={tabs}
-          activeTab={activeTab}
-          onChange={setActiveTab}
-          ariaLabel="Announcement filters"
-        />
-        <p className="text-[12px] text-[var(--muted)]">
-          {!isStudent
-            ? activeTab === "drafts"
-              ? "Draft announcements stay hidden from students until published."
-              : "Published posts are immediately visible to students and track simulated read/acknowledgement counts."
-            : activeTab === "unread"
-            ? "Showing announcements you have not yet marked as read."
-            : activeTab === "important"
-            ? "Showing pinned or high-priority notices from your instructor."
-            : activeTab === "corrections"
-            ? "Showing schedule or deadline corrections synced from the Freshness Layer."
-            : activeTab === "action"
-            ? "Showing posts that request your acknowledgement or include a Preparation Pack."
-            : "Showing all course announcements, sorted newest and pinned first."}
-        </p>
-      </div>
+      <Tabs
+        tabs={tabs}
+        activeTab={activeTab}
+        onChange={setActiveTab}
+        ariaLabel="Announcement filters"
+      />
 
-      {/* Feed */}
-      {filteredAnnouncements.length === 0 ? (
-        <EmptyState
-          title={
-            courseAnnouncements.length === 0
-              ? `No announcements yet in ${activeCourse?.code}`
-              : "No matching announcements"
-          }
-          description={
-            courseAnnouncements.length === 0
-              ? isStudent
-                ? "Your professor has not posted any announcements for this course yet."
-                : "Create an announcement to share updates, preparation readings, or schedule changes."
-              : "Try clearing your search or switching to the All tab."
-          }
-          action={
-            !isStudent && courseAnnouncements.length === 0 ? (
-              <Button
-                onClick={() => {
-                  setEditingDraft(null);
-                  setComposerOpen(true);
-                }}
-              >
-                <Plus className="h-4 w-4" aria-hidden="true" />
-                <span>Create first announcement</span>
-              </Button>
-            ) : searchQuery || activeTab !== "all" ? (
-              <Button
-                variant="outline"
-                onClick={() => {
-                  setSearchQuery("");
-                  setActiveTab("all");
-                }}
-              >
-                Show all announcements
-              </Button>
-            ) : null
-          }
+      {/* Two-Column Content Grid (~74% Feed / ~26% Contextual Sidebar) */}
+      <div className="announcements-grid">
+        <AnnouncementsOverview
+          role={state.role}
+          courseId={courseId}
+          announcements={courseAnnouncements}
+          readAnnouncementIds={state.readAnnouncementIds}
+          facts={state.facts}
+          factLinks={state.factLinks}
+          resources={state.resources}
+          activeTab={activeTab}
+          onSelectTab={setActiveTab}
+          onOpenResource={(res) => setPassportResource(res)}
+          onFocusAnnouncement={handleFocusAnnouncement}
         />
-      ) : (
-        <div className="overflow-hidden rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)]">
+
+        <div className="announcements-main min-w-0 space-y-4">
+          <p className="text-[12.5px] text-[var(--muted)]">
+            {!isStudent
+              ? activeTab === "drafts"
+                ? "Draft announcements stay hidden from students until published."
+                : "Published posts are immediately visible to students and track simulated read/acknowledgement counts."
+              : activeTab === "unread"
+              ? "Showing announcements you have not yet marked as read."
+              : activeTab === "important"
+              ? "Showing pinned or high-priority notices from your instructor."
+              : activeTab === "corrections"
+              ? "Showing schedule or deadline corrections synced from the Freshness Layer."
+              : activeTab === "action"
+              ? "Showing posts that request your acknowledgement or include a Preparation Pack."
+              : "Showing all course announcements, sorted newest and pinned first."}
+          </p>
+
+          {/* Feed */}
+          {filteredAnnouncements.length === 0 ? (
+            <EmptyState
+              title={
+                courseAnnouncements.length === 0
+                  ? `No announcements yet in ${activeCourse?.code}`
+                  : "No matching announcements"
+              }
+              description={
+                courseAnnouncements.length === 0
+                  ? isStudent
+                    ? "Your professor has not posted any announcements for this course yet."
+                    : "Create an announcement to share updates, preparation readings, or schedule changes."
+                  : "Try clearing your search or switching to the All tab."
+              }
+              action={
+                !isStudent && courseAnnouncements.length === 0 ? (
+                  <Button
+                    onClick={() => {
+                      setEditingDraft(null);
+                      setComposerOpen(true);
+                    }}
+                  >
+                    <Plus className="h-4 w-4" aria-hidden="true" />
+                    <span>Create first announcement</span>
+                  </Button>
+                ) : searchQuery || activeTab !== "all" ? (
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      setSearchQuery("");
+                      setActiveTab("all");
+                    }}
+                  >
+                    Show all announcements
+                  </Button>
+                ) : null
+              }
+            />
+          ) : (
+            <MotionList identity={filteredAnnouncements.map(a => a.id).join(":")} className="space-y-4">
           {filteredAnnouncements.map((ann) => {
             const allLinkedIds = ann.linkedResourceIds || [];
             const linkedResources = allLinkedIds
@@ -363,8 +395,10 @@ export function AnnouncementsPage() {
               />
             );
           })}
+            </MotionList>
+          )}
         </div>
-      )}
+      </div>
 
       {/* Shared Announcement Composer Modal */}
       <AnnouncementComposerModal

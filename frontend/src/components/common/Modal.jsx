@@ -1,9 +1,10 @@
+import { useOverlayMotion } from "@/components/motion/hooks";
 import { useId, useRef } from "react";
 import { useDialogFocus } from "./useDialogFocus";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-export function Modal({
+function ModalBody({
   open,
   onClose,
   title,
@@ -14,6 +15,8 @@ export function Modal({
   className,
 }) {
   const panelRef = useRef(null);
+  const overlayRef = useRef(null);
+  useOverlayMotion(overlayRef, "dialog");
   const titleId = useId();
   useDialogFocus(open, panelRef, onClose);
 
@@ -21,6 +24,7 @@ export function Modal({
 
   return (
     <div
+      ref={overlayRef}
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#2F3B4B]/35 p-0 sm:p-4"
       role="dialog"
       aria-modal="true"
@@ -72,3 +76,5 @@ export function Modal({
     </div>
   );
 }
+
+export function Modal(props) { return props.open ? <ModalBody {...props} /> : null; }
