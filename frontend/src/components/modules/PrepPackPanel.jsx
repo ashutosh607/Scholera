@@ -21,6 +21,7 @@ export function PrepPackPanel({
   const subDetail = headingParts[1] || "";
 
   const totalRequired = progress?.totalRequired ?? 0;
+  const optionalCount = progress?.optionalResources?.length ?? 0;
   const completedCount = progress?.completedCount ?? 0;
   const remainingMinutes = progress?.remainingMinutes ?? 0;
   const allComplete = Boolean(progress?.allRequiredComplete);
@@ -28,13 +29,13 @@ export function PrepPackPanel({
 
   return (
     <section
-      aria-label="Prepare for next class"
+      aria-label="Prepare for your next class"
       className="relative flex flex-col justify-between gap-4 rounded-[var(--radius-feature)] border border-transparent bg-[var(--mist)] px-5 py-4 sm:min-h-[148px] sm:flex-row sm:items-center sm:px-6"
       style={{ boxShadow: "var(--shadow-feature)" }}
     >
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-1.5 text-[13px] font-medium text-[var(--primary)]">
-          <span>Prepare for next class</span>
+          <span>Prepare for your next class</span>
           {prepFact && (
             <span className="tabular-nums">· {formatShortDate(prepFact.value)}</span>
           )}
@@ -48,6 +49,10 @@ export function PrepPackPanel({
           {subDetail ? `${subDetail} · ` : ""}
           {totalRequired} {totalRequired === 1 ? "reading" : "readings"} ·{" "}
           {prepPack.estimatedMinutes} min
+          {optionalCount > 0 ? ` · ${optionalCount} optional` : ""}
+        </p>
+        <p className="mt-0.5 text-[13px] text-[var(--muted)]">
+          Your professor has selected these materials to help you prepare for the upcoming lecture.
         </p>
 
         {totalRequired > 0 && (
@@ -73,7 +78,7 @@ export function PrepPackPanel({
                     {completedCount} of {totalRequired}
                   </strong>{" "}
                   required complete · {remainingMinutes} min remaining
-                  {progress?.hasMissingTimeEstimates ? " (+ unestimated)" : ""}
+                  {progress?.hasMissingTimeEstimates ? " (incomplete estimate)" : ""}
                 </span>
               )}
             </div>
@@ -91,19 +96,20 @@ export function PrepPackPanel({
         )}
 
         <div className="mt-3.5 flex flex-wrap items-center gap-2.5">
-          {nextUnfinished && onContinueResource ? (
+          {completedCount > 0 && !allComplete && nextUnfinished && onContinueResource ? (
             <>
               <Button onClick={() => onContinueResource(nextUnfinished)} className="gap-1.5">
                 <span>Continue preparation</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Button>
               <Button variant="outline" onClick={onOpen} className="bg-[var(--surface)]">
-                <span>View checklist</span>
+                <span>Preparation checklist</span>
               </Button>
             </>
           ) : (
             <Button onClick={onOpen} className="gap-1.5">
               <span>View preparation</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Button>
           )}
         </div>

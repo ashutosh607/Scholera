@@ -175,3 +175,24 @@ button, a, input, select, textarea { scroll-margin: 88px 0; }
   .overlay-panel > div { padding-left: 16px; padding-right: 16px; }
   .context-rail { border-top: 1px solid var(--border); }
 }
+
+/* Document scrolling owns the module column. The rail is a grid sibling, so
+   expanded materials extend its sticky containing block without stretching it. */
+.course-content-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: start; }
+.course-overview { min-width: 0; }
+.overview-toggle { display: flex; width: 100%; align-items: center; justify-content: space-between; min-height: 48px; padding: 12px 16px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-expanded); font-size: 14px; font-weight: 600; cursor: pointer; }
+.overview-body { display: flex; flex-direction: column; gap: 12px; padding: 3px; }
+.overview-body[hidden] { display: none; }
+.overview-card { min-width: 0; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); padding: 14px; overflow-wrap: anywhere; }
+.overview-action { display: flex; width: 100%; align-items: center; gap: 8px; min-height: 40px; border-radius: 4px; color: var(--link); font-size: 13px; font-weight: 600; cursor: pointer; }
+.overview-action:hover { background: var(--surface-expanded); }
+@media (min-width: 1320px) {
+  .course-content-grid { grid-template-columns: minmax(0, 1fr) 292px; }
+  .course-content-main { grid-column: 1; grid-row: 1; }
+  .course-overview { grid-column: 2; grid-row: 1; position: sticky; top: 20px; align-self: start; }
+  .overview-toggle { display: none; }
+  .overview-body { max-height: calc(100dvh - 40px); overflow-y: auto; overscroll-behavior-y: contain; scrollbar-width: thin; scrollbar-gutter: stable; }
+}
+@media (max-width: 1319px) {
+  .overview-body { margin-top: 10px; max-height: min(640px, calc(100dvh - 180px)); overflow-y: auto; overscroll-behavior-y: contain; }
+}

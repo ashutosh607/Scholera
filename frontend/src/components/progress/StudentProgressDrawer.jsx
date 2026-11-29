@@ -19,8 +19,8 @@ export function StudentProgressDrawer({
   if (!open || !summary) return null;
 
   const segments = [
-    { label: "Completed", value: summary.completedCount, color: "#2F3B4B" },
-    { label: "Opened, incomplete", value: summary.openedIncompleteCount, color: "#B3CCE0" },
+    { label: "Marked complete", value: summary.completedCount, color: "#2F3B4B" },
+    { label: "Opened, not completed", value: summary.openedIncompleteCount, color: "#B3CCE0" },
     { label: "Not yet opened", value: summary.notOpenedCount, color: "#E5E7EB" },
   ];
 
@@ -84,13 +84,16 @@ export function StudentProgressDrawer({
                   {summary.newlyAddedRequiredCount === 1 ? "material was" : "materials were"} added; previous completions remain intact.
                 </p>
               )}
+              <p className="text-[12px] leading-relaxed text-[var(--muted)]">
+                Opening a material does not mark it complete automatically. Completion tracks self-reported study preparation, not course grades or mastery.
+              </p>
             </section>
 
-            {/* Module-wise Semester Grid (Navigable) */}
+            {/* Module Completion Grid (Navigable) */}
             <section className="space-y-2.5">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="text-[17px] font-semibold text-[var(--ink)]">
-                  Modules breakdown ({moduleRows.length})
+                  Module completion ({moduleRows.length})
                 </h3>
                 <span className="text-[13px] text-[var(--muted)]">Select a week to open</span>
               </div>
@@ -110,8 +113,8 @@ export function StudentProgressDrawer({
                         Week {String(module.number).padStart(2, "0")}
                       </span>
                       {!progress.emptyDenominator ? (
-                        <span className="text-[13px] font-medium text-[var(--ink)] tabular-nums">
-                          {progress.completedCount} / {progress.totalRequired}
+                        <span className="text-[12px] font-medium text-[var(--ink)] tabular-nums">
+                          {progress.completedCount} of {progress.totalRequired} required
                         </span>
                       ) : (
                         <span className="text-[12px] text-[var(--muted)]">No required</span>

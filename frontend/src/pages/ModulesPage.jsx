@@ -30,9 +30,9 @@ import { ResourceRow } from "@/components/resources/ResourceRow";
 import { ResourcePassport } from "@/components/resources/ResourcePassport";
 import { PrepPackPanel } from "@/components/modules/PrepPackPanel";
 import { PrepPackDrawer } from "@/components/modules/PrepPackDrawer";
-import { LearningProgressCard } from "@/components/progress/LearningProgressCard";
+import { CourseOverview } from "@/components/progress/CourseOverview";
+import { AnnouncementComposerModal } from "@/components/announcements/AnnouncementComposerModal";
 import { StudentProgressDrawer } from "@/components/progress/StudentProgressDrawer";
-import { ClassReadinessCard } from "@/components/progress/ClassReadinessCard";
 import { ClassReadinessDrawer } from "@/components/progress/ClassReadinessDrawer";
 import { ModuleFormModal } from "@/components/modules/ModuleFormModal";
 import { UploadWorkspaceModal } from "@/components/modules/UploadWorkspaceModal";
@@ -42,10 +42,8 @@ import { CorrectionEditorModal } from "@/components/freshness/CorrectionEditorMo
 import { useCourseFlow } from "@/store/useCourseFlow";
 import { getFileBlob } from "@/services/fileStorage";
 import { createSeededResourceBlob } from "@/utils/samplePdf";
-import { formatShortDate, formatTimestamp, getFileTypeLabel } from "@/utils/format";
+import { formatShortDate, getFileTypeLabel } from "@/utils/format";
 import {
-  getClassReadinessSummary,
-  getCorrectionAckStats,
   getCourseProgressSummary,
   getCourseStudents,
   getModuleProgressSummary,
@@ -70,7 +68,6 @@ export function ModulesPage() {
     updateResource,
     replaceResourceFile,
     deleteResource,
-    dismissChangelogItem,
   } = useCourseFlow();
 
   const navigate = useNavigate();
@@ -91,6 +88,8 @@ export function ModulesPage() {
     () => new Set(["mod-cs201-08"])
   );
   const moduleRefs = useRef({});
+  const [currentModuleId, setCurrentModuleId] = useState("mod-cs201-08");
+  const [composerOpen, setComposerOpen] = useState(false);
 
   const [passportResource, setPassportResource] = useState(null);
   const [prepDrawerOpen, setPrepDrawerOpen] = useState(false);
@@ -109,7 +108,7 @@ export function ModulesPage() {
   const [correctionResource, setCorrectionResource] = useState(null);
   const [deleteConfirm, setDeleteConfirm] = useState(null);
   const [studentProgressOpen, setStudentProgressOpen] = useState(false);
-  const [selectedReadinessTargetKey, setSelectedReadinessTargetKey] = useState("");
+  const [selectedReadinessTargetKey] = useState("");
   const [readinessDrawerState, setReadinessDrawerState] = useState({
     open: false,
     initialTab: "overview",
@@ -164,15 +163,16 @@ export function ModulesPage() {
 
   const activePrepPack = useMemo(() => {
     if (!isStudent) return null;
-    return state.prepPacks.find((p) => p.courseId === courseId) || null;
+    return state.prepPacks.find((p) => p.courseId === courseId && p.status !== "draft") || null;
   }, [state.prepPacks, courseId, isStudent]);
 
   const drawerPrepPack = useMemo(() => {
     if (selectedPrepPackId) {
-      return state.prepPacks.find((p) => p.id === selectedPrepPackId) || activePrepPack;
+      const found = state.prepPacks.find((p) => p.id === selectedPrepPackId);
+      if (found && (!isStudent || found.status !== "draft")) return found;
     }
     return activePrepPack;
-  }, [state.prepPacks, selectedPrepPackId, activePrepPack]);
+  }, [state.prepPacks, selectedPrepPackId, activePrepPack, isStudent]);
 
   const prepFact = activePrepPack
     ? state.facts.find((f) => f.id === activePrepPack.prepFactId)
@@ -251,33 +251,6 @@ export function ModulesPage() {
     ? selectedReadinessTargetKey
     : readinessTargets[0]?.key || "";
 
-  const selectedReadiness = useMemo(() => {
-    if (isStudent) return null;
-    const chosen = readinessTargets.find((t) => t.key === activeReadinessTargetKey);
-    return getClassReadinessSummary({
-      students: courseStudents,
-      targetResources: chosen?.targetResources || [],
-      courseId,
-    });
-  }, [isStudent, readinessTargets, activeReadinessTargetKey, courseStudents, courseId]);
-
-  const courseCorrectionSummaries = useMemo(() => {
-    const courseFactIds = new Set(
-      (state.facts || []).filter((f) => f.courseId === courseId).map((f) => f.id)
-    );
-    return (state.factChanges || [])
-      .filter((ch) => courseFactIds.has(ch.factId))
-      .sort((a, b) => new Date(b.publishedAt) - new Date(a.publishedAt))
-      .map((chg) => {
-        const fact = (state.facts || []).find((f) => f.id === chg.factId);
-        const linkedIds = (state.factLinks || [])
-          .filter((l) => l.factId === chg.factId && l.entityType === "resource")
-          .map((l) => l.entityId);
-        const stats = getCorrectionAckStats(chg, fact, linkedIds, courseStudents);
-        return { change: chg, fact, stats };
-      });
-  }, [state.facts, state.factChanges, state.factLinks, courseId, courseStudents]);
-
   const isSearching = searchQuery.trim().length > 0;
   const activeTab =
     !isStudent && (moduleFilterPreset === "saved" || moduleFilterPreset === "recent")
@@ -354,7 +327,7 @@ export function ModulesPage() {
       const latestAccessMap = new Map();
       state.accessRecords.forEach((acc) => {
         if (acc.studentId !== "demo-student") return;
-        const ts = new Date(acc.accessedAt).getTime();
+        const ts = new Date(acc.at).getTime();
         if (!latestAccessMap.has(acc.resourceId) || ts > latestAccessMap.get(acc.resourceId)) {
           latestAccessMap.set(acc.resourceId, ts);
         }
@@ -384,6 +357,26 @@ export function ModulesPage() {
     publishedCourseAnnouncements,
     getLinkedFactsForEntity,
   ]);
+
+  useEffect(() => {
+    let frame;
+    const trackModule = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const visible = courseModules.find((mod) => {
+          const rect = moduleRefs.current[mod.id]?.getBoundingClientRect();
+          return rect && rect.top <= 180 && rect.bottom > 180;
+        });
+        if (visible) setCurrentModuleId(visible.id);
+      });
+    };
+    window.addEventListener("scroll", trackModule, { passive: true });
+    return () => { window.removeEventListener("scroll", trackModule); cancelAnimationFrame(frame); };
+  }, [courseModules, activeTab, isSearching]);
+
+  useEffect(() => {
+    if (passportResource?.moduleId) setCurrentModuleId(passportResource.moduleId);
+  }, [passportResource]);
 
   const groupedSearchResults = useMemo(() => {
     if (!isSearching || !groupSearchByType) return null;
@@ -479,6 +472,7 @@ export function ModulesPage() {
   };
 
   const toggleModuleExpand = (id) => {
+    setCurrentModuleId(id);
     setExpandedModuleIds((prev) => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
@@ -514,6 +508,8 @@ export function ModulesPage() {
 
   const jumpToModuleById = (modId) => {
     if (!modId) return;
+    setCurrentModuleId(modId);
+    clearAllFilters();
     setModuleFilterPreset("byModule");
     setExpandedModuleIds((prev) => new Set(prev).add(modId));
     const prefersReduced =
@@ -743,75 +739,22 @@ export function ModulesPage() {
             ariaLabel="Resource views"
           />
 
-          {/* Main Grid: Content + Contextual Right Rail on wide desktop (hidden while searching) */}
-          <div
-            className={cn(
-              "grid grid-cols-1 gap-6",
-              !isSearching && "min-[1320px]:grid-cols-[minmax(0,1fr)_268px]"
-            )}
-          >
-            <div className="min-w-0 space-y-3">
-              {/* Compact Mobile/Tablet Collapsible Progress / Readiness Strip (< 1320px) */}
-              {!isSearching && isStudent && (
-                <div className="min-[1320px]:hidden">
-                  <LearningProgressCard
-                    compactMobile
-                    summary={courseProgressSummary}
-                    nextStudyResource={nextStudyResource}
-                    onContinueStudying={(res) => {
-                      recordAccess(res.id, "open");
-                      setPassportResource(res);
-                    }}
-                    onOpenDetails={() => setStudentProgressOpen(true)}
-                  />
-                </div>
-              )}
-
-              {!isSearching && !isStudent && selectedReadiness && (
-                <div className="min-[1320px]:hidden space-y-2.5">
-                  <ClassReadinessCard
-                    compactCollapsible
-                    targets={readinessTargets}
-                    selectedTargetKey={activeReadinessTargetKey}
-                    onSelectTargetKey={setSelectedReadinessTargetKey}
-                    readiness={selectedReadiness}
-                    onOpenRoster={(tab) =>
-                      setReadinessDrawerState({
-                        open: true,
-                        initialTab: tab || "overview",
-                        initialTargetKey: activeReadinessTargetKey,
-                        initialCorrectionId: "",
-                      })
-                    }
-                  />
-                  {courseCorrectionSummaries.length > 0 && (
-                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 text-[13px]">
-                      <span className="text-[var(--muted)] tabular-nums">
-                        <strong className="font-semibold text-[var(--ink)]">
-                          {courseCorrectionSummaries[0].stats.acknowledgedCount} of{" "}
-                          {courseCorrectionSummaries[0].stats.totalStudents}
-                        </strong>{" "}
-                        acknowledged latest deadline correction
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setReadinessDrawerState({
-                            open: true,
-                            initialTab: "corrections",
-                            initialTargetKey: activeReadinessTargetKey,
-                            initialCorrectionId: courseCorrectionSummaries[0].change.id,
-                          })
-                        }
-                        className="font-semibold text-[var(--link)] hover:underline cursor-pointer"
-                      >
-                        View details →
-                      </button>
-                    </div>
-                  )}
-                </div>
-              )}
-
+          <div className="course-content-grid">
+            <CourseOverview
+              state={state} courseId={courseId} modules={courseModules} resources={courseResources}
+              currentModule={courseModules.find((m) => m.id === currentModuleId) || courseModules[0]}
+              summary={courseProgressSummary} student={demoStudentRecord} students={courseStudents}
+              nextStudyResource={nextStudyResource} changes={changelogItems}
+              onOpenResource={(res) => { if (isStudent) recordAccess(res.id, "open"); setPassportResource(res); }}
+              onDetails={() => setStudentProgressOpen(true)}
+              onChecklist={(pack) => { setSelectedPrepPackId(pack.id); setPrepDrawerOpen(true); }}
+              onFilter={(preset) => { clearAllFilters(); setModuleFilterPreset(preset); }}
+              onUpload={() => setUploadModalState({ open: true, defaultModuleId: (courseModules.find((m) => m.id === currentModuleId) || courseModules[0])?.id || "" })}
+              onAnnouncement={() => setComposerOpen(true)}
+              onAnalytics={(targetKey, tab = "overview") => setReadinessDrawerState({ open: true, initialTab: tab, initialTargetKey: targetKey, initialCorrectionId: "" })}
+              onCorrect={setCorrectionResource}
+            />
+            <div className="course-content-main min-w-0 space-y-3">
               {/* Unified Section Toolbar & Accessible Filters Popover */}
               <div className="flex flex-wrap items-center justify-between gap-2.5">
                 <div className="flex items-center gap-2">
@@ -1502,247 +1445,12 @@ export function ModulesPage() {
               )}
             </div>
 
-            {/* Contextual Student Right Rail (wide screens; collapses below on narrower screens; hidden during search) */}
-            {isStudent && !isSearching && (
-              <aside aria-label="Course progress and recent changes" className="context-rail space-y-4">
-                <div className="hidden min-[1320px]:block">
-                  <LearningProgressCard
-                    summary={courseProgressSummary}
-                    nextStudyResource={nextStudyResource}
-                    onContinueStudying={(res) => {
-                      recordAccess(res.id, "open");
-                      setPassportResource(res);
-                    }}
-                    onOpenDetails={() => setStudentProgressOpen(true)}
-                  />
-                </div>
 
-                {activePrepPack && activePrepProgress && (
-                  <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] p-4">
-                    <h3 className="text-[17px] font-semibold leading-snug text-[var(--ink)]">
-                      Your preparation
-                    </h3>
-                    {(() => {
-                      const reqResources = activePrepProgress.requiredResources || [];
-                      const doneCount = activePrepProgress.completedCount;
-                      const totalReq = activePrepProgress.totalRequired;
-                      return (
-                        <div className="mt-2">
-                          <div className="flex items-baseline gap-2">
-                            <span className="text-[22px] font-semibold tracking-tight text-[var(--ink)] tabular-nums">
-                              {doneCount} of {totalReq}
-                            </span>
-                            <span className="text-[13px] text-[var(--muted)]">
-                              required complete
-                            </span>
-                          </div>
-                          <HorizontalProgressBar
-                            value={doneCount}
-                            max={totalReq}
-                            label="Next class preparation completion"
-                            color={
-                              activePrepProgress.allRequiredComplete
-                                ? "var(--success)"
-                                : "var(--primary)"
-                            }
-                            heightClass="mt-2.5 h-1.5"
-                          />
-                          {activePrepProgress.allRequiredComplete ? (
-                            <p className="mt-2 text-[13px] font-medium text-[var(--success)]">
-                              All required preparation marked complete.
-                            </p>
-                          ) : (
-                            <p className="mt-2 text-[13px] text-[var(--muted)] tabular-nums">
-                              {activePrepProgress.remainingMinutes} min remaining
-                            </p>
-                          )}
-                          {reqResources.length > 0 && (
-                            <ul className="mt-3 space-y-1.5 border-t border-[var(--border)] pt-2.5">
-                              {reqResources.map((r) => {
-                                const done = state.completedResourceIds.includes(r.id);
-                                return (
-                                  <li key={r.id} className="flex items-center justify-between gap-2 text-[13px]">
-                                    <button
-                                      type="button"
-                                      onClick={() => {
-                                        recordAccess(r.id, "open");
-                                        setPassportResource(r);
-                                      }}
-                                      className="min-w-0 truncate text-left font-medium text-[var(--link)] hover:underline cursor-pointer"
-                                    >
-                                      {r.title}
-                                    </button>
-                                    {done && (
-                                      <span className="shrink-0 font-medium text-[var(--success)]">
-                                        Done
-                                      </span>
-                                    )}
-                                  </li>
-                                );
-                              })}
-                            </ul>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setSelectedPrepPackId(null);
-                              setPrepDrawerOpen(true);
-                            }}
-                            className="mt-3 inline-flex items-center gap-1 text-[13px] font-semibold text-[var(--link)] hover:underline cursor-pointer"
-                          >
-                            <span>Open checklist</span>
-                            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                          </button>
-                        </div>
-                      );
-                    })()}
-                  </div>
-                )}
-
-                <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] p-4">
-                  <h3 className="text-[17px] font-semibold leading-snug text-[var(--ink)]">
-                    Recent changes
-                  </h3>
-
-                  {changelogItems.length === 0 ? (
-                    <p className="mt-2 text-[13px] text-[var(--muted)]">
-                      You are caught up on recent updates.
-                    </p>
-                  ) : (
-                    <ul className="mt-3 space-y-3">
-                      {changelogItems.slice(0, 3).map((item) => (
-                        <li
-                          key={item.id}
-                          className={cn(
-                            "text-[13px]",
-                            item.kind === "correction" &&
-                              "rounded-[var(--radius-sm)] border border-[var(--correction-border)] bg-[var(--correction-bg)] p-2.5"
-                          )}
-                        >
-                          <div className="flex items-start justify-between gap-2">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                if (item.resource) {
-                                  recordAccess(item.resource.id, "open");
-                                  setPassportResource(item.resource);
-                                }
-                              }}
-                              className={cn(
-                                "text-left font-semibold hover:underline cursor-pointer",
-                                item.kind === "correction"
-                                  ? "text-[var(--correction)]"
-                                  : "text-[var(--ink)] hover:text-[var(--link)]"
-                              )}
-                            >
-                              {item.title}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => dismissChangelogItem(item.id)}
-                              aria-label={`Dismiss ${item.title} from changelog`}
-                              className="shrink-0 text-[13px] text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer"
-                            >
-                              Dismiss
-                            </button>
-                          </div>
-                          <p className="mt-0.5 text-[var(--muted)] tabular-nums">
-                            {item.detail}
-                            {item.date ? ` · ${formatTimestamp(item.date)}` : ""}
-                          </p>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-
-                  <button
-                    type="button"
-                    onClick={() => setModuleFilterPreset("whatsNew")}
-                    className="mt-3 inline-flex items-center gap-1 text-[13px] font-semibold text-[var(--link)] hover:underline cursor-pointer"
-                  >
-                    <span>View all changes</span>
-                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </button>
-                </div>
-              </aside>
-            )}
-
-            {/* Contextual Professor Right Rail (wide screens; compact collapsible sits above modules on narrower screens) */}
-            {!isStudent && !isSearching && selectedReadiness && (
-              <aside
-                aria-label="Class readiness and correction statistics"
-                className="context-rail hidden min-[1320px]:block space-y-4"
-              >
-                <ClassReadinessCard
-                  targets={readinessTargets}
-                  selectedTargetKey={activeReadinessTargetKey}
-                  onSelectTargetKey={setSelectedReadinessTargetKey}
-                  readiness={selectedReadiness}
-                  onOpenRoster={(tab) =>
-                    setReadinessDrawerState({
-                      open: true,
-                      initialTab: tab || "overview",
-                      initialTargetKey: activeReadinessTargetKey,
-                      initialCorrectionId: "",
-                    })
-                  }
-                />
-
-                {courseCorrectionSummaries.length > 0 && (
-                  <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] p-4 space-y-2.5">
-                    <h3 className="text-[17px] font-semibold leading-snug text-[var(--ink)]">
-                      Correction notices
-                    </h3>
-                    {(() => {
-                      const latest = courseCorrectionSummaries[0];
-                      return (
-                        <div className="space-y-2 text-[13px]">
-                          <div className="rounded-[var(--radius-sm)] border border-[var(--correction-border)] bg-[var(--correction-bg)] px-2.5 py-2 text-[var(--correction)]">
-                            <div className="font-semibold">{latest.fact?.label || "Course fact"}</div>
-                            <div className="tabular-nums">
-                              {formatShortDate(latest.change.oldValue)} →{" "}
-                              {formatShortDate(latest.change.newValue)}
-                            </div>
-                          </div>
-                          <div className="space-y-1 text-[var(--muted)] tabular-nums">
-                            <div>
-                              <strong className="font-semibold text-[var(--ink)]">
-                                {latest.stats.acknowledgedCount} of {latest.stats.totalStudents}
-                              </strong>{" "}
-                              students acknowledged
-                            </div>
-                            <div>
-                              <strong className="font-semibold text-[var(--ink)]">
-                                {latest.stats.priorDownloadCount}
-                              </strong>{" "}
-                              downloaded before correction
-                            </div>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setReadinessDrawerState({
-                                open: true,
-                                initialTab: "corrections",
-                                initialTargetKey: activeReadinessTargetKey,
-                                initialCorrectionId: latest.change.id,
-                              })
-                            }
-                            className="inline-flex items-center gap-1 font-semibold text-[var(--link)] hover:underline cursor-pointer"
-                          >
-                            <span>View acknowledgements</span>
-                            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                          </button>
-                        </div>
-                      );
-                    })()}
-                  </div>
-                )}
-              </aside>
-            )}
           </div>
         </>
       )}
+
+      <AnnouncementComposerModal open={composerOpen && !isStudent} onClose={() => setComposerOpen(false)} courseId={courseId} />
 
       {/* Resource Passport Drawer */}
       <ResourcePassport

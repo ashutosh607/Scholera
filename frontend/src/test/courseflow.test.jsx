@@ -150,7 +150,7 @@ describe("End-to-End UI & Freshness Layer Workflows (Phases 2–5)", () => {
     expect(screen.getByText(/Due 3 Dec/i)).toBeInTheDocument();
     expect(screen.getByText(/\(previously 30 Nov\)/i)).toBeInTheDocument();
     // Independent Week 14 prep deadline remains unaffected (29 Nov)
-    expect(screen.getByText(/29 Nov/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/29 Nov/i).length).toBeGreaterThan(0);
 
     // Open Lab 7 Resource Passport -> verify amber slip above Preview/Download & prior download warning
     const lab7Link = screen.getByRole("button", { name: "Lab 7 — Tree Traversal Handout" });

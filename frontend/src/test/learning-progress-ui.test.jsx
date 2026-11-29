@@ -41,11 +41,12 @@ describe("Learning Progress & Class Readiness End-to-End Connected Flows", () =>
     expect(screen.getAllByText(/All required preparation marked complete/i).length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText(/2 of 59 required/i).length).toBeGreaterThanOrEqual(1);
 
-    // 4. Open Student detailed progress breakdown drawer
+    // 4. Expand the small-screen overview, then open detailed progress
+    fireEvent.click(screen.getByRole("button", { name: "Course overview" }));
     fireEvent.click(screen.getAllByRole("button", { name: /View detailed progress/i })[0]);
     const studentDrawer = screen.getByRole("dialog");
     expect(within(studentDrawer).getByText("Your learning progress")).toBeInTheDocument();
-    expect(within(studentDrawer).getByText(/Modules breakdown \(15\)/i)).toBeInTheDocument();
+    expect(within(studentDrawer).getByText(/Module completion \(15\)/i)).toBeInTheDocument();
     fireEvent.click(within(studentDrawer).getByRole("button", { name: /Close panel/i }));
 
     // 5. Switch to Professor view and inspect Class readiness -> Student roster -> Aarav Sharma
@@ -55,6 +56,7 @@ describe("Learning Progress & Class Readiness End-to-End Connected Flows", () =>
 
     fireEvent.click(screen.getAllByRole("button", { name: /View student progress/i })[0]);
     const readinessDrawer = screen.getByRole("dialog");
+    fireEvent.change(within(readinessDrawer).getByLabelText("Scope (module or Prep Pack)"), { target: { value: "pack:pack-cs201-w14" } });
     fireEvent.click(within(readinessDrawer).getByRole("tab", { name: /Student roster/i }));
 
     // Aarav Sharma (demo-student) now appears as complete for Week 14 Prep Pack
@@ -125,7 +127,7 @@ describe("Learning Progress & Class Readiness End-to-End Connected Flows", () =>
     fireEvent.click(screen.getAllByRole("button", { name: "Student" })[0]);
     expect(screen.getAllByText(/All required preparation marked complete/i).length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText(/2 of 59 required/i).length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByText(/29 Nov/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/29 Nov/i).length).toBeGreaterThan(0);
   }, 30000);
 
   it("hides progress denominators cleanly when switching to an empty course (CS305)", () => {

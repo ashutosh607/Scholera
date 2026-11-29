@@ -24,7 +24,7 @@ export function ImpactPreview({ impact, className = "" }) {
       <p className="mt-1.5 font-medium text-[var(--ink)]">{summaryParts.join(" · ")}</p>
 
       <p className="mt-1 text-[13px] text-[var(--muted)]">
-        Current facts also update automatically in Search, Saved materials, Resource Passport preview, and What&apos;s new. Original PDFs and historical wording stay intact.
+        Only content linked to this course fact will be updated. Linked interfaces (Search, Saved materials, Resource Passport preview, and What&apos;s new) update automatically while original PDF files and historical announcement wording stay intact.
       </p>
 
       <div className="mt-2.5 flex items-center gap-1.5 text-[13px] font-medium text-[var(--primary)]">

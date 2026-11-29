@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { CheckCircle2, FilePenLine, History, AlertTriangle, ChevronDown, ChevronUp } from "lucide-react";
-import { formatFactDate, formatShortDate, formatTimestamp } from "@/utils/format";
+import { formatFactDisplayValue, formatTimestamp, isDateFactKind } from "@/utils/format";
 import { cn } from "@/lib/utils";
 
 /**
@@ -29,6 +29,17 @@ export function FreshnessNotice({
   const isCorrected = Boolean(latestChange) && fact.revision > 1;
 
   if (variant === "row") {
+    const shortCurr = formatFactDisplayValue(fact, fact.value, true);
+    const shortPrev = latestChange ? formatFactDisplayValue(fact, latestChange.oldValue, true) : "";
+    const prefix =
+      fact.kind === "deadline"
+        ? "Due "
+        : fact.kind === "prep_date"
+        ? "Prep "
+        : fact.kind === "class_date"
+        ? "Class "
+        : "";
+
     if (!isCorrected) {
       return (
         <span
@@ -37,7 +48,11 @@ export function FreshnessNotice({
             className
           )}
         >
-          <span>Due {formatShortDate(fact.value)}</span>
+          <span>
+            {prefix}
+            {shortCurr}
+            {!isDateFactKind(fact.kind) && fact.label ? ` · ${fact.label}` : ""}
+          </span>
         </span>
       );
     }
@@ -53,10 +68,11 @@ export function FreshnessNotice({
         <span>Corrected</span>
         <span aria-hidden="true">·</span>
         <span className="font-semibold text-[var(--primary)]">
-          Due {formatShortDate(fact.value)}
+          {prefix}
+          {shortCurr}
         </span>
         <span className="text-[var(--muted)]">
-          (previously {formatShortDate(latestChange.oldValue)})
+          (previously {shortPrev})
         </span>
       </span>
     );
@@ -85,12 +101,14 @@ export function FreshnessNotice({
         <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm tabular-nums">
           <span>
             <span className="text-[var(--muted)]">Previous: </span>
-            <span className="text-[var(--ink)]">{formatFactDate(latestChange.oldValue)}</span>
+            <span className="text-[var(--ink)]">
+              {formatFactDisplayValue(fact, latestChange.oldValue, false)}
+            </span>
           </span>
           <span>
             <span className="text-[var(--muted)]">Current: </span>
             <strong className="font-semibold text-[var(--primary)]">
-              {formatFactDate(fact.value)}
+              {formatFactDisplayValue(fact, fact.value, false)}
               {fact.timeLabel ? ` (${fact.timeLabel})` : ""}
             </strong>
           </span>
@@ -134,7 +152,7 @@ export function FreshnessNotice({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="font-medium text-[var(--ink)]">{fact.label}</span>
           <span className="font-semibold text-[var(--primary)] tabular-nums">
-            {formatFactDate(fact.value)}
+            {formatFactDisplayValue(fact, fact.value, false)}
             {fact.timeLabel ? ` · ${fact.timeLabel}` : ""}
           </span>
         </div>
@@ -171,7 +189,7 @@ export function FreshnessNotice({
             Previous {fact.kind === "deadline" ? "deadline" : "value"}
           </span>
           <span className="text-sm font-medium text-[var(--ink)] tabular-nums">
-            {formatFactDate(latestChange.oldValue)}
+            {formatFactDisplayValue(fact, latestChange.oldValue, false)}
           </span>
         </div>
         <div>
@@ -179,7 +197,7 @@ export function FreshnessNotice({
             Current {fact.kind === "deadline" ? "deadline" : "value"}
           </span>
           <span className="text-[15px] font-semibold text-[var(--primary)] tabular-nums">
-            {formatFactDate(fact.value)}
+            {formatFactDisplayValue(fact, fact.value, false)}
             {fact.timeLabel ? ` · ${fact.timeLabel}` : ""}
           </span>
         </div>
@@ -188,9 +206,10 @@ export function FreshnessNotice({
       {latestChange.note && (
         <p className="mt-2.5 text-sm leading-relaxed text-[var(--ink)]">
           {page && !latestChange.note.toLowerCase().includes(`page ${page}`)
-            ? `Page ${page} of the original handout contains the previous date. `
+            ? `Page ${page} of the original document contains the previous information. `
             : ""}
           {latestChange.note}
+          {latestChange.reason ? ` Reason: ${latestChange.reason}` : ""}
         </p>
       )}
 
@@ -212,7 +231,7 @@ export function FreshnessNotice({
               {staleInfo.illustrative ? " · seeded demo example" : ""})
             </p>
             <p className="mt-0.5 text-[var(--muted)]">
-              Your earlier saved copy on disk may still reflect the previous deadline; download again to refresh your record.
+              Your earlier download may contain outdated information. The original PDF was not modified; download again to update your record.
             </p>
           </div>
         </div>
@@ -242,9 +261,9 @@ export function FreshnessNotice({
               {changes.map((chg) => (
                 <li key={chg.id} className="text-[13px] text-[var(--ink)] tabular-nums">
                   <span className="font-semibold">Rev {chg.revision}:</span>{" "}
-                  {formatFactDate(chg.oldValue)} →{" "}
+                  {formatFactDisplayValue(fact, chg.oldValue, false)} →{" "}
                   <span className="font-semibold text-[var(--primary)]">
-                    {formatFactDate(chg.newValue)}
+                    {formatFactDisplayValue(fact, chg.newValue, false)}
                   </span>{" "}
                   <span className="text-[var(--muted)]">
                     ({formatTimestamp(chg.publishedAt)})

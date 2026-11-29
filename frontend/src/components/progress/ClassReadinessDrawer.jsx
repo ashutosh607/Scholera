@@ -510,6 +510,11 @@ function ClassReadinessDrawerBody({
         renderStudentDetail(selectedStudent)
       ) : (
         <div className="space-y-5">
+          <div className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-muted)] px-3.5 py-2.5 text-[12px] text-[var(--muted)] leading-relaxed">
+            <strong className="font-semibold text-[var(--ink)]">Prototype scope notice:</strong>{" "}
+            {students.length}-student cohort data, role switching, and email-like delivery counts are simulated locally in this browser demo. Completion reflects student-marked or click-recorded study actions and does not prove offline reading or mastery.
+          </div>
+
           <Tabs
             tabs={drawerTabs}
             activeTab={activeTab}

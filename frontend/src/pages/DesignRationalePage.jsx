@@ -211,6 +211,39 @@ export function DesignRationalePage() {
           </li>
         </ul>
       </section>
+
+      {/* 7. How to explore CourseFlow (Guided Walkthrough) */}
+      <section className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3">
+        <h2 className="text-[19px] font-semibold tracking-tight text-[var(--ink)]">
+          7. How to explore CourseFlow (Guided demo walkthrough)
+        </h2>
+        <p className="text-sm leading-relaxed text-[var(--muted)]">
+          Reviewers can test every Student and Professor workflow end to end using the bottom-left role switcher and course selector:
+        </p>
+        <ol className="list-decimal pl-5 space-y-1.5 text-sm text-[var(--ink)]">
+          <li>
+            <strong>Student discovery &amp; completion:</strong> Open Week 08 or search for a filename (<code className="rounded bg-[var(--surface-muted)] px-1 py-0.5 text-[13px]">Lecture_17.pdf</code>) or topic, toggle <code className="rounded bg-[var(--surface-muted)] px-1 py-0.5 text-[13px]">Learning order</code> vs <code className="rounded bg-[var(--surface-muted)] px-1 py-0.5 text-[13px]">Group by type</code> inside an expanded week, then open a resource and toggle <strong>Mark complete</strong>.
+          </li>
+          <li>
+            <strong>Next-class preparation checklist:</strong> Click <strong>View preparation</strong> in the highlighted card or <strong>Preparation checklist</strong> in the overview card to inspect required vs optional items and estimated study time remaining.
+          </li>
+          <li>
+            <strong>Smart upload &amp; purpose separation:</strong> Switch to <strong>Professor view</strong>, click <strong>Upload materials</strong>, drop multiple files, notice automatic format detection paired with an editable <strong>Academic Purpose</strong>, optionally add an initial deadline, and publish or save as draft.
+          </li>
+          <li>
+            <strong>Create or edit a preparation pack:</strong> Use <strong>Create/Edit preparation pack</strong> inside Overview or a module&apos;s <em>Start here</em> box to configure required readings, optional extras, and instructions, and preview the Student checklist before publishing.
+          </li>
+          <li>
+            <strong>Universal Freshness Layer (add or correct deadlines):</strong> Click <strong>Edit deadline</strong> or <strong>More actions → Add deadline / course info</strong> on any resource row (or inside Resource Details) to preview every linked place impacted, publish a revision, and inspect Student acknowledgement + <em>&quot;Updated since downloaded&quot;</em> warnings.
+          </li>
+          <li>
+            <strong>Replace file without breaking links:</strong> Use <strong>Replace file</strong> on an existing resource to upload revision 2 while preserving bookmarks, completions, and announcement links.
+          </li>
+          <li>
+            <strong>Individual progress, class readiness &amp; announcements:</strong> Inspect <strong>View all 15 modules</strong> (Student) or <strong>Inspect student progress</strong> / <strong>View class readiness</strong> (Professor), and post searchable linked announcements in <strong>Announcements</strong>.
+          </li>
+        </ol>
+      </section>
     </div>
   );
 }

@@ -15,10 +15,13 @@ import { Button } from "@/components/ui/button";
 import { useCourseFlow } from "@/store/useCourseFlow";
 import { saveFileBlob } from "@/services/fileStorage";
 import {
+  ACADEMIC_PURPOSES,
   cleanTitleFromFilename,
+  detectFileFormat,
   formatFileSize,
   inferFileTypeFromName,
-  suggestModuleForFilename,
+  suggestAcademicPurpose,
+  suggestModulesForFilename,
 } from "@/utils/format";
 
 function UploadWorkspaceBody({
@@ -121,18 +124,35 @@ function UploadWorkspaceBody({
 
     const newItems = files.map((file, idx) => {
       const id = `res-up-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-      const suggested = suggestModuleForFilename(file.name, modules);
+      const detectedFormat = detectFileFormat(file.name, file.type);
+      const suggestedPurpose = suggestAcademicPurpose(file.name, detectedFormat.key);
+      const { suggested, candidates } = suggestModulesForFilename(file.name, modules);
+      const isDefaultRequired =
+        suggestedPurpose.purpose === "lecture" ||
+        suggestedPurpose.purpose === "lab" ||
+        suggestedPurpose.purpose === "assignment";
+
       return {
         id,
         file,
+        mimeType: file.type || "",
         originalFilename: file.name,
         title: cleanTitleFromFilename(file.name),
         fileType: inferFileTypeFromName(file.name),
+        formatKey: detectedFormat.key,
+        formatLabel: detectedFormat.label,
+        purpose: suggestedPurpose.purpose,
+        purposeSuggested: true,
         size: formatFileSize(file.size),
         sizeBytes: file.size,
-        required: true,
+        required: isDefaultRequired,
+        estimatedMinutes: 15,
+        initialDeadline: "",
+        description: "",
+        showExtra: false,
         moduleId: destinationModuleId || modules[0]?.id || "",
         suggestedModule: suggested,
+        suggestedCandidates: candidates,
         status: "uploading",
         progress: 15,
         hasLocalBlob: false,
@@ -174,14 +194,25 @@ function UploadWorkspaceBody({
       {
         id,
         file: null,
+        mimeType: "",
         originalFilename: parsed.hostname,
         title: linkTitle.trim(),
         fileType: "reference",
+        formatKey: "link",
+        formatLabel: "Link",
+        purpose: "reading",
+        purposeSuggested: false,
         size: "Web link",
         sizeBytes: 0,
         externalUrl: parsed.toString(),
         required: false,
+        estimatedMinutes: 10,
+        initialDeadline: "",
+        description: "",
+        showExtra: false,
         moduleId: destinationModuleId || modules[0]?.id || "",
+        suggestedModule: null,
+        suggestedCandidates: [],
         status: "ready",
         progress: 100,
         hasLocalBlob: false,
@@ -356,9 +387,22 @@ function UploadWorkspaceBody({
 
       {/* 1. Destination module */}
       <div>
-        <label htmlFor="upload-dest-mod" className="block text-[13px] font-medium text-[var(--ink)]">
-          Destination module
-        </label>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <label htmlFor="upload-dest-mod" className="block text-[13px] font-medium text-[var(--ink)]">
+            {defaultModuleId ? "Destination module (preselected)" : "Choose destination module"}
+          </label>
+          {queue.length > 1 && destinationModuleId && (
+            <button
+              type="button"
+              onClick={() =>
+                setQueue((prev) => prev.map((q) => ({ ...q, moduleId: destinationModuleId })))
+              }
+              className="text-[12px] font-semibold text-[var(--link)] hover:underline cursor-pointer"
+            >
+              Apply destination to all queued files
+            </button>
+          )}
+        </div>
         <select
           id="upload-dest-mod"
           value={destinationModuleId}
@@ -400,10 +444,10 @@ function UploadWorkspaceBody({
       >
         <Upload className="mx-auto h-6 w-6 text-[var(--primary)]" aria-hidden="true" />
         <p className="mt-2 text-sm font-medium text-[var(--ink)]">
-          Drag and drop files here, or browse from your computer
+          Drag files from your computer and drop them here, or browse files.
         </p>
         <p className="mt-0.5 text-[13px] text-[var(--muted)]">
-          Files are stored on this device. Publish or save a draft to keep them in your course.
+          Supports PDF, slides, Word documents, spreadsheets, code, audio/video, images, and text. Files stay in local browser storage on this device.
         </p>
         <div className="mt-3 flex flex-wrap items-center justify-center gap-2.5">
           <Button
@@ -522,7 +566,7 @@ function UploadWorkspaceBody({
 
           <div className="divide-y divide-[var(--border)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)]">
             {queue.map((item) => (
-              <div key={item.id} className="p-3">
+              <div key={item.id} className="p-3 space-y-2.5">
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
                   <div className="flex min-w-0 flex-1 items-start gap-2.5">
                     <FileTile type={item.fileType} size="sm" />
@@ -538,35 +582,62 @@ function UploadWorkspaceBody({
                             )
                           )
                         }
-                        className="w-full rounded-[var(--radius-sm)] border border-transparent px-1.5 py-0.5 text-sm font-medium text-[var(--ink)] hover:border-[var(--border)] focus:border-[var(--border-control)] focus:outline-none"
+                        className="w-full rounded-[var(--radius-sm)] border border-transparent px-1.5 py-0.5 text-sm font-semibold text-[var(--ink)] hover:border-[var(--border)] focus:border-[var(--border-control)] focus:outline-none"
                       />
                       <div className="mt-0.5 flex flex-wrap items-center gap-2 px-1.5 text-[13px] text-[var(--muted)]">
-                        <span>{item.originalFilename}</span>
-                        <span>·</span>
-                        <span>{item.size}</span>
-                        {item.suggestedModule && item.suggestedModule.id !== item.moduleId && (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setQueue((prev) =>
-                                prev.map((q) =>
-                                  q.id === item.id
-                                    ? { ...q, moduleId: item.suggestedModule.id }
-                                    : q
-                                )
-                              )
-                            }
-                            className="rounded bg-[var(--selected)] px-1.5 py-0.5 text-[13px] font-medium text-[var(--link)] hover:underline cursor-pointer"
-                          >
-                            Suggested match from filename: {item.suggestedModule.title}
-                          </button>
-                        )}
+                        <span className="break-all">{item.originalFilename}</span>
+                        <span aria-hidden="true">·</span>
+                        <span className="font-medium text-[var(--ink)]">
+                          {item.formatLabel || item.fileType}
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span className="tabular-nums">{item.size}</span>
                       </div>
+
+                      {item.suggestedModule && item.suggestedModule.id !== item.moduleId && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setQueue((prev) =>
+                              prev.map((q) =>
+                                q.id === item.id
+                                  ? { ...q, moduleId: item.suggestedModule.id }
+                                  : q
+                              )
+                            )
+                          }
+                          className="mt-1.5 ml-1.5 inline-flex items-center rounded bg-[var(--selected)] px-2 py-0.5 text-[12px] font-medium text-[var(--link)] hover:underline cursor-pointer"
+                        >
+                          Suggested destination from filename: Week {String(item.suggestedModule.number).padStart(2, "0")} · {item.suggestedModule.title}
+                        </button>
+                      )}
+
+                      {!item.suggestedModule && item.suggestedCandidates?.length > 1 && (
+                        <div className="mt-1.5 ml-1.5 flex flex-wrap items-center gap-1.5 text-[12px] text-[var(--muted)]">
+                          <span>Filename matches multiple modules:</span>
+                          {item.suggestedCandidates.map((cand) => (
+                            <button
+                              key={cand.id}
+                              type="button"
+                              onClick={() =>
+                                setQueue((prev) =>
+                                  prev.map((q) =>
+                                    q.id === item.id ? { ...q, moduleId: cand.id } : q
+                                  )
+                                )
+                              }
+                              className="rounded border border-[var(--border)] bg-[var(--surface-muted)] px-1.5 py-0.5 font-medium text-[var(--link)] hover:bg-[var(--selected)] cursor-pointer"
+                            >
+                              Week {String(cand.number).padStart(2, "0")}
+                            </button>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   </div>
 
                   <div className="flex items-center gap-1.5 shrink-0">
-                    <label className="flex items-center gap-1 text-[13px] text-[var(--muted)] cursor-pointer mr-1">
+                    <label className="flex items-center gap-1 text-[13px] text-[var(--ink)] cursor-pointer mr-1">
                       <input
                         type="checkbox"
                         checked={item.required}
@@ -581,6 +652,20 @@ function UploadWorkspaceBody({
                       />
                       <span>Required</span>
                     </label>
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setQueue((prev) =>
+                          prev.map((q) =>
+                            q.id === item.id ? { ...q, showExtra: !q.showExtra } : q
+                          )
+                        )
+                      }
+                      className="rounded-[var(--radius-sm)] border border-[var(--border)] px-2 py-1 text-[12px] font-medium text-[var(--link)] hover:bg-[var(--surface-muted)] cursor-pointer"
+                    >
+                      {item.showExtra ? "Hide details" : "Edit metadata"}
+                    </button>
 
                     {item.status === "failed" && (
                       <Button
@@ -604,8 +689,119 @@ function UploadWorkspaceBody({
                   </div>
                 </div>
 
+                {/* Compact Editable Purpose & Destination Row */}
+                <div className="grid grid-cols-1 gap-2 rounded-[var(--radius-sm)] bg-[var(--surface-muted)]/60 p-2 sm:grid-cols-2">
+                  <div>
+                    <label
+                      htmlFor={`up-purpose-${item.id}`}
+                      className="block text-[12px] text-[var(--muted)]"
+                    >
+                      Academic purpose{" "}
+                      {item.purposeSuggested ? "(suggested from filename)" : ""}
+                    </label>
+                    <select
+                      id={`up-purpose-${item.id}`}
+                      value={item.purpose}
+                      onChange={(e) =>
+                        setQueue((prev) =>
+                          prev.map((q) =>
+                            q.id === item.id
+                              ? { ...q, purpose: e.target.value, purposeSuggested: false }
+                              : q
+                          )
+                        )
+                      }
+                      className="mt-0.5 h-8 w-full rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface)] px-2 text-[13px] text-[var(--ink)]"
+                    >
+                      {ACADEMIC_PURPOSES.map((p) => (
+                        <option key={p.value} value={p.value}>
+                          {p.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label
+                      htmlFor={`up-mod-${item.id}`}
+                      className="block text-[12px] text-[var(--muted)]"
+                    >
+                      Destination module
+                    </label>
+                    <select
+                      id={`up-mod-${item.id}`}
+                      value={item.moduleId}
+                      onChange={(e) =>
+                        setQueue((prev) =>
+                          prev.map((q) =>
+                            q.id === item.id ? { ...q, moduleId: e.target.value } : q
+                          )
+                        )
+                      }
+                      className="mt-0.5 h-8 w-full rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface)] px-2 text-[13px] text-[var(--ink)]"
+                    >
+                      {modules
+                        .slice()
+                        .sort((a, b) => a.number - b.number)
+                        .map((m) => (
+                          <option key={m.id} value={m.id}>
+                            Week {String(m.number).padStart(2, "0")} · {m.title}
+                          </option>
+                        ))}
+                    </select>
+                  </div>
+                </div>
+
+                {item.showExtra && (
+                  <div className="grid grid-cols-1 gap-2 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] p-2.5 sm:grid-cols-2">
+                    <div>
+                      <label
+                        htmlFor={`up-mins-${item.id}`}
+                        className="block text-[12px] text-[var(--muted)]"
+                      >
+                        Estimated study minutes (optional)
+                      </label>
+                      <input
+                        id={`up-mins-${item.id}`}
+                        type="number"
+                        min={1}
+                        max={300}
+                        value={item.estimatedMinutes}
+                        onChange={(e) =>
+                          setQueue((prev) =>
+                            prev.map((q) =>
+                              q.id === item.id ? { ...q, estimatedMinutes: e.target.value } : q
+                            )
+                          )
+                        }
+                        className="mt-0.5 h-8 w-full rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface)] px-2 text-[13px]"
+                      />
+                    </div>
+                    <div>
+                      <label
+                        htmlFor={`up-deadline-${item.id}`}
+                        className="block text-[12px] text-[var(--muted)]"
+                      >
+                        Submission deadline (optional)
+                      </label>
+                      <input
+                        id={`up-deadline-${item.id}`}
+                        type="date"
+                        value={item.initialDeadline}
+                        onChange={(e) =>
+                          setQueue((prev) =>
+                            prev.map((q) =>
+                              q.id === item.id ? { ...q, initialDeadline: e.target.value } : q
+                            )
+                          )
+                        }
+                        className="mt-0.5 h-8 w-full rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface)] px-2 text-[13px]"
+                      />
+                    </div>
+                  </div>
+                )}
+
                 {item.status === "uploading" && (
-                  <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[var(--surface-muted)]">
+                  <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-[var(--surface-muted)]">
                     <div
                       className="h-full bg-[var(--primary)] transition-all duration-200"
                       style={{ width: `${item.progress}%` }}
@@ -613,13 +809,13 @@ function UploadWorkspaceBody({
                   </div>
                 )}
                 {item.status === "ready" && (
-                  <p className="mt-1.5 flex items-center gap-1 text-[13px] font-medium text-[var(--success)]">
+                  <p className="flex items-center gap-1 text-[13px] font-medium text-[var(--success)]">
                     <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Ready (not published until confirmed below)</span>
                   </p>
                 )}
                 {item.status === "failed" && (
-                  <p className="mt-1.5 flex items-center gap-1 text-[13px] font-medium text-[var(--error)]">
+                  <p className="flex items-center gap-1 text-[13px] font-medium text-[var(--error)]">
                     <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Failed — {item.error} (no partial bytes saved)</span>
                   </p>
@@ -635,36 +831,51 @@ function UploadWorkspaceBody({
         <span className="block text-[13px] font-semibold text-[var(--muted)]">
           Publication method
         </span>
-        <div className="mt-2 space-y-2">
-          <label className="flex items-center gap-2 text-sm text-[var(--ink)] cursor-pointer">
+        <div className="mt-2 space-y-2.5">
+          <label className="flex items-start gap-2 text-sm text-[var(--ink)] cursor-pointer">
             <input
               type="radio"
               name="pub-mode"
               checked={publishMode === "publishOnly"}
               onChange={() => setPublishMode("publishOnly")}
-              className="accent-[var(--primary)]"
+              className="mt-1 accent-[var(--primary)]"
             />
-            <span>Publish materials only</span>
+            <span>
+              <strong className="font-semibold">Publish materials</strong>
+              <span className="block text-[12px] text-[var(--muted)]">
+                Make the selected materials immediately visible to students.
+              </span>
+            </span>
           </label>
-          <label className="flex items-center gap-2 text-sm text-[var(--ink)] cursor-pointer">
+          <label className="flex items-start gap-2 text-sm text-[var(--ink)] cursor-pointer">
             <input
               type="radio"
               name="pub-mode"
               checked={publishMode === "draft"}
               onChange={() => setPublishMode("draft")}
-              className="accent-[var(--primary)]"
+              className="mt-1 accent-[var(--primary)]"
             />
-            <span>Save as draft (hidden from students)</span>
+            <span>
+              <strong className="font-semibold">Save as draft</strong>
+              <span className="block text-[12px] text-[var(--muted)]">
+                Keep these materials private until you are ready to publish.
+              </span>
+            </span>
           </label>
-          <label className="flex items-center gap-2 text-sm text-[var(--ink)] cursor-pointer">
+          <label className="flex items-start gap-2 text-sm text-[var(--ink)] cursor-pointer">
             <input
               type="radio"
               name="pub-mode"
               checked={publishMode === "publishAndAnnounce"}
               onChange={() => setPublishMode("publishAndAnnounce")}
-              className="accent-[var(--primary)]"
+              className="mt-1 accent-[var(--primary)]"
             />
-            <span>Publish materials and announce to students</span>
+            <span>
+              <strong className="font-semibold">Publish &amp; announce</strong>
+              <span className="block text-[12px] text-[var(--muted)]">
+                Publish these materials and notify the course via a linked announcement (simulated cohort; no real email is sent).
+              </span>
+            </span>
           </label>
         </div>
 

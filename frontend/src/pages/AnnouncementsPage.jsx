@@ -212,12 +212,29 @@ export function AnnouncementsPage() {
       />
 
       {/* Tabs */}
-      <Tabs
-        tabs={tabs}
-        activeTab={activeTab}
-        onChange={setActiveTab}
-        ariaLabel="Announcement filters"
-      />
+      <div className="space-y-1.5">
+        <Tabs
+          tabs={tabs}
+          activeTab={activeTab}
+          onChange={setActiveTab}
+          ariaLabel="Announcement filters"
+        />
+        <p className="text-[12px] text-[var(--muted)]">
+          {!isStudent
+            ? activeTab === "drafts"
+              ? "Draft announcements stay hidden from students until published."
+              : "Published posts are immediately visible to students and track simulated read/acknowledgement counts."
+            : activeTab === "unread"
+            ? "Showing announcements you have not yet marked as read."
+            : activeTab === "important"
+            ? "Showing pinned or high-priority notices from your instructor."
+            : activeTab === "corrections"
+            ? "Showing schedule or deadline corrections synced from the Freshness Layer."
+            : activeTab === "action"
+            ? "Showing posts that request your acknowledgement or include a Preparation Pack."
+            : "Showing all course announcements, sorted newest and pinned first."}
+        </p>
+      </div>
 
       {/* Feed */}
       {filteredAnnouncements.length === 0 ? (
@@ -275,7 +292,9 @@ export function AnnouncementsPage() {
             );
 
             const prepPack = ann.prepPackId
-              ? state.prepPacks.find((p) => p.id === ann.prepPackId) || null
+              ? state.prepPacks.find(
+                  (p) => p.id === ann.prepPackId && (!isStudent || p.status !== "draft")
+                ) || null
               : null;
 
             const linkedFacts = getLinkedFactsForEntity("announcement", ann.id);

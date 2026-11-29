@@ -1,25 +1,298 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AlertCircle, CheckCircle2, Eye } from "lucide-react";
+import { AlertCircle, CalendarPlus, CheckCircle2, Eye } from "lucide-react";
 import { Modal } from "@/components/common/Modal";
 import { Button } from "@/components/ui/button";
 import { useCourseFlow } from "@/store/useCourseFlow";
-import { formatFactDate, formatShortDate } from "@/utils/format";
+import { formatFactDisplayValue, isDateFactKind } from "@/utils/format";
 import { ImpactPreview } from "./ImpactPreview";
 import { FreshnessNotice } from "./FreshnessNotice";
 
+const FACT_KIND_OPTIONS = [
+  { value: "deadline", label: "Submission deadline", defaultSuffix: "submission deadline", defaultTime: "11:59 PM IST" },
+  { value: "prep_date", label: "Preparation target date", defaultSuffix: "preparation target date", defaultTime: "Before class" },
+  { value: "class_date", label: "Class / exam date", defaultSuffix: "class date", defaultTime: "" },
+  { value: "time", label: "Class time", defaultSuffix: "schedule time", defaultTime: "" },
+  { value: "location", label: "Classroom or location", defaultSuffix: "room / location", defaultTime: "" },
+];
+
 function buildDraftAnnouncement(fact, resource, newValue, note, reason) {
   if (!fact) return { title: "", message: "" };
-  const oldShort = formatShortDate(fact.value);
-  const newShort = newValue ? formatShortDate(newValue) : "new date";
+  const oldShort = formatFactDisplayValue(fact, fact.value, true);
+  const newShort = newValue ? formatFactDisplayValue(fact, newValue, true) : "updated";
   const resourceShort = resource?.title?.split("—")[0]?.trim() || fact.label;
+  const kindWord =
+    fact.kind === "deadline"
+      ? "deadline"
+      : fact.kind === "time"
+      ? "time"
+      : fact.kind === "location"
+      ? "location"
+      : "date";
+
   return {
-    title: `${resourceShort} deadline updated · ${oldShort} → ${newShort}`,
-    message: `The ${fact.label.toLowerCase()} has been updated from ${formatFactDate(
-      fact.value
-    )} to ${newValue ? formatFactDate(newValue) : "[select date]"}${
+    title: `${resourceShort} ${kindWord} updated · ${oldShort} → ${newShort}`,
+    message: `The ${fact.label.toLowerCase()} has been updated from ${formatFactDisplayValue(
+      fact,
+      fact.value,
+      false
+    )} to ${newValue ? formatFactDisplayValue(fact, newValue, false) : "[enter new value]"}${
       fact.timeLabel ? ` (${fact.timeLabel})` : ""
     }. ${note ? note : ""}${reason ? ` Reason: ${reason}` : ""}`.trim(),
   };
+}
+
+function AddFactForm({ resource, onClose }) {
+  const { addResourceFact } = useCourseFlow();
+  const [kind, setKind] = useState("deadline");
+  const [label, setLabel] = useState(`${resource.title} submission deadline`);
+  const [value, setValue] = useState("");
+  const [timeLabel, setTimeLabel] = useState("11:59 PM IST");
+  const [page, setPage] = useState("");
+  const [error, setError] = useState("");
+
+  const isDate = isDateFactKind(kind);
+
+  const handleKindChange = (nextKind) => {
+    setKind(nextKind);
+    const meta = FACT_KIND_OPTIONS.find((k) => k.value === nextKind);
+    if (meta) {
+      setLabel(`${resource.title} ${meta.defaultSuffix}`);
+      setTimeLabel(meta.defaultTime);
+    }
+    setValue("");
+    setError("");
+  };
+
+  const handleCreate = (e) => {
+    e.preventDefault();
+    try {
+      addResourceFact(resource.id, { kind, label, value, timeLabel, page: page || undefined });
+      onClose();
+    } catch (err) {
+      setError(err.message || "Unable to save course information.");
+    }
+  };
+
+  return (
+    <form onSubmit={handleCreate} className="space-y-4">
+      <div className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-muted)] p-3 text-[13px] text-[var(--muted)]">
+        <p className="font-medium text-[var(--ink)]">
+          Add structured course information (such as a submission deadline, class time, or room) without altering the original file.
+        </p>
+        <p className="mt-1">
+          Once attached, it displays on the module row, Resource Passport, Universal Search, Bookmarks, and linked announcements/Prep Packs.
+        </p>
+      </div>
+
+      {error && (
+        <div
+          role="alert"
+          className="flex items-start gap-2 rounded-[var(--radius-sm)] border border-[var(--error)]/30 bg-[var(--error-bg)] p-3 text-sm text-[var(--error)]"
+        >
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>{error}</span>
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div>
+          <label htmlFor="add-fact-kind" className="block text-[13px] font-medium text-[var(--ink)]">
+            Information type
+          </label>
+          <select
+            id="add-fact-kind"
+            value={kind}
+            onChange={(e) => handleKindChange(e.target.value)}
+            className="mt-1 h-10 w-full rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface)] px-3 text-sm text-[var(--ink)]"
+          >
+            {FACT_KIND_OPTIONS.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div>
+          <label htmlFor="add-fact-value" className="block text-[13px] font-medium text-[var(--ink)]">
+            {isDate ? "Date" : "Value"} <span className="text-[var(--error)]">*</span>
+          </label>
+          <input
+            id="add-fact-value"
+            type={isDate ? "date" : "text"}
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            placeholder={
+              kind === "time"
+                ? "e.g., 10:30 AM – 11:30 AM"
+                : kind === "location"
+                ? "e.g., Lecture Hall Complex 201"
+                : undefined
+            }
+            className="mt-1 h-10 w-full rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface)] px-3 text-sm text-[var(--ink)]"
+            required
+          />
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="sm:col-span-2">
+          <label htmlFor="add-fact-label" className="block text-[13px] font-medium text-[var(--ink)]">
+            Display label
+          </label>
+          <input
+            id="add-fact-label"
+            type="text"
+            value={label}
+            onChange={(e) => setLabel(e.target.value)}
+            className="mt-1 h-10 w-full rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface)] px-3 text-sm text-[var(--ink)]"
+            required
+          />
+        </div>
+
+        <div>
+          <label htmlFor="add-fact-time" className="block text-[13px] font-medium text-[var(--muted)]">
+            Time / detail (optional)
+          </label>
+          <input
+            id="add-fact-time"
+            type="text"
+            value={timeLabel}
+            onChange={(e) => setTimeLabel(e.target.value)}
+            placeholder="e.g., 11:59 PM IST"
+            className="mt-1 h-10 w-full rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface)] px-3 text-sm text-[var(--ink)]"
+          />
+        </div>
+      </div>
+
+      <div>
+        <label htmlFor="add-fact-page" className="block text-[13px] font-medium text-[var(--muted)]">
+          Document page reference (optional)
+        </label>
+        <input
+          id="add-fact-page"
+          type="number"
+          min={1}
+          max={999}
+          value={page}
+          onChange={(e) => setPage(e.target.value)}
+          placeholder="e.g., 2"
+          className="mt-1 h-10 w-36 rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface)] px-3 text-sm text-[var(--ink)]"
+        />
+      </div>
+
+      <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-[var(--border)] pt-3">
+        <Button variant="outline" onClick={onClose}>
+          Cancel
+        </Button>
+        <Button type="submit">
+          <CalendarPlus className="h-4 w-4" aria-hidden="true" />
+          <span>Save course information</span>
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+function EditDraftFactForm({ resource, fact, linkPage, onClose }) {
+  const { updateDraftFact } = useCourseFlow();
+  const [label, setLabel] = useState(fact.label || "");
+  const [value, setValue] = useState(fact.value || "");
+  const [timeLabel, setTimeLabel] = useState(fact.timeLabel || "");
+  const [page, setPage] = useState(linkPage ? String(linkPage) : "");
+  const [error, setError] = useState("");
+  const isDate = isDateFactKind(fact.kind);
+
+  const handleSave = (e) => {
+    e.preventDefault();
+    try {
+      updateDraftFact(fact.id, { label, value, timeLabel, page: page || "" });
+      onClose();
+    } catch (err) {
+      setError(err.message || "Unable to update draft course information.");
+    }
+  };
+
+  return (
+    <form onSubmit={handleSave} className="space-y-4">
+      <div className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-muted)] p-3 text-[13px] text-[var(--muted)]">
+        <strong className="font-semibold text-[var(--ink)]">
+          {resource.title} is currently a Draft.
+        </strong>{" "}
+        Changes save directly without creating a published student correction announcement.
+      </div>
+
+      {error && (
+        <p role="alert" className="text-sm font-medium text-[var(--error)]">
+          {error}
+        </p>
+      )}
+
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div>
+          <label htmlFor="draft-fact-val" className="block text-[13px] font-medium text-[var(--ink)]">
+            {isDate ? "Date" : "Value"}
+          </label>
+          <input
+            id="draft-fact-val"
+            type={isDate ? "date" : "text"}
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            className="mt-1 h-10 w-full rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface)] px-3 text-sm text-[var(--ink)]"
+            required
+          />
+        </div>
+        <div>
+          <label htmlFor="draft-fact-time" className="block text-[13px] font-medium text-[var(--muted)]">
+            Time / detail (optional)
+          </label>
+          <input
+            id="draft-fact-time"
+            type="text"
+            value={timeLabel}
+            onChange={(e) => setTimeLabel(e.target.value)}
+            className="mt-1 h-10 w-full rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface)] px-3 text-sm text-[var(--ink)]"
+          />
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="sm:col-span-2">
+          <label htmlFor="draft-fact-label" className="block text-[13px] font-medium text-[var(--ink)]">
+            Label
+          </label>
+          <input
+            id="draft-fact-label"
+            type="text"
+            value={label}
+            onChange={(e) => setLabel(e.target.value)}
+            className="mt-1 h-10 w-full rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface)] px-3 text-sm text-[var(--ink)]"
+            required
+          />
+        </div>
+        <div>
+          <label htmlFor="draft-fact-page" className="block text-[13px] font-medium text-[var(--muted)]">
+            Page reference
+          </label>
+          <input
+            id="draft-fact-page"
+            type="number"
+            min={1}
+            value={page}
+            onChange={(e) => setPage(e.target.value)}
+            className="mt-1 h-10 w-full rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface)] px-3 text-sm text-[var(--ink)]"
+          />
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-[var(--border)] pt-3">
+        <Button variant="outline" onClick={onClose}>
+          Cancel
+        </Button>
+        <Button type="submit">Save draft information</Button>
+      </div>
+    </form>
+  );
 }
 
 function CorrectionEditorBody({ resource, onClose }) {
@@ -38,12 +311,21 @@ function CorrectionEditorBody({ resource, onClose }) {
   const primaryFactItem = linkedFacts[0] || null;
   const fact = primaryFactItem?.fact || null;
 
+  const isDate = isDateFactKind(fact?.kind);
   const initialDate = fact ? (fact.value === "2026-11-30" ? "2026-12-03" : fact.value) : "";
   const initialNote = primaryFactItem?.link?.page
-    ? `Page ${primaryFactItem.link.page}: follow the revised deadline.`
-    : "Please follow the revised deadline.";
+    ? `Page ${primaryFactItem.link.page}: follow the revised ${
+        fact?.kind === "deadline" ? "deadline" : "course information"
+      }.`
+    : `Please follow the revised ${
+        fact?.kind === "deadline" ? "deadline" : "course information"
+      }.`;
 
   const [newValue, setNewValue] = useState(initialDate);
+  const [timeLabel, setTimeLabel] = useState(fact?.timeLabel || "");
+  const [pageRef, setPageRef] = useState(
+    primaryFactItem?.link?.page ? String(primaryFactItem.link.page) : ""
+  );
   const [note, setNote] = useState(initialNote);
   const [reason, setReason] = useState("");
   const [customTitle, setCustomTitle] = useState(null);
@@ -75,12 +357,13 @@ function CorrectionEditorBody({ resource, onClose }) {
     e.preventDefault();
     if (!fact || submitting) return;
 
-    if (!newValue) {
-      setError("Please choose a new date.");
+    const trimmedVal = String(newValue || "").trim();
+    if (!trimmedVal) {
+      setError(`Please enter a new ${isDate ? "date" : "value"}.`);
       return;
     }
-    if (newValue === fact.value) {
-      setError("The new date must be different from the current value.");
+    if (trimmedVal === fact.value) {
+      setError(`The new ${isDate ? "date" : "value"} must differ from the current value.`);
       return;
     }
     if (!note.trim()) {
@@ -99,7 +382,7 @@ function CorrectionEditorBody({ resource, onClose }) {
       if (simulateFailure) {
         setSubmitting(false);
         setError(
-          "Publication failed due to a simulated network interruption. Your draft is preserved and no student-facing values were changed."
+          "Publication failed due to a simulated network error. Authoritative dates remain unchanged and your edits are preserved so you can retry."
         );
         return;
       }
@@ -107,7 +390,9 @@ function CorrectionEditorBody({ resource, onClose }) {
       try {
         const res = publishFactCorrection({
           factId: fact.id,
-          newValue,
+          newValue: trimmedVal,
+          timeLabel,
+          page: pageRef || undefined,
           note,
           reason,
           announcementTitle,
@@ -118,16 +403,25 @@ function CorrectionEditorBody({ resource, onClose }) {
         setSuccessInfo(res);
       } catch (err) {
         setSubmitting(false);
-        setError(err.message || "Unable to publish correction.");
+        setError(err.message || "Failed to publish correction.");
       }
-    }, 280);
+    }, 260);
   };
 
+  if (!resource) return null;
+
   if (!fact) {
+    return <AddFactForm resource={resource} onClose={onClose} />;
+  }
+
+  if (resource.status === "draft") {
     return (
-      <p className="text-sm text-[var(--muted)]">
-        This resource has no linked course fact yet. Deadline facts are currently linked to Lab 7.
-      </p>
+      <EditDraftFactForm
+        resource={resource}
+        fact={fact}
+        linkPage={primaryFactItem?.link?.page}
+        onClose={onClose}
+      />
     );
   }
 
@@ -145,11 +439,13 @@ function CorrectionEditorBody({ resource, onClose }) {
           </div>
           <p className="mt-2">
             <strong>{fact.label}</strong> is now{" "}
-            <strong className="text-[var(--primary)]">{formatFactDate(newValue)}</strong> (Revision{" "}
-            {successInfo.revision}). All linked module rows, search results, Prep Packs, and historical announcement notices now reflect this update.
+            <strong className="text-[var(--primary)]">
+              {formatFactDisplayValue(fact, newValue, false)}
+            </strong>{" "}
+            (Revision {successInfo.revision}). All linked module rows, search results, Prep Packs, and historical announcement notices now reflect this update.
           </p>
           <p className="mt-2 text-[13px] text-[var(--muted)]">
-            Initial correction acknowledgements: 0 of 200 simulated students · Pre-correction file downloads are tracked in Class readiness → Correction acks.
+            Initial correction acknowledgements: 0 of 200 simulated students · Pre-correction file downloads are tracked in Class readiness → Corrections.
           </p>
         </div>
 
@@ -172,6 +468,10 @@ function CorrectionEditorBody({ resource, onClose }) {
 
   return (
     <form id="correction-editor-form" onSubmit={handlePublish} className="space-y-4">
+      <p className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2 text-[13px] text-[var(--muted)]">
+        Correct academic information such as deadlines, class times, or locations without replacing the original file.
+      </p>
+
       {error && (
         <div
           role="alert"
@@ -189,10 +489,10 @@ function CorrectionEditorBody({ resource, onClose }) {
         <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
             <span className="block text-[13px] font-medium text-[var(--muted)]">
-              Previous value
+              Current authoritative value
             </span>
             <div className="mt-1 flex h-10 items-center rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] px-3 text-sm font-medium text-[var(--ink)] tabular-nums">
-              {formatFactDate(fact.value)}
+              {formatFactDisplayValue(fact, fact.value, false)}
               {fact.timeLabel ? ` · ${fact.timeLabel}` : ""}
             </div>
           </div>
@@ -201,11 +501,11 @@ function CorrectionEditorBody({ resource, onClose }) {
               htmlFor="correction-new-date"
               className="block text-[13px] font-medium text-[var(--ink)]"
             >
-              New deadline date
+              {isDate ? "New deadline date" : "New value"}
             </label>
             <input
               id="correction-new-date"
-              type="date"
+              type={isDate ? "date" : "text"}
               value={newValue}
               onChange={(e) => setNewValue(e.target.value)}
               className="mt-1 h-10 w-full rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface)] px-3 text-sm text-[var(--ink)]"
@@ -214,13 +514,13 @@ function CorrectionEditorBody({ resource, onClose }) {
           </div>
         </div>
 
-        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div>
+        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="sm:col-span-2">
             <label
               htmlFor="correction-note"
               className="block text-[13px] font-medium text-[var(--ink)]"
             >
-              Correction note (shown above PDF)
+              Correction note (shown above document)
             </label>
             <input
               id="correction-note"
@@ -234,6 +534,26 @@ function CorrectionEditorBody({ resource, onClose }) {
           </div>
           <div>
             <label
+              htmlFor="correction-page-ref"
+              className="block text-[13px] font-medium text-[var(--muted)]"
+            >
+              Original page (opt.)
+            </label>
+            <input
+              id="correction-page-ref"
+              type="number"
+              min={1}
+              value={pageRef}
+              onChange={(e) => setPageRef(e.target.value)}
+              placeholder="e.g., 2"
+              className="mt-1 h-10 w-full rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface)] px-3 text-sm text-[var(--ink)]"
+            />
+          </div>
+        </div>
+
+        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div>
+            <label
               htmlFor="correction-reason"
               className="block text-[13px] font-medium text-[var(--muted)]"
             >
@@ -244,7 +564,22 @@ function CorrectionEditorBody({ resource, onClose }) {
               type="text"
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              placeholder="e.g., Additional time for the lab."
+              placeholder="e.g., Additional time provided to complete the lab."
+              className="mt-1 h-10 w-full rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface)] px-3 text-sm text-[var(--ink)]"
+            />
+          </div>
+          <div>
+            <label
+              htmlFor="correction-time-label"
+              className="block text-[13px] font-medium text-[var(--muted)]"
+            >
+              Time detail (optional)
+            </label>
+            <input
+              id="correction-time-label"
+              type="text"
+              value={timeLabel}
+              onChange={(e) => setTimeLabel(e.target.value)}
               className="mt-1 h-10 w-full rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface)] px-3 text-sm text-[var(--ink)]"
             />
           </div>
@@ -278,16 +613,17 @@ function CorrectionEditorBody({ resource, onClose }) {
           <div className="mt-3 space-y-3">
             <FreshnessNotice
               variant="slip"
-              fact={{ ...fact, value: newValue || fact.value, revision: fact.revision + 1 }}
+              fact={{ ...fact, value: newValue || fact.value, timeLabel, revision: fact.revision + 1 }}
               latestChange={{
                 oldValue: fact.value,
                 newValue: newValue || fact.value,
                 revision: fact.revision + 1,
                 note,
+                reason,
                 actorId: "Prof. Sharma",
                 publishedAt: previewStamp,
               }}
-              page={primaryFactItem?.link?.page}
+              page={pageRef ? Number(pageRef) : primaryFactItem?.link?.page}
             />
             <div className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-muted)] p-3">
               <div className="text-sm font-semibold text-[var(--ink)]">
@@ -355,16 +691,26 @@ function CorrectionEditorBody({ resource, onClose }) {
 }
 
 export function CorrectionEditorModal({ open, onClose, resource }) {
+  const { getLinkedFactsForEntity } = useCourseFlow();
+  const hasLinkedFact = resource ? getLinkedFactsForEntity("resource", resource.id).length > 0 : false;
+  const title = !resource
+    ? "Course information"
+    : !hasLinkedFact
+    ? "Add course information"
+    : resource.status === "draft"
+    ? "Edit draft course information"
+    : "Correct course information";
+
   return (
     <Modal
       open={open}
       onClose={onClose}
-      title="Correct course information"
+      title={title}
       subtitle={resource ? `${resource.title} (${resource.originalFilename})` : ""}
       maxWidth="max-w-2xl"
     >
       <CorrectionEditorBody
-        key={`${resource?.id || "none"}-${open}`}
+        key={`${resource?.id || "none"}-${hasLinkedFact}-${open}`}
         resource={resource}
         onClose={onClose}
       />

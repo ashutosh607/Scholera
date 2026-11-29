@@ -1,4 +1,4 @@
-import { getFileTypeLabel } from "./format";
+import { FILE_FORMAT_GROUPS, getFileTypeLabel, getPurposeLabel, getResourceFormatMeta } from "./format";
 
 /**
  * Multi-token, case-insensitive course search with deterministic relevance ranking.
@@ -35,10 +35,11 @@ export function searchCourseResources({
       ? `week ${mod.number} module ${mod.number} ${mod.title} ${mod.objective || ""}`.toLowerCase()
       : "";
     const tagsText = (r.tags || []).join(" ").toLowerCase();
+    const purposeText = getPurposeLabel(r.purpose).toLowerCase();
     const descText = `${r.description || ""} ${r.whyItMatters || ""}`.toLowerCase();
     const annText = annByResource.get(r.id) || "";
 
-    const fullHaystack = `${titleLower} ${fileLower} ${tagsText} ${modText} ${descText} ${annText}`;
+    const fullHaystack = `${titleLower} ${fileLower} ${tagsText} ${purposeText} ${modText} ${descText} ${annText}`;
 
     // Every token must match somewhere in the resource's searchable context
     const allMatch = tokens.every((tok) => fullHaystack.includes(tok));
@@ -86,5 +87,25 @@ export function groupResourcesByType(resources) {
     type,
     label: getFileTypeLabel(type),
     items: groupsMap.get(type),
+  }));
+}
+
+/**
+ * Organizes module resources into clear display groups by actual detected format without duplicating items
+ * or altering the canonical teaching sequence (`resource.order`).
+ */
+export function groupResourcesForModule(resources) {
+  const groupsMap = new Map();
+  for (const res of resources || []) {
+    const fmt = getResourceFormatMeta(res);
+    if (!groupsMap.has(fmt.key)) groupsMap.set(fmt.key, []);
+    groupsMap.get(fmt.key).push(res);
+  }
+
+  return FILE_FORMAT_GROUPS.filter((g) => groupsMap.has(g.key)).map((g) => ({
+    key: g.key,
+    label: g.groupHeading,
+    tileType: g.tileType,
+    items: groupsMap.get(g.key),
   }));
 }

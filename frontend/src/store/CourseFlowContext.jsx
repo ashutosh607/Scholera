@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createInitialSeedState } from "@/data/seed";
 import { clearAllFileBlobs, deleteFileBlob } from "@/services/fileStorage";
+import { isDateFactKind } from "@/utils/format";
 import { CourseFlowContext } from "./useCourseFlow";
 
 const STORAGE_KEY = "scholera_courseflow_v1";
@@ -492,24 +493,32 @@ export function CourseFlowProvider({ children }) {
         const currentCourseRes = prev.resources.filter((r) => r.moduleId === moduleId);
         let maxOrder = currentCourseRes.reduce((max, r) => Math.max(max, r.order || 0), 0);
 
+        const extraFacts = [];
+        const extraFactLinks = [];
+
         const newResources = items.map((item) => {
           maxOrder += 1;
           createdIds.push(item.id);
-          return {
+          const targetModuleId = item.moduleId || moduleId;
+          const resObj = {
             id: item.id,
             courseId,
-            moduleId: item.moduleId || moduleId,
+            moduleId: targetModuleId,
             order: maxOrder,
             title: item.title,
             originalFilename: item.originalFilename,
             fileType: item.fileType,
+            formatKey: item.formatKey || undefined,
+            purpose: item.purpose || undefined,
+            mimeType: item.mimeType || undefined,
             size: item.size,
             sizeBytes: item.sizeBytes,
             required: Boolean(item.required),
             status,
             version: 1,
-            estimatedMinutes: item.estimatedMinutes || 15,
+            estimatedMinutes: Number(item.estimatedMinutes) || 15,
             description: item.description || "Uploaded course material.",
+            whyItMatters: (item.whyItMatters || "").trim() || undefined,
             externalUrl: item.externalUrl || undefined,
             tags: item.tags || [],
             hasLocalBlob: Boolean(item.hasLocalBlob),
@@ -517,12 +526,34 @@ export function CourseFlowProvider({ children }) {
             isNew: status === "published",
             addedAfterSeed: status === "published" && Boolean(item.required),
           };
+
+          if (item.initialDeadline && /^\d{4}-\d{2}-\d{2}$/.test(item.initialDeadline)) {
+            const newFactId = `fact-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+            extraFacts.push({
+              id: newFactId,
+              courseId,
+              kind: "deadline",
+              label: `${item.title} submission deadline`,
+              value: item.initialDeadline,
+              timeLabel: (item.deadlineTimeLabel || "11:59 PM IST").trim(),
+              timeZone: "IST",
+              revision: 1,
+              updatedAt: now,
+              isUserCreated: true,
+            });
+            extraFactLinks.push(
+              { factId: newFactId, entityType: "resource", entityId: item.id },
+              { factId: newFactId, entityType: "module", entityId: targetModuleId }
+            );
+          }
+
+          return resObj;
         });
 
         let nextAnnouncements = prev.announcements;
         let nextPrepPacks = prev.prepPacks;
-        let nextFacts = prev.facts;
-        let nextFactLinks = prev.factLinks;
+        let nextFacts = [...prev.facts, ...extraFacts];
+        let nextFactLinks = [...prev.factLinks, ...extraFactLinks];
 
         if (publishMode === "publishAndAnnounce" && announcementPayload) {
           const allLinkedIds = Array.from(
@@ -537,21 +568,22 @@ export function CourseFlowProvider({ children }) {
             if (prepPackPayload.prepDeadline) {
               prepFactId = `fact-prep-${Date.now()}`;
               nextFacts = [
-                ...prev.facts,
+                ...nextFacts,
                 {
                   id: prepFactId,
                   courseId,
-                  kind: "deadline",
-                  label: `${prepPackPayload.title || announcementPayload.title} preparation`,
+                  kind: "prep_date",
+                  label: `${prepPackPayload.title || announcementPayload.title} target date`,
                   value: prepPackPayload.prepDeadline,
                   timeLabel: "Before class",
                   timeZone: "IST",
                   revision: 1,
                   updatedAt: now,
+                  isUserCreated: true,
                 },
               ];
               nextFactLinks = [
-                ...prev.factLinks,
+                ...nextFactLinks,
                 {
                   factId: prepFactId,
                   entityType: "prepPack",
@@ -573,7 +605,7 @@ export function CourseFlowProvider({ children }) {
                 courseId,
                 moduleId,
                 title: prepPackPayload.title || announcementPayload.title,
-                subtitle: prepPackPayload.subtitle || "Class preparation",
+                subtitle: prepPackPayload.subtitle || "Class preparation pack",
                 instructions: announcementPayload.message,
                 resourceIds: allLinkedIds,
                 requiredResourceIds: Array.from(
@@ -583,6 +615,7 @@ export function CourseFlowProvider({ children }) {
                   ])
                 ),
                 prepFactId,
+                status: prepPackPayload.status === "draft" ? "draft" : "published",
                 estimatedMinutes:
                   Number(prepPackPayload.estimatedMinutes) ||
                   newResources.reduce((sum, r) => sum + (r.estimatedMinutes || 10), 0),
@@ -593,9 +626,10 @@ export function CourseFlowProvider({ children }) {
           }
 
           const course = prev.courses.find((c) => c.id === courseId);
+          const annId = `ann-${courseId}-${Date.now()}`;
           nextAnnouncements = [
             {
-              id: `ann-${courseId}-${Date.now()}`,
+              id: annId,
               courseId,
               title: announcementPayload.title,
               message: announcementPayload.message,
@@ -612,6 +646,19 @@ export function CourseFlowProvider({ children }) {
             },
             ...prev.announcements,
           ];
+
+          const relatedFactIds = Array.from(
+            new Set(
+              nextFactLinks
+                .filter((l) => l.entityType === "resource" && allLinkedIds.includes(l.entityId))
+                .map((l) => l.factId)
+            )
+          );
+          relatedFactIds.forEach((fid) => {
+            if (!nextFactLinks.some((l) => l.factId === fid && l.entityType === "announcement" && l.entityId === annId)) {
+              nextFactLinks = [...nextFactLinks, { factId: fid, entityType: "announcement", entityId: annId }];
+            }
+          });
         }
 
         return {
@@ -651,7 +698,10 @@ export function CourseFlowProvider({ children }) {
   }, [setState]);
 
   const replaceResourceFile = useCallback(
-    (resourceId, { originalFilename, size, sizeBytes, versionNote, hasLocalBlob, notifyStudents }) => {
+    (
+      resourceId,
+      { originalFilename, formatKey, mimeType, size, sizeBytes, versionNote, hasLocalBlob, notifyStudents }
+    ) => {
       const now = new Date().toISOString();
       setState((prev) => {
         const target = prev.resources.find((r) => r.id === resourceId);
@@ -664,6 +714,8 @@ export function CourseFlowProvider({ children }) {
             ? {
                 ...r,
                 originalFilename: originalFilename || r.originalFilename,
+                formatKey: formatKey ?? r.formatKey,
+                mimeType: mimeType ?? r.mimeType,
                 size: size || r.size,
                 sizeBytes: sizeBytes ?? r.sizeBytes,
                 version: nextVersion,
@@ -734,6 +786,7 @@ export function CourseFlowProvider({ children }) {
       commitOperation(operationId, (prev) => {
         const course = prev.courses.find((c) => c.id === payload.courseId);
         const existing = prev.announcements.find((a) => a.id === id);
+        const linkedResIds = Array.from(new Set(payload.linkedResourceIds || []));
         const record = {
           id,
           courseId: payload.courseId,
@@ -746,15 +799,37 @@ export function CourseFlowProvider({ children }) {
           status: payload.status === "draft" ? "draft" : "published",
           author: course?.instructor || "Prof. Sharma",
           publishedAt: now,
-          linkedResourceIds: payload.linkedResourceIds || [],
+          linkedResourceIds: linkedResIds,
+          prepPackId: payload.prepPackId || undefined,
           audienceCount: course?.enrolledCount ?? 200,
         };
+
+        let nextFactLinks = prev.factLinks;
+        if (record.status === "published" && linkedResIds.length > 0) {
+          const relatedFactIds = Array.from(
+            new Set(
+              prev.factLinks
+                .filter((l) => l.entityType === "resource" && linkedResIds.includes(l.entityId))
+                .map((l) => l.factId)
+            )
+          );
+          relatedFactIds.forEach((fid) => {
+            if (
+              !nextFactLinks.some(
+                (l) => l.factId === fid && l.entityType === "announcement" && l.entityId === id
+              )
+            ) {
+              nextFactLinks = [...nextFactLinks, { factId: fid, entityType: "announcement", entityId: id }];
+            }
+          });
+        }
 
         return {
           ...prev,
           announcements: existing
             ? prev.announcements.map((a) => (a.id === id ? record : a))
             : [record, ...prev.announcements],
+          factLinks: nextFactLinks,
         };
       });
 
@@ -763,10 +838,276 @@ export function CourseFlowProvider({ children }) {
     [commitOperation]
   );
 
+  const addResourceFact = useCallback(
+    (resourceId, { kind = "deadline", label, value, timeLabel = "", page }) => {
+      const resource = stateRef.current.resources.find((r) => r.id === resourceId);
+      if (!resource) {
+        throw new Error("Target resource not found.");
+      }
+      const trimmedVal = String(value || "").trim();
+      if (!trimmedVal) {
+        throw new Error("Please enter a valid value.");
+      }
+      if (
+        isDateFactKind(kind) &&
+        (!/^\d{4}-\d{2}-\d{2}$/.test(trimmedVal) ||
+          Number.isNaN(Date.parse(trimmedVal)) ||
+          new Date(trimmedVal).toISOString().slice(0, 10) !== trimmedVal)
+      ) {
+        throw new Error("Please select a valid calendar date.");
+      }
+
+      const now = new Date().toISOString();
+      const factId = `fact-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+      const cleanLabel = (label || "").trim() || `${resource.title} submission deadline`;
+
+      setState((prev) => {
+        const res = prev.resources.find((r) => r.id === resourceId);
+        if (!res) return prev;
+        const newFact = {
+          id: factId,
+          courseId: res.courseId,
+          kind,
+          label: cleanLabel,
+          value: trimmedVal,
+          timeLabel: (timeLabel || "").trim(),
+          timeZone: "IST",
+          revision: 1,
+          updatedAt: now,
+          isUserCreated: true,
+        };
+
+        const newLinks = [
+          {
+            factId,
+            entityType: "resource",
+            entityId: resourceId,
+            ...(page ? { page: Number(page) } : {}),
+          },
+          { factId, entityType: "module", entityId: res.moduleId },
+        ];
+
+        // Link any Prep Packs already referencing this resource
+        (prev.prepPacks || []).forEach((pack) => {
+          if (pack.resourceIds?.includes(resourceId) || pack.requiredResourceIds?.includes(resourceId)) {
+            newLinks.push({ factId, entityType: "prepPack", entityId: pack.id });
+          }
+        });
+
+        // Link any published announcements referencing this resource
+        (prev.announcements || []).forEach((ann) => {
+          if (ann.status === "published" && ann.linkedResourceIds?.includes(resourceId)) {
+            newLinks.push({ factId, entityType: "announcement", entityId: ann.id });
+          }
+        });
+
+        return {
+          ...prev,
+          facts: [...prev.facts, newFact],
+          factLinks: [...prev.factLinks, ...newLinks],
+        };
+      });
+
+      return { factId };
+    },
+    [setState]
+  );
+
+  const updateDraftFact = useCallback(
+    (factId, { label, value, timeLabel, page }) => {
+      const target = stateRef.current.facts.find((f) => f.id === factId);
+      if (!target) {
+        throw new Error("Course fact not found.");
+      }
+      const trimmedVal = String(value || "").trim();
+      if (!trimmedVal) {
+        throw new Error("Please enter a valid value.");
+      }
+      if (
+        isDateFactKind(target.kind) &&
+        (!/^\d{4}-\d{2}-\d{2}$/.test(trimmedVal) ||
+          Number.isNaN(Date.parse(trimmedVal)) ||
+          new Date(trimmedVal).toISOString().slice(0, 10) !== trimmedVal)
+      ) {
+        throw new Error("Please select a valid calendar date.");
+      }
+
+      const now = new Date().toISOString();
+      setState((prev) => ({
+        ...prev,
+        facts: prev.facts.map((f) =>
+          f.id === factId
+            ? {
+                ...f,
+                label: label ? label.trim() : f.label,
+                value: trimmedVal,
+                timeLabel: timeLabel !== undefined ? timeLabel.trim() : f.timeLabel,
+                updatedAt: now,
+              }
+            : f
+        ),
+        factLinks:
+          page !== undefined
+            ? prev.factLinks.map((l) =>
+                l.factId === factId && l.entityType === "resource"
+                  ? { ...l, page: page ? Number(page) : undefined }
+                  : l
+              )
+            : prev.factLinks,
+      }));
+    },
+    [setState]
+  );
+
+  const saveOrPublishPrepPack = useCallback(
+    ({
+      id,
+      courseId,
+      moduleId,
+      title,
+      subtitle,
+      instructions,
+      prepDeadline,
+      requiredResourceIds = [],
+      optionalResourceIds = [],
+      estimatedMinutes,
+      status = "published",
+    }) => {
+      const cleanTitle = (title || "").trim();
+      if (!cleanTitle) {
+        throw new Error("Preparation pack title is required.");
+      }
+      const cleanStatus = status === "draft" ? "draft" : "published";
+      const now = new Date().toISOString();
+      const packId = id || `pack-${courseId}-${Date.now()}`;
+
+      setState((prev) => {
+        const existing = (prev.prepPacks || []).find((p) => p.id === packId);
+        const courseResMap = new Map(
+          prev.resources.filter((r) => r.courseId === courseId).map((r) => [r.id, r])
+        );
+
+        const isEligibleForPack = (resId) => {
+          const r = courseResMap.get(resId);
+          if (!r) return false;
+          if (cleanStatus === "published") return r.status === "published";
+          return true;
+        };
+
+        const reqIds = Array.from(new Set(requiredResourceIds)).filter(isEligibleForPack);
+        const reqSet = new Set(reqIds);
+        const optIds = Array.from(new Set(optionalResourceIds)).filter(
+          (rid) => !reqSet.has(rid) && isEligibleForPack(rid)
+        );
+        const allResIds = [...reqIds, ...optIds];
+
+        let nextFacts = prev.facts;
+        let nextFactLinks = prev.factLinks;
+        let prepFactId = existing?.prepFactId;
+
+        if (prepDeadline && /^\d{4}-\d{2}-\d{2}$/.test(prepDeadline)) {
+          if (prepFactId && nextFacts.some((f) => f.id === prepFactId)) {
+            nextFacts = nextFacts.map((f) =>
+              f.id === prepFactId
+                ? {
+                    ...f,
+                    value: prepDeadline,
+                    label: `${cleanTitle} target date`,
+                    updatedAt: now,
+                  }
+                : f
+            );
+          } else {
+            prepFactId = `fact-prep-${Date.now()}`;
+            nextFacts = [
+              ...nextFacts,
+              {
+                id: prepFactId,
+                courseId,
+                kind: "prep_date",
+                label: `${cleanTitle} target date`,
+                value: prepDeadline,
+                timeLabel: "Before class",
+                timeZone: "IST",
+                revision: 1,
+                updatedAt: now,
+                isUserCreated: true,
+              },
+            ];
+            nextFactLinks = [
+              ...nextFactLinks,
+              { factId: prepFactId, entityType: "prepPack", entityId: packId },
+            ];
+          }
+        }
+
+        // Also link any existing resource facts of included resources to this Prep Pack so updates synchronize
+        const linkedResourceFactIds = Array.from(
+          new Set(
+            nextFactLinks
+              .filter((l) => l.entityType === "resource" && allResIds.includes(l.entityId))
+              .map((l) => l.factId)
+          )
+        );
+        linkedResourceFactIds.forEach((fid) => {
+          if (
+            !nextFactLinks.some(
+              (l) => l.factId === fid && l.entityType === "prepPack" && l.entityId === packId
+            )
+          ) {
+            nextFactLinks = [
+              ...nextFactLinks,
+              { factId: fid, entityType: "prepPack", entityId: packId },
+            ];
+          }
+        });
+
+        const computedMinutes =
+          Number(estimatedMinutes) > 0
+            ? Number(estimatedMinutes)
+            : reqIds.reduce(
+                (sum, rid) => sum + (courseResMap.get(rid)?.estimatedMinutes || 0),
+                0
+              );
+
+        const nextPack = {
+          id: packId,
+          courseId,
+          moduleId: moduleId || existing?.moduleId || "",
+          title: cleanTitle,
+          subtitle: (subtitle || "").trim() || "Class preparation pack",
+          instructions: (instructions || "").trim() || "Review the selected readings before the next lecture.",
+          resourceIds: allResIds,
+          requiredResourceIds: reqIds,
+          prepFactId,
+          submissionFactId: existing?.submissionFactId,
+          status: cleanStatus,
+          estimatedMinutes: computedMinutes,
+          publishedAt: existing?.publishedAt || now,
+          updatedAt: now,
+        };
+
+        return {
+          ...prev,
+          prepPacks: existing
+            ? prev.prepPacks.map((p) => (p.id === packId ? nextPack : p))
+            : [nextPack, ...(prev.prepPacks || [])],
+          facts: nextFacts,
+          factLinks: nextFactLinks,
+        };
+      });
+
+      return { packId };
+    },
+    [setState]
+  );
+
   const publishFactCorrection = useCallback(
     ({
       factId,
       newValue,
+      timeLabel,
+      page,
       note,
       reason,
       announcementTitle,
@@ -781,10 +1122,18 @@ export function CourseFlowProvider({ children }) {
       if (!targetFact) {
         throw new Error("Course fact not found.");
       }
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(newValue) || Number.isNaN(Date.parse(newValue)) || new Date(newValue).toISOString().slice(0, 10) !== newValue || newValue === targetFact.value) {
+      const trimmedVal = String(newValue || "").trim();
+      if (!trimmedVal || trimmedVal === targetFact.value) {
         throw new Error("New value must differ from the current value.");
       }
-
+      if (
+        isDateFactKind(targetFact.kind) &&
+        (!/^\d{4}-\d{2}-\d{2}$/.test(trimmedVal) ||
+          Number.isNaN(Date.parse(trimmedVal)) ||
+          new Date(trimmedVal).toISOString().slice(0, 10) !== trimmedVal)
+      ) {
+        throw new Error("Please select a valid calendar date.");
+      }
 
       const now = new Date().toISOString();
       const nextRevision = targetFact.revision + 1;
@@ -806,18 +1155,28 @@ export function CourseFlowProvider({ children }) {
           f.id === factId
             ? {
                 ...f,
-                value: newValue,
+                value: trimmedVal,
+                timeLabel: timeLabel !== undefined ? timeLabel.trim() : f.timeLabel,
                 revision: nextRevision,
                 updatedAt: now,
               }
             : f
         );
 
+        let updatedFactLinks = prev.factLinks;
+        if (page !== undefined) {
+          updatedFactLinks = prev.factLinks.map((l) =>
+            l.factId === factId && l.entityType === "resource"
+              ? { ...l, page: page ? Number(page) : undefined }
+              : l
+          );
+        }
+
         const newChange = {
           id: changeId,
           factId,
           oldValue: fact.value,
-          newValue,
+          newValue: trimmedVal,
           revision: nextRevision,
           note: note.trim(),
           reason: (reason || "").trim(),
@@ -847,7 +1206,7 @@ export function CourseFlowProvider({ children }) {
 
         return {
           ...prev,
-          factLinks: [...prev.factLinks, { factId, entityType: "announcement", entityId: announcementId }],
+          factLinks: [...updatedFactLinks, { factId, entityType: "announcement", entityId: announcementId }],
           facts: updatedFacts,
           factChanges: [newChange, ...prev.factChanges],
           announcements: [companionAnnouncement, ...prev.announcements],
@@ -889,6 +1248,9 @@ export function CourseFlowProvider({ children }) {
     replaceResourceFile,
     deleteResource,
     saveOrPublishAnnouncement,
+    addResourceFact,
+    updateDraftFact,
+    saveOrPublishPrepPack,
     publishFactCorrection,
   };
 

@@ -8,7 +8,13 @@ import { useCourseFlow } from "@/store/useCourseFlow";
 import { getPrepPackProgressSummary } from "@/utils/progress";
 import { formatFactDate } from "@/utils/format";
 
-export function PrepPackDrawer({ open, onClose, prepPack, onOpenResource }) {
+export function PrepPackDrawer({
+  open,
+  onClose,
+  prepPack,
+  onOpenResource,
+  onEditPrepPack,
+}) {
   const { state, getLinkedFactsForEntity, toggleComplete } = useCourseFlow();
 
   if (!prepPack) return null;
@@ -99,15 +105,37 @@ export function PrepPackDrawer({ open, onClose, prepPack, onOpenResource }) {
       title={prepPack.title}
       subtitle={prepPack.subtitle}
       headerBadge={
-        <span className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] bg-[var(--selected)] px-2 py-0.5 text-[13px] font-semibold text-[var(--primary)]">
-          Class Preparation Pack
-        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] bg-[var(--selected)] px-2 py-0.5 text-[13px] font-semibold text-[var(--primary)]">
+            Class preparation pack
+          </span>
+          {prepPack.status === "draft" && (
+            <span className="rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface)] px-2 py-0.5 text-[12px] font-semibold text-[var(--muted)]">
+              Draft · Hidden from students
+            </span>
+          )}
+          {state.role !== "student" && onEditPrepPack && (
+            <Button
+              variant="outline"
+              size="xs"
+              onClick={() => {
+                onClose();
+                onEditPrepPack(prepPack);
+              }}
+            >
+              Edit preparation pack
+            </Button>
+          )}
+        </div>
       }
       widthClass="max-w-xl"
     >
       <div className="space-y-5">
         <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface-muted)] p-4 text-sm">
           <p className="leading-relaxed text-[var(--ink)]">{prepPack.instructions}</p>
+          <p className="mt-2 text-[13px] text-[var(--muted)]">
+            A preparation pack selects key materials for a specific class. Visit the linked module for the complete topic collection and extra references.
+          </p>
           <div className="mt-3 flex flex-wrap items-center gap-4 text-[13px] text-[var(--muted)]">
             <span className="inline-flex items-center gap-1">
               <Clock className="h-3.5 w-3.5" aria-hidden="true" />

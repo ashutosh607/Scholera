@@ -203,8 +203,8 @@ await clickVisibleButton("View detailed progress");
 await wait(260);
 const studentDrawerText = await evalJS(`document.querySelector('[role="dialog"]')?.innerText || ""`);
 record(
-  "StudentProgressDrawer displays 15 modules breakdown & Remaining/Completed",
-  studentDrawerText.includes("Modules breakdown (15)") && studentDrawerText.includes("2 of 59"),
+  "StudentProgressDrawer displays 15 modules completion & Remaining/Completed",
+  studentDrawerText.includes("Module completion (15)") && studentDrawerText.includes("2 of 59"),
   ""
 );
 await snap("student-progress-drawer-1440.jpg");

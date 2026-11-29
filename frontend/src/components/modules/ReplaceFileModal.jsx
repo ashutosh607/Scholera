@@ -3,7 +3,7 @@ import { Upload } from "lucide-react";
 import { Modal } from "@/components/common/Modal";
 import { Button } from "@/components/ui/button";
 import { saveFileBlob } from "@/services/fileStorage";
-import { formatFileSize } from "@/utils/format";
+import { detectFileFormat, formatFileSize } from "@/utils/format";
 
 function ReplaceFileBody({ resource, onConfirmReplace, onClose }) {
   const [selectedFile, setSelectedFile] = useState(null);
@@ -11,6 +11,8 @@ function ReplaceFileBody({ resource, onConfirmReplace, onClose }) {
   const [notifyStudents, setNotifyStudents] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+
+  const detectedFormat = selectedFile ? detectFileFormat(selectedFile.name, selectedFile.type) : null;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -25,6 +27,8 @@ function ReplaceFileBody({ resource, onConfirmReplace, onClose }) {
       await saveFileBlob(resource.id, selectedFile);
       onConfirmReplace(resource.id, {
         originalFilename: selectedFile.name,
+        formatKey: detectedFormat?.key,
+        mimeType: selectedFile.type || undefined,
         size: formatFileSize(selectedFile.size),
         sizeBytes: selectedFile.size,
         versionNote: versionNote.trim() || `Replaced file with ${selectedFile.name}`,
@@ -41,9 +45,20 @@ function ReplaceFileBody({ resource, onConfirmReplace, onClose }) {
 
   return (
     <form id="replace-file-form" onSubmit={handleSubmit} className="space-y-4">
-      <p className="text-sm text-[var(--muted)]">
-        The resource ID stays the same so existing announcement and Prep Pack links continue working. Students who opened Version {resource.version} will see that Version {resource.version + 1} is available.
-      </p>
+      <div className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-muted)] p-3 text-[13px] text-[var(--muted)] space-y-1">
+        <p className="text-[var(--ink)] font-medium">
+          Upload a newer version while keeping the existing resource links, bookmarks, and preparation packs connected.
+        </p>
+        <p>
+          <strong className="font-medium text-[var(--ink)]">Replace file</strong> changes the actual file and preserves student completion history (showing &ldquo;Updated since you completed this material&rdquo;). Use <strong className="font-medium text-[var(--ink)]">Edit deadline / Correct course info</strong> to change dates or timings without replacing the file. Note: prior file binaries are not archived for download.
+        </p>
+      </div>
+
+      <div className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-[13px]">
+        <span className="text-[var(--muted)]">Current file: </span>
+        <span className="font-medium text-[var(--ink)] break-all">{resource.originalFilename}</span>
+        <span className="text-[var(--muted)]"> · Version {resource.version}</span>
+      </div>
 
       {error && (
         <p role="alert" className="text-sm font-medium text-[var(--error)]">
@@ -53,7 +68,7 @@ function ReplaceFileBody({ resource, onConfirmReplace, onClose }) {
 
       <div>
         <label htmlFor="replace-file-input" className="block text-[13px] font-medium text-[var(--ink)]">
-          Select corrected file
+          Select replacement file
         </label>
         <label
           htmlFor="replace-file-input"
@@ -62,7 +77,7 @@ function ReplaceFileBody({ resource, onConfirmReplace, onClose }) {
           <Upload className="h-4 w-4 text-[var(--primary)]" aria-hidden="true" />
           <span>
             {selectedFile
-              ? `${selectedFile.name} (${formatFileSize(selectedFile.size)})`
+              ? `${selectedFile.name} (${detectedFormat?.label || "File"} · ${formatFileSize(selectedFile.size)})`
               : "Browse computer for replacement file"}
           </span>
         </label>

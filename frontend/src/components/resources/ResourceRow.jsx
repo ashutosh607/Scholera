@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
   Bookmark,
+  CalendarDays,
   CheckCircle2,
   Download,
   Edit3,
@@ -15,7 +16,7 @@ import {
 import { FileTile } from "@/components/common/FileTile";
 import { FreshnessNotice } from "@/components/freshness/FreshnessNotice";
 import { Button } from "@/components/ui/button";
-import { getFileTypeLabel } from "@/utils/format";
+import { getPurposeLabel, getResourceFormatMeta } from "@/utils/format";
 import { cn } from "@/lib/utils";
 
 export function ResourceRow({
@@ -70,6 +71,7 @@ export function ResourceRow({
 
   return (
     <div
+      data-resource-module={resource.moduleId}
       className={cn(
         "group bg-[var(--surface)] transition-colors duration-[120ms]",
         nested
@@ -104,7 +106,13 @@ export function ResourceRow({
             <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px] font-normal leading-relaxed text-[var(--muted)]">
               <span className="[overflow-wrap:anywhere]">{resource.originalFilename}</span>
               <span aria-hidden="true">·</span>
-              <span>{getFileTypeLabel(resource.fileType)}</span>
+              <span>{getResourceFormatMeta(resource).label}</span>
+              {resource.purpose && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span>{getPurposeLabel(resource.purpose)}</span>
+                </>
+              )}
               {resource.size && (
                 <>
                   <span aria-hidden="true">·</span>
@@ -231,10 +239,13 @@ export function ResourceRow({
                 variant="outline"
                 size="sm"
                 onClick={() => onCorrectFact?.(resource)}
+                aria-label={`Correct course info — Edit deadline for ${resource.title}`}
                 className="min-h-9 border-[var(--correction-border)] bg-[var(--correction-bg)] text-[var(--correction)] hover:bg-[#fae7bf]"
               >
                 <FilePenLine className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Correct course info</span>
+                <span>
+                  {primaryFactItem.fact.kind === "deadline" ? "Edit deadline" : "Correct course info"}
+                </span>
               </Button>
             )}
 
@@ -277,9 +288,25 @@ export function ResourceRow({
                 <div
                   role="menu"
                   aria-label={`Actions for ${resource.title}`}
-                  className="absolute right-0 top-full z-20 mt-1 w-48 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] py-1"
+                  className="absolute right-0 top-full z-20 mt-1 w-56 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] py-1"
                   style={{ boxShadow: "var(--shadow-overlay)" }}
                 >
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      onCorrectFact?.(resource);
+                    }}
+                    className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-[var(--ink)] hover:bg-[var(--surface-muted)] cursor-pointer"
+                  >
+                    <CalendarDays className="h-4 w-4 text-[var(--primary)]" aria-hidden="true" />
+                    <span>
+                      {primaryFactItem
+                        ? "Edit deadline / Correct info"
+                        : "Add deadline / course info"}
+                    </span>
+                  </button>
                   <button
                     type="button"
                     role="menuitem"

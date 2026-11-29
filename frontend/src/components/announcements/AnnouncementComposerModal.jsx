@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from "react";
-import { AlertCircle, CheckCircle2, Eye, Users } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { AlertCircle, CheckCircle2, Eye, Search, Users } from "lucide-react";
 import { Modal } from "@/components/common/Modal";
 import { Button } from "@/components/ui/button";
 import { useCourseFlow } from "@/store/useCourseFlow";
@@ -18,6 +18,9 @@ function AnnouncementComposerBody({ courseId, initialDraft, onClose }) {
   const [linkedResourceIds, setLinkedResourceIds] = useState(
     initialDraft?.linkedResourceIds || []
   );
+  const [prepPackId, setPrepPackId] = useState(initialDraft?.prepPackId || "");
+  const [resourceSearch, setResourceSearch] = useState("");
+  const [resourceModuleFilter, setResourceModuleFilter] = useState("all");
   const [previewMode, setPreviewMode] = useState(false);
   const [simulateFailure, setSimulateFailure] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -27,9 +30,47 @@ function AnnouncementComposerBody({ courseId, initialDraft, onClose }) {
   const [publishedSuccess, setPublishedSuccess] = useState(null);
   const [operationId] = useState(() => `op-ann-${Date.now()}`);
 
-  const publishedResources = state.resources.filter(
-    (r) => r.courseId === courseId && r.status === "published"
+  const courseModules = useMemo(
+    () =>
+      state.modules
+        .filter((m) => m.courseId === courseId)
+        .sort((a, b) => (a.order || 0) - (b.order || 0)),
+    [state.modules, courseId]
   );
+
+  const moduleMap = useMemo(
+    () => new Map(courseModules.map((m) => [m.id, m])),
+    [courseModules]
+  );
+
+  const publishedResources = useMemo(
+    () =>
+      state.resources
+        .filter((r) => r.courseId === courseId && r.status === "published")
+        .sort((a, b) => (a.order || 0) - (b.order || 0)),
+    [state.resources, courseId]
+  );
+
+  const publishedPrepPacks = useMemo(
+    () =>
+      (state.prepPacks || []).filter(
+        (p) => p.courseId === courseId && p.status !== "draft"
+      ),
+    [state.prepPacks, courseId]
+  );
+
+  const filteredPublishedResources = useMemo(() => {
+    const q = resourceSearch.trim().toLowerCase();
+    return publishedResources.filter((r) => {
+      if (resourceModuleFilter !== "all" && r.moduleId !== resourceModuleFilter) {
+        return false;
+      }
+      if (!q) return true;
+      const mod = moduleMap.get(r.moduleId);
+      const hay = `${r.title} ${r.originalFilename || ""} ${mod?.title || ""}`.toLowerCase();
+      return hay.includes(q);
+    });
+  }, [publishedResources, resourceSearch, resourceModuleFilter, moduleMap]);
 
   const toggleResource = (id) => {
     setLinkedResourceIds((prev) =>
@@ -67,6 +108,7 @@ function AnnouncementComposerBody({ courseId, initialDraft, onClose }) {
           pinned,
           requiresAcknowledgement,
           linkedResourceIds,
+          prepPackId: prepPackId || undefined,
           status,
         },
         status === "published" ? operationId : undefined
@@ -162,7 +204,13 @@ function AnnouncementComposerBody({ courseId, initialDraft, onClose }) {
           </p>
           {linkedResourceIds.length > 0 && (
             <p className="mt-3 text-[13px] text-[var(--muted)]">
-              Linked resources: {linkedResourceIds.length} selected
+              Linked resources: {linkedResourceIds.length} selected (students can open them directly from this post)
+            </p>
+          )}
+          {prepPackId && (
+            <p className="mt-1 text-[13px] text-[var(--muted)]">
+              Linked preparation pack:{" "}
+              {publishedPrepPacks.find((p) => p.id === prepPackId)?.title || "Selected Prep Pack"}
             </p>
           )}
         </div>
@@ -242,26 +290,102 @@ function AnnouncementComposerBody({ courseId, initialDraft, onClose }) {
           </div>
 
           {publishedResources.length > 0 && (
-            <div>
-              <span className="block text-[13px] font-medium text-[var(--ink)]">
-                Link published course resources (optional)
-              </span>
-              <div className="mt-1.5 max-h-32 overflow-y-auto rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-muted)] p-2 space-y-1">
-                {publishedResources.slice(0, 24).map((res) => (
-                  <label
-                    key={res.id}
-                    className="flex items-center gap-2 rounded px-1.5 py-1 text-[13px] text-[var(--ink)] hover:bg-[var(--surface)] cursor-pointer"
-                  >
-                    <input
-                      type="checkbox"
-                      checked={linkedResourceIds.includes(res.id)}
-                      onChange={() => toggleResource(res.id)}
-                      className="accent-[var(--primary)]"
-                    />
-                    <span className="truncate">{res.title}</span>
-                  </label>
-                ))}
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <span className="block text-[13px] font-medium text-[var(--ink)]">
+                  Link published course materials (optional)
+                </span>
+                <span className="text-[12px] text-[var(--muted)]">
+                  {linkedResourceIds.length} selected
+                </span>
               </div>
+              <p className="text-[12px] text-[var(--muted)]">
+                Students can open the selected materials directly from this announcement.
+              </p>
+
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <div className="relative">
+                  <Search
+                    className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-[var(--muted)]"
+                    aria-hidden="true"
+                  />
+                  <input
+                    type="search"
+                    value={resourceSearch}
+                    onChange={(e) => setResourceSearch(e.target.value)}
+                    placeholder="Filter materials by title or filename..."
+                    aria-label="Filter published course materials"
+                    className="h-8 w-full rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface)] pl-8 pr-2.5 text-[12px] text-[var(--ink)]"
+                  />
+                </div>
+                <select
+                  aria-label="Filter resources by module"
+                  value={resourceModuleFilter}
+                  onChange={(e) => setResourceModuleFilter(e.target.value)}
+                  className="h-8 w-full rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface)] px-2.5 text-[12px] text-[var(--ink)]"
+                >
+                  <option value="all">All modules ({publishedResources.length})</option>
+                  {courseModules.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      Week {String(m.number).padStart(2, "0")} · {m.title}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="max-h-36 overflow-y-auto rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-muted)] p-2 space-y-1">
+                {filteredPublishedResources.length === 0 ? (
+                  <p className="px-2 py-3 text-center text-[12px] text-[var(--muted)]">
+                    No published materials match your filter.
+                  </p>
+                ) : (
+                  filteredPublishedResources.slice(0, 60).map((res) => {
+                    const mod = moduleMap.get(res.moduleId);
+                    return (
+                      <label
+                        key={res.id}
+                        className="flex items-center justify-between gap-2 rounded px-1.5 py-1 text-[13px] text-[var(--ink)] hover:bg-[var(--surface)] cursor-pointer"
+                      >
+                        <span className="flex min-w-0 items-center gap-2">
+                          <input
+                            type="checkbox"
+                            checked={linkedResourceIds.includes(res.id)}
+                            onChange={() => toggleResource(res.id)}
+                            className="accent-[var(--primary)]"
+                          />
+                          <span className="truncate">{res.title}</span>
+                        </span>
+                        {mod && (
+                          <span className="shrink-0 text-[11px] text-[var(--muted)] tabular-nums">
+                            Wk {String(mod.number).padStart(2, "0")}
+                          </span>
+                        )}
+                      </label>
+                    );
+                  })
+                )}
+              </div>
+            </div>
+          )}
+
+          {publishedPrepPacks.length > 0 && (
+            <div>
+              <label htmlFor="ann-prep-pack" className="block text-[13px] font-medium text-[var(--ink)]">
+                Link a published Preparation Pack (optional)
+              </label>
+              <select
+                id="ann-prep-pack"
+                value={prepPackId}
+                onChange={(e) => setPrepPackId(e.target.value)}
+                className="mt-1 h-9 w-full rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface)] px-2.5 text-[13px] text-[var(--ink)]"
+              >
+                <option value="">None</option>
+                {publishedPrepPacks.map((pack) => (
+                  <option key={pack.id} value={pack.id}>
+                    {pack.title}
+                  </option>
+                ))}
+              </select>
             </div>
           )}
 

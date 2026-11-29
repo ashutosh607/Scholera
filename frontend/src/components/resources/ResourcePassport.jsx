@@ -1,15 +1,18 @@
 import { useEffect, useState } from "react";
 import {
   Bookmark,
+  CalendarDays,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Download,
+  Edit3,
   ExternalLink,
   FileText,
   History,
   Maximize2,
   Minimize2,
+  RefreshCw,
 } from "lucide-react";
 import { Drawer } from "@/components/common/Drawer";
 import { FileTile } from "@/components/common/FileTile";
@@ -18,7 +21,13 @@ import { Button } from "@/components/ui/button";
 import { useCourseFlow } from "@/store/useCourseFlow";
 import { getFileBlob } from "@/services/fileStorage";
 import { createSeededResourceBlob } from "@/utils/samplePdf";
-import { formatTimestamp, getFileTypeLabel } from "@/utils/format";
+import {
+  formatFactDisplayValue,
+  formatTimestamp,
+  getFileTypeLabel,
+  getResourceFormatMeta,
+  getResourcePurposeLabel,
+} from "@/utils/format";
 import { getCourseStudents, getResourceStudyState } from "@/utils/progress";
 
 function ResourcePassportBody({
@@ -27,6 +36,9 @@ function ResourcePassportBody({
   onSelectResource,
   orderedResources,
   onOpenAnnouncement,
+  onCorrectFact,
+  onEditResource,
+  onReplaceFile,
 }) {
   const {
     state,
@@ -222,6 +234,70 @@ function ResourcePassportBody({
       }
     >
       <div className="space-y-4">
+        {/* Professor Course Management & Fact Editing Bar */}
+        {state.role !== "student" && (onCorrectFact || onEditResource || onReplaceFile) && (
+          <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface-muted)] p-3.5 space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="min-w-0">
+                <div className="text-[13px] font-semibold text-[var(--ink)]">
+                  Professor actions
+                </div>
+                <p className="text-[12px] text-[var(--muted)]">
+                  {linkedFacts[0]?.fact
+                    ? `${linkedFacts[0].fact.label}: ${formatFactDisplayValue(linkedFacts[0].fact, linkedFacts[0].fact.value, false)} · Change the deadline without replacing the original document.`
+                    : "Add a submission deadline or class detail without replacing the original file."}
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {onCorrectFact && (
+                  <Button
+                    variant="outline"
+                    size="xs"
+                    onClick={() => {
+                      onClose();
+                      onCorrectFact(resource);
+                    }}
+                    className={
+                      linkedFacts[0]?.fact
+                        ? "border-[var(--correction-border)] bg-[var(--correction-bg)] text-[var(--correction)]"
+                        : undefined
+                    }
+                  >
+                    <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{linkedFacts[0]?.fact ? "Edit deadline" : "Add deadline"}</span>
+                  </Button>
+                )}
+                {onEditResource && (
+                  <Button
+                    variant="outline"
+                    size="xs"
+                    onClick={() => {
+                      onClose();
+                      onEditResource(resource);
+                    }}
+                  >
+                    <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Edit details</span>
+                  </Button>
+                )}
+                {onReplaceFile && (
+                  <Button
+                    variant="outline"
+                    size="xs"
+                    onClick={() => {
+                      onClose();
+                      onReplaceFile(resource);
+                    }}
+                  >
+                    <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Replace file</span>
+                  </Button>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Study progress status indicator (Student) */}
         {state.role === "student" && (
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-muted)] px-3.5 py-2 text-[13px]">
@@ -434,7 +510,10 @@ function ResourcePassportBody({
 
         {!readingMode && (
           <div className="border-t border-[var(--border)] bg-[var(--surface)] py-4">
-            <h3 className="text-sm font-semibold text-[var(--ink)]">Resource Passport</h3>
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h3 className="text-sm font-semibold text-[var(--ink)]">Resource details</h3>
+              <span className="text-[12px] text-[var(--muted)]">Resource Passport · Metadata &amp; purpose</span>
+            </div>
             <dl className="mt-3 grid grid-cols-1 gap-x-4 gap-y-2.5 text-sm sm:grid-cols-2">
               <div>
                 <dt className="text-[13px] text-[var(--muted)]">Original filename</dt>
@@ -443,7 +522,19 @@ function ResourcePassportBody({
                 </dd>
               </div>
               <div>
-                <dt className="text-[13px] text-[var(--muted)]">Estimated time</dt>
+                <dt className="text-[13px] text-[var(--muted)]">File format &amp; size</dt>
+                <dd className="text-[var(--ink)] tabular-nums">
+                  {getResourceFormatMeta(resource).label} · {resource.size}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-[13px] text-[var(--muted)]">Academic purpose</dt>
+                <dd className="text-[var(--ink)]">
+                  {getResourcePurposeLabel(resource) || "General course material"}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-[13px] text-[var(--muted)]">Estimated study time</dt>
                 <dd className="text-[var(--ink)]">
                   {resource.estimatedMinutes ? `${resource.estimatedMinutes} minutes` : "Not specified"}
                 </dd>
@@ -525,6 +616,9 @@ export function ResourcePassport({
   onSelectResource,
   orderedResources = [],
   onOpenAnnouncement,
+  onCorrectFact,
+  onEditResource,
+  onReplaceFile,
 }) {
   if (!open || !resource) return null;
 
@@ -536,6 +630,9 @@ export function ResourcePassport({
       onSelectResource={onSelectResource}
       orderedResources={orderedResources}
       onOpenAnnouncement={onOpenAnnouncement}
+      onCorrectFact={onCorrectFact}
+      onEditResource={onEditResource}
+      onReplaceFile={onReplaceFile}
     />
   );
 }

@@ -1,0 +1,385 @@
+import { useEffect, useState } from "react";
+import {
+  Bookmark,
+  BookOpen,
+  CalendarDays,
+  ChartNoAxesColumn,
+  ChevronDown,
+  Clock,
+  Megaphone,
+  Plus,
+} from "lucide-react";
+import { LearningProgressCard } from "./LearningProgressCard";
+import { OverviewAction, OverviewCard, OverviewStats } from "./OverviewCard";
+import { HorizontalProgressBar } from "@/components/common/HorizontalProgressBar";
+import {
+  getClassReadinessSummary,
+  getModuleProgressSummary,
+  getPrepPackProgressSummary,
+} from "@/utils/progress";
+import { deadlineTime } from "@/utils/overview";
+import { formatFactDisplayValue, formatTimestamp, isDateFactKind } from "@/utils/format";
+
+export function CourseOverview({
+  state,
+  courseId,
+  modules,
+  resources,
+  currentModule,
+  summary,
+  student,
+  students,
+  nextStudyResource,
+  changes,
+  onOpenResource,
+  onDetails,
+  onChecklist,
+  onPrepPackEditor,
+  onFilter,
+  onUpload,
+  onAnnouncement,
+  onAnalytics,
+  onCorrect,
+}) {
+  const isStudent = state.role === "student";
+  const [wide, setWide] = useState(() => window.matchMedia("(min-width: 1320px)").matches);
+  const [expanded, setExpanded] = useState(false);
+  const [now, setNow] = useState(Date.now);
+
+  useEffect(() => {
+    const media = window.matchMedia("(min-width: 1320px)");
+    const update = () => setWide(media.matches);
+    media.addEventListener("change", update);
+    const timer = setInterval(() => setNow(Date.now()), 60000);
+    return () => {
+      media.removeEventListener("change", update);
+      clearInterval(timer);
+    };
+  }, []);
+
+  const moduleResources = resources.filter((r) => r.moduleId === currentModule?.id);
+  const moduleProgress = getModuleProgressSummary(state, courseId, currentModule?.id, student);
+  const pack = state.prepPacks.find(
+    (p) =>
+      p.courseId === courseId &&
+      p.moduleId === currentModule?.id &&
+      (!isStudent || p.status !== "draft")
+  );
+  const prep = pack ? getPrepPackProgressSummary(state, pack, student) : null;
+  const readiness = getClassReadinessSummary({
+    students,
+    targetResources: moduleResources,
+    courseId,
+  });
+  const targetKey = `mod:${currentModule?.id}`;
+
+  const deadlines = state.facts
+    .filter((f) => f.courseId === courseId && isDateFactKind(f.kind))
+    .map((fact) => ({
+      fact,
+      resource: resources.find((r) =>
+        state.factLinks.some(
+          (l) => l.factId === fact.id && l.entityType === "resource" && l.entityId === r.id
+        )
+      ),
+    }))
+    .filter(
+      ({ fact, resource }) =>
+        !isStudent ||
+        resource ||
+        state.prepPacks.some(
+          (p) =>
+            p.courseId === courseId &&
+            p.status !== "draft" &&
+            modules.some((m) => m.id === p.moduleId) &&
+            [p.prepFactId, p.submissionFactId].includes(fact.id)
+        )
+    )
+    .sort((a, b) => deadlineTime(a.fact) - deadlineTime(b.fact));
+
+  const upcoming = deadlines.find(({ fact }) => deadlineTime(fact) >= now) || null;
+  const draftCount = resources.filter((r) => r.status === "draft").length;
+  const continueResource = moduleProgress.unfinishedResources[0] || nextStudyResource;
+  const recentIds = new Set(
+    state.accessRecords
+      .filter((a) => a.studentId === "demo-student")
+      .map((a) => a.resourceId)
+  );
+  const chooseFilter = (preset) => {
+    onFilter(preset);
+    setExpanded(false);
+  };
+
+  return (
+    <aside
+      className="course-overview"
+      aria-label={isStudent ? "Student course overview" : "Professor course overview"}
+    >
+      <button
+        type="button"
+        className="overview-toggle"
+        aria-expanded={wide || expanded}
+        aria-controls="course-overview-body"
+        onClick={() => setExpanded(!expanded)}
+      >
+        <span>Course overview</span>
+        <ChevronDown className="h-4 w-4" aria-hidden="true" />
+      </button>
+
+      <div
+        id="course-overview-body"
+        hidden={!wide && !expanded}
+        className="overview-body"
+        tabIndex={0}
+        role="region"
+        aria-label="Scrollable course overview"
+      >
+        {isStudent ? (
+          <LearningProgressCard
+            summary={summary}
+            nextStudyResource={continueResource}
+            onContinueStudying={onOpenResource}
+            onOpenDetails={onDetails}
+          />
+        ) : (
+          <OverviewCard title="Course overview">
+            <OverviewStats
+              items={[
+                ["Modules", modules.length],
+                ["Materials", resources.length],
+                ["Published", resources.filter((r) => r.status === "published").length],
+              ]}
+            />
+            <p className="text-[var(--muted)]">
+              {modules.filter((m) => m.status === "published").length} of {modules.length} modules
+              published · {draftCount} draft materials
+            </p>
+          </OverviewCard>
+        )}
+
+        <OverviewCard title={isStudent ? "Module completion" : "Module insights"}>
+          {currentModule ? (
+            <>
+              <p className="font-semibold">
+                Week {String(currentModule.number).padStart(2, "0")} · {currentModule.title}
+              </p>
+              {isStudent ? (
+                <>
+                  {moduleProgress.emptyDenominator ? (
+                    <p className="text-[var(--muted)]">{moduleProgress.emptyLabel}</p>
+                  ) : (
+                    <>
+                      <p className="text-[var(--muted)] tabular-nums">
+                        {moduleProgress.completedCount} of {moduleProgress.totalRequired} required
+                        materials complete · {moduleProgress.percentComplete}%
+                      </p>
+                      <HorizontalProgressBar
+                        value={moduleProgress.percentComplete}
+                        label="Current module progress"
+                      />
+                    </>
+                  )}
+                  {prep ? (
+                    <>
+                      <p className="border-t border-[var(--border)] pt-3 font-medium">
+                        Preparation checklist · {prep.completedCount} of {prep.totalRequired} complete
+                      </p>
+                      <OverviewAction onClick={() => onChecklist(pack)}>
+                        Preparation checklist
+                      </OverviewAction>
+                    </>
+                  ) : (
+                    <p className="text-[var(--muted)]">
+                      No class preparation pack for this module yet.
+                    </p>
+                  )}
+                </>
+              ) : (
+                <>
+                  <p className="capitalize text-[var(--muted)]">
+                    {currentModule.status} · {moduleResources.length} materials ·{" "}
+                    {moduleResources.filter((r) => r.status === "draft").length} drafts
+                  </p>
+                  <h4 className="font-semibold">Class readiness</h4>
+                  <p className="text-[12px] text-[var(--muted)]">
+                    Simulated cohort ({students.length} records, including interactive demo student).
+                  </p>
+                  {readiness.emptyDenominator || !students.length ? (
+                    <p className="text-[var(--muted)]">
+                      {readiness.emptyLabel || "No student engagement available."}
+                    </p>
+                  ) : (
+                    <div className="space-y-2.5">
+                      {[
+                        ["All required complete", readiness.completeCount],
+                        ["Partially complete", readiness.partialCount],
+                        ["No completion recorded", readiness.noneCount],
+                      ].map(([label, count]) => (
+                        <div key={label}>
+                          <div className="mb-1 flex justify-between">
+                            <span>{label}</span>
+                            <span className="tabular-nums">
+                              {count} / {students.length}
+                            </span>
+                          </div>
+                          <HorizontalProgressBar
+                            value={count}
+                            max={students.length}
+                            label={`${label} students in current module`}
+                            heightClass="h-1.5"
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  <OverviewAction onClick={() => onAnalytics(targetKey)}>
+                    View student progress
+                  </OverviewAction>
+                  {onPrepPackEditor && (
+                    <OverviewAction
+                      icon={BookOpen}
+                      onClick={() => onPrepPackEditor(pack || null, currentModule.id)}
+                    >
+                      {pack ? "Edit preparation pack" : "Create preparation pack"}
+                    </OverviewAction>
+                  )}
+                </>
+              )}
+            </>
+          ) : (
+            <p className="text-[var(--muted)]">No module selected.</p>
+          )}
+        </OverviewCard>
+
+        <OverviewCard title="Upcoming deadline">
+          {upcoming ? (
+            <>
+              <p className="font-medium">{upcoming.fact.label}</p>
+              <p className="text-[var(--muted)]">
+                <time dateTime={upcoming.fact.value}>
+                  {formatFactDisplayValue(upcoming.fact)}
+                </time>
+                {upcoming.fact.timeLabel ? ` · ${upcoming.fact.timeLabel}` : ""}
+              </p>
+              {upcoming.resource && (
+                <OverviewAction onClick={() => onOpenResource(upcoming.resource)}>
+                  View related material
+                </OverviewAction>
+              )}
+            </>
+          ) : (
+            <p className="text-[var(--muted)]">No upcoming deadlines.</p>
+          )}
+          {!isStudent && deadlines.some((d) => d.resource) && (
+            <details>
+              <summary className="min-h-9 cursor-pointer py-2 font-semibold text-[var(--link)]">
+                Manage deadlines
+              </summary>
+              {deadlines
+                .filter((d) => d.resource)
+                .map(({ fact, resource }) => (
+                  <OverviewAction
+                    key={fact.id}
+                    onClick={() => onCorrect(resource)}
+                    icon={CalendarDays}
+                  >
+                    Edit deadline: {fact.label}
+                  </OverviewAction>
+                ))}
+            </details>
+          )}
+        </OverviewCard>
+
+        {isStudent && (
+          <OverviewCard title="Recent course changes">
+            <p className="text-[12px] text-[var(--muted)]">
+              Summary of recent deadlines, updates, and published materials.
+            </p>
+            {changes.length === 0 ? (
+              <p className="text-[var(--muted)]">You are caught up on recent updates.</p>
+            ) : (
+              <ul className="space-y-2.5">
+                {changes.slice(0, 2).map((item) => (
+                  <li key={item.id} className="space-y-0.5 text-[12px]">
+                    {item.resource ? (
+                      <button
+                        type="button"
+                        onClick={() => onOpenResource(item.resource)}
+                        className="text-left font-semibold text-[var(--link)] hover:underline cursor-pointer"
+                      >
+                        {item.title}
+                      </button>
+                    ) : (
+                      <span className="font-semibold text-[var(--ink)]">{item.title}</span>
+                    )}
+                    <p className="text-[var(--muted)]">
+                      {item.detail}
+                      {item.date ? ` · ${formatTimestamp(item.date)}` : ""}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <OverviewAction onClick={() => chooseFilter("whatsNew")}>
+              View all changes ({changes.length})
+            </OverviewAction>
+          </OverviewCard>
+        )}
+
+        <OverviewCard title={isStudent ? "Quick access" : "Publishing tools"}>
+          {isStudent ? (
+            <>
+              <OverviewAction
+                icon={Bookmark}
+                count={resources.filter((r) => state.bookmarkedResourceIds.includes(r.id)).length}
+                onClick={() => chooseFilter("saved")}
+              >
+                Saved materials
+              </OverviewAction>
+              <OverviewAction
+                icon={Clock}
+                count={resources.filter((r) => recentIds.has(r.id)).length}
+                onClick={() => chooseFilter("recent")}
+              >
+                Recently opened
+              </OverviewAction>
+              <OverviewAction
+                icon={Megaphone}
+                count={changes.length}
+                onClick={() => chooseFilter("whatsNew")}
+              >
+                What&apos;s new
+              </OverviewAction>
+            </>
+          ) : (
+            <>
+              {draftCount > 0 ? (
+                <OverviewAction count={draftCount} onClick={() => chooseFilter("drafts")}>
+                  Review draft materials
+                </OverviewAction>
+              ) : (
+                <p className="text-[var(--muted)]">No draft materials pending publication.</p>
+              )}
+              <OverviewAction icon={Plus} onClick={onUpload}>
+                Add learning materials
+              </OverviewAction>
+              <OverviewAction icon={Megaphone} onClick={onAnnouncement}>
+                Create announcement
+              </OverviewAction>
+              <OverviewAction icon={ChartNoAxesColumn} onClick={() => onAnalytics(targetKey)}>
+                View analytics
+              </OverviewAction>
+              {state.factChanges.some((c) =>
+                state.facts.some((f) => f.id === c.factId && f.courseId === courseId)
+              ) && (
+                <OverviewAction onClick={() => onAnalytics(targetKey, "corrections")}>
+                  View acknowledgements
+                </OverviewAction>
+              )}
+            </>
+          )}
+        </OverviewCard>
+      </div>
+    </aside>
+  );
+}
