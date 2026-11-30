@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { AnimatedAccordion } from "@/components/motion/MotionSystem";
 import { useNavigate } from "react-router-dom";
-import { CheckCircle2, HelpCircle, Lock, MessageSquarePlus, Pencil, Sparkles, Trash2 } from "lucide-react";
+import { BookOpenCheck, CheckCircle2, HelpCircle, Lock, MessageSquarePlus, Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { GuidedPracticeQuestion } from "@/components/learning/GuidedPracticeQuestion";
 import { useCourseFlow } from "@/store/useCourseFlow";
@@ -535,7 +535,7 @@ export function ResourceLearningRepairPanel({ resource, mod }) {
             <div className="space-y-2 border-t border-[var(--border)] pt-3">
               <div className="flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[var(--ink)]">
-                  <Sparkles className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+                  <BookOpenCheck className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
                   <span>Quick concept check (with progressive hints)</span>
                 </span>
                 <Button

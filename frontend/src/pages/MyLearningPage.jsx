@@ -13,7 +13,7 @@ import {
   NotebookPen,
   RefreshCw,
   ShieldAlert,
-  Sparkles,
+  BookOpenCheck,
   X,
 } from "lucide-react";
 import { Tabs } from "@/components/common/Tabs";
@@ -710,7 +710,7 @@ function LearningWorkspace() {
                   />
                 ) : (
                   <EmptyState
-                    icon={Sparkles}
+                    icon={BookOpenCheck}
                     title="No practice checks available"
                     description="Select a concept or check back once questions are published."
                   />

@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { AnimatedAccordion } from "@/components/motion/MotionSystem";
 import { usePanelMotion } from "@/components/motion/hooks";
-import { CheckCircle2, HelpCircle, Lightbulb, Sparkles, XCircle } from "lucide-react";
+import { BookOpenCheck, CheckCircle2, HelpCircle, Lightbulb, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -87,7 +87,7 @@ function QuestionAttempt({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <span className="inline-flex items-center gap-1 rounded-full bg-[var(--soft-blue)] px-2.5 py-0.5 text-[11.5px] font-semibold text-[var(--accent)]">
-            <Sparkles className="h-3 w-3" aria-hidden="true" />
+            <BookOpenCheck className="h-3 w-3" aria-hidden="true" />
             <span>{conceptTitle || "Concept check"}</span>
           </span>
           {mode === "recall" && (
