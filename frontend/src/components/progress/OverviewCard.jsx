@@ -18,7 +18,7 @@ export function OverviewAction({ children, onClick, icon: Icon, count }) {
 }
 
 export function OverviewStats({ items }) {
-  return <dl className="grid grid-cols-3 gap-1.5">
+  return <dl data-motion-summary="" className="grid grid-cols-3 gap-1.5">
     {items.map(([label, value]) => <div key={label} className="rounded-[6px] bg-[var(--surface-expanded)] px-1.5 py-2">
       <dd className="text-lg font-semibold tabular-nums"><AnimatedNumber value={value} /></dd>
       <dt className="text-[11px] leading-snug [overflow-wrap:normal] text-[var(--muted)]">{label}</dt>

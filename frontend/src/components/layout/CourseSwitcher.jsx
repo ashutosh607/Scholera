@@ -1,4 +1,5 @@
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useMotionReduced } from "@/components/motion/preferences";
+import { AnimatePresence, motion } from "motion/react";
 import { timing, easing } from "@/components/motion/tokens";
 import { useEffect, useId, useRef, useState } from "react";
 import { BookOpen, Check, ChevronDown } from "lucide-react";
@@ -11,7 +12,7 @@ export function CourseSwitcher({
   variant = "sidebar",
   label = "Current course",
 }) {
-  const reduced = useReducedMotion();
+  const reduced = useMotionReduced();
   const [open, setOpen] = useState(false);
   const [highlightedIndex, setHighlightedIndex] = useState(-1);
   const containerRef = useRef(null);
@@ -161,7 +162,7 @@ export function CourseSwitcher({
 
       <AnimatePresence>
       {open && (
-        <motion.div data-course-popup=""
+        <motion.div data-course-popup="" data-lenis-prevent=""
           initial={{ opacity: 0, y: reduced ? 0 : -4, scale: reduced ? 1 : .98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, transition: { duration: reduced ? 0 : .12 } }}
@@ -172,7 +173,7 @@ export function CourseSwitcher({
               ? "left-0 right-0 w-full"
               : "left-0 w-[264px] max-w-[calc(100vw-24px)]"
           )}
-          style={{ boxShadow: "var(--shadow-overlay)" }}
+          style={{ boxShadow: "var(--shadow-overlay)", transformOrigin: "top left" }}
         >
           <div
             id={headingId}

@@ -118,9 +118,23 @@ function UploadWorkspaceBody({
   };
 
   const enqueueFiles = (fileList) => {
-    const files = Array.from(fileList || []);
-    if (!files.length) return;
+    const rawFiles = Array.from(fileList || []);
+    if (!rawFiles.length) return;
     setError("");
+
+    const MAX_FILE_BYTES = 50 * 1024 * 1024;
+    const rejected = [];
+    const files = rawFiles.filter((f) => {
+      if (f.size > MAX_FILE_BYTES) {
+        rejected.push(`${f.name} exceeds 50 MB limit`);
+        return false;
+      }
+      return true;
+    });
+    if (rejected.length > 0) {
+      setError(`Skipped ${rejected.length} file(s): ${rejected.join("; ")}.`);
+    }
+    if (!files.length) return;
 
     const newItems = files.map((file, idx) => {
       const id = `res-up-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
@@ -443,13 +457,13 @@ function UploadWorkspaceBody({
         }}
         className={`rounded-[var(--radius-md)] border border-dashed p-5 text-center transition-colors ${
           isDragging
-            ? "border-[var(--primary)] bg-[var(--selected)]"
+            ? "border-[var(--accent)] bg-[var(--soft-blue)]"
             : "border-[var(--border-control)] bg-[var(--surface-muted)]"
         }`}
       >
-        <Upload className="mx-auto h-6 w-6 text-[var(--primary)]" aria-hidden="true" />
+        <Upload className="mx-auto h-6 w-6 text-[var(--accent)]" aria-hidden="true" />
         <p className="mt-2 text-sm font-medium text-[var(--ink)]">
-          Drag files from your computer and drop them here, or browse files.
+          Drag and drop your files here.
         </p>
         <p className="mt-0.5 text-[13px] text-[var(--muted)]">
           Supports PDF, slides, Word documents, spreadsheets, code, audio/video, images, and text. Files stay in local browser storage on this device.

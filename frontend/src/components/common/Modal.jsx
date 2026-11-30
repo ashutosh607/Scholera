@@ -1,5 +1,6 @@
 import { useOverlayMotion } from "@/components/motion/hooks";
 import { useId, useRef } from "react";
+import { createPortal } from 'react-dom';
 import { useDialogFocus } from "./useDialogFocus";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -22,10 +23,10 @@ function ModalBody({
 
   if (!open) return null;
 
-  return (
+  return createPortal(
     <div
       ref={overlayRef}
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#2F3B4B]/35 p-0 sm:p-4"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center overflow-hidden bg-[#2F3B4B]/35 p-0 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
@@ -73,7 +74,7 @@ function ModalBody({
           </div>
         )}
       </div>
-    </div>
+    </div>, document.body
   );
 }
 

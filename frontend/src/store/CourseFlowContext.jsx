@@ -513,6 +513,65 @@ export function CourseFlowProvider({ children }) {
     });
   }, [setState]);
 
+  const reorderModules = useCallback(
+    (courseId, orderedModuleIds) => {
+      const uniqueIds = Array.from(new Set(orderedModuleIds || []));
+      if (!courseId || uniqueIds.length === 0) {
+        return { ok: false, error: "Invalid module order." };
+      }
+      const previousOrder = stateRef.current.modules
+        .filter((m) => m.courseId === courseId)
+        .map((m) => ({ id: m.id, number: m.number }));
+
+      try {
+        setState((prev) => {
+          const courseModIds = new Set(
+            prev.modules.filter((m) => m.courseId === courseId).map((m) => m.id)
+          );
+          const validOrdered = uniqueIds.filter((id) => courseModIds.has(id));
+          if (validOrdered.length === 0) return prev;
+          const remaining = prev.modules
+            .filter((m) => m.courseId === courseId && !validOrdered.includes(m.id))
+            .sort((a, b) => a.number - b.number)
+            .map((m) => m.id);
+          const finalOrder = [...validOrdered, ...remaining];
+          const numberById = new Map(finalOrder.map((id, idx) => [id, idx + 1]));
+          return {
+            ...prev,
+            modules: prev.modules.map((m) =>
+              m.courseId === courseId && numberById.has(m.id)
+                ? { ...m, number: numberById.get(m.id) }
+                : m
+            ),
+          };
+        });
+        return { ok: true, previousOrder };
+      } catch (err) {
+        return { ok: false, error: err.message || "Unable to save module order." };
+      }
+    },
+    [setState]
+  );
+
+  const restoreModulesOrder = useCallback(
+    (courseId, previousOrder = []) => {
+      if (!courseId || !previousOrder.length) return { ok: false };
+      const map = new Map(previousOrder.map((item) => [item.id, item.number]));
+      try {
+        setState((prev) => ({
+          ...prev,
+          modules: prev.modules.map((m) =>
+            m.courseId === courseId && map.has(m.id) ? { ...m, number: map.get(m.id) } : m
+          ),
+        }));
+        return { ok: true };
+      } catch (err) {
+        return { ok: false, error: err.message || "Unable to restore module order." };
+      }
+    },
+    [setState]
+  );
+
   const deleteModule = useCallback((moduleId) => {
     setState((prev) => {
       const deletedResIds = prev.resources
@@ -753,6 +812,130 @@ export function CourseFlowProvider({ children }) {
       }),
     }));
   }, [setState]);
+
+  const reorderModuleResources = useCallback(
+    (moduleId, orderedResourceIds) => {
+      const uniqueIds = Array.from(new Set(orderedResourceIds || []));
+      if (!moduleId || uniqueIds.length === 0) {
+        return { ok: false, error: "Invalid material order." };
+      }
+      const previousResources = stateRef.current.resources
+        .filter((r) => r.moduleId === moduleId)
+        .map((r) => ({ id: r.id, moduleId: r.moduleId, order: r.order }));
+
+      try {
+        setState((prev) => {
+          const modResIds = new Set(
+            prev.resources.filter((r) => r.moduleId === moduleId).map((r) => r.id)
+          );
+          const validOrdered = uniqueIds.filter((id) => modResIds.has(id));
+          if (validOrdered.length === 0) return prev;
+          const remaining = prev.resources
+            .filter((r) => r.moduleId === moduleId && !validOrdered.includes(r.id))
+            .sort((a, b) => (a.order || 0) - (b.order || 0))
+            .map((r) => r.id);
+          const finalOrder = [...validOrdered, ...remaining];
+          const orderById = new Map(finalOrder.map((id, idx) => [id, idx + 1]));
+          return {
+            ...prev,
+            resources: prev.resources.map((r) =>
+              r.moduleId === moduleId && orderById.has(r.id)
+                ? { ...r, order: orderById.get(r.id) }
+                : r
+            ),
+          };
+        });
+        return { ok: true, previousResources };
+      } catch (err) {
+        return { ok: false, error: err.message || "Unable to save material order." };
+      }
+    },
+    [setState]
+  );
+
+  const moveResourceToModule = useCallback(
+    (resourceId, targetModuleId, targetIndex = null) => {
+      const targetRes = stateRef.current.resources.find((r) => r.id === resourceId);
+      const targetMod = stateRef.current.modules.find((m) => m.id === targetModuleId);
+      if (!targetRes || !targetMod || targetRes.courseId !== targetMod.courseId) {
+        return { ok: false, error: "Invalid destination module." };
+      }
+
+      const sourceModuleId = targetRes.moduleId;
+      const previousResources = stateRef.current.resources
+        .filter((r) => r.moduleId === sourceModuleId || r.moduleId === targetModuleId)
+        .map((r) => ({ id: r.id, moduleId: r.moduleId, order: r.order }));
+
+      try {
+        setState((prev) => {
+          const sourceList = prev.resources
+            .filter((r) => r.moduleId === sourceModuleId && r.id !== resourceId)
+            .sort((a, b) => (a.order || 0) - (b.order || 0));
+
+          const destList =
+            sourceModuleId === targetModuleId
+              ? [...sourceList]
+              : prev.resources
+                  .filter((r) => r.moduleId === targetModuleId && r.id !== resourceId)
+                  .sort((a, b) => (a.order || 0) - (b.order || 0));
+
+          const insertAt =
+            typeof targetIndex === "number" && targetIndex >= 0
+              ? Math.min(targetIndex, destList.length)
+              : destList.length;
+          destList.splice(insertAt, 0, targetRes);
+
+          const updates = new Map();
+          if (sourceModuleId !== targetModuleId) {
+            sourceList.forEach((r, idx) => {
+              updates.set(r.id, { moduleId: sourceModuleId, order: idx + 1 });
+            });
+          }
+          destList.forEach((r, idx) => {
+            updates.set(r.id, { moduleId: targetModuleId, order: idx + 1 });
+          });
+
+          return {
+            ...prev,
+            resources: prev.resources.map((r) => {
+              const patch = updates.get(r.id);
+              if (!patch) return r;
+              return {
+                ...r,
+                moduleId: patch.moduleId,
+                order: patch.order,
+                updatedAt: r.id === resourceId ? new Date().toISOString() : r.updatedAt,
+              };
+            }),
+          };
+        });
+        return { ok: true, previousResources, targetModuleTitle: targetMod.title };
+      } catch (err) {
+        return { ok: false, error: err.message || "Unable to move material." };
+      }
+    },
+    [setState]
+  );
+
+  const restoreResourcesOrder = useCallback(
+    (previousResources = []) => {
+      if (!previousResources.length) return { ok: false };
+      const map = new Map(previousResources.map((item) => [item.id, item]));
+      try {
+        setState((prev) => ({
+          ...prev,
+          resources: prev.resources.map((r) => {
+            const snap = map.get(r.id);
+            return snap ? { ...r, moduleId: snap.moduleId, order: snap.order } : r;
+          }),
+        }));
+        return { ok: true };
+      } catch (err) {
+        return { ok: false, error: err.message || "Unable to restore material order." };
+      }
+    },
+    [setState]
+  );
 
   const replaceResourceFile = useCallback(
     (
@@ -1940,9 +2123,14 @@ export function CourseFlowProvider({ children }) {
     createModule,
     updateModule,
     reorderModule,
+    reorderModules,
+    restoreModulesOrder,
     deleteModule,
     addUploadedResources,
     updateResource,
+    reorderModuleResources,
+    moveResourceToModule,
+    restoreResourcesOrder,
     replaceResourceFile,
     deleteResource,
     saveOrPublishAnnouncement,

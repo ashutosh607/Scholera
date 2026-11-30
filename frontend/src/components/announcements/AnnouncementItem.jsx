@@ -1,4 +1,6 @@
-import { motion, useIsPresent, useReducedMotion } from "motion/react";
+import { useMotionReduced } from "@/components/motion/preferences";
+import { AnimatedAccordion } from "@/components/motion/MotionSystem";
+import { motion, useIsPresent } from "motion/react";
 import { useState } from "react";
 import {
   ArrowRight,
@@ -49,7 +51,7 @@ export function AnnouncementItem({
 }) {
   const [showStatsDetails, setShowStatsDetails] = useState(false);
   const present = useIsPresent();
-  const reduced = useReducedMotion();
+  const reduced = useMotionReduced();
   const isDraft = announcement.status === "draft";
   const isCorrection = announcement.category === "deadline_change" || Boolean(announcement.factChangeId);
 
@@ -213,6 +215,7 @@ export function AnnouncementItem({
                 size="xs"
                 onClick={() => onToggleAcknowledge?.(announcement.id)}
                 aria-pressed={isAcknowledged}
+                data-completed={isAcknowledged}
                 className={cn(
                   isAcknowledged
                     ? "border-[var(--success)]/25 bg-[var(--success-bg)] text-[var(--success)] hover:bg-[var(--success-bg)]/80"
@@ -294,8 +297,8 @@ export function AnnouncementItem({
               </div>
             </div>
 
-            {!isDraft && showStatsDetails && stats && (
-              <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface-muted)]/70 p-3.5 space-y-3 text-[13px] text-[var(--ink)]">
+            {!isDraft && stats && (
+              <AnimatedAccordion open={showStatsDetails} className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface-muted)]/70 p-3.5 space-y-3 text-[13px] text-[var(--ink)]">
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div className="space-y-1">
                     <div className="flex items-center justify-between gap-2 tabular-nums">
@@ -402,7 +405,7 @@ export function AnnouncementItem({
                     </div>
                   </div>
                 )}
-              </div>
+              </AnimatedAccordion>
             )}
           </div>
         )}

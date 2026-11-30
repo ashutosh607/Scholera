@@ -1,4 +1,5 @@
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useMotionReduced } from "@/components/motion/preferences";
+import { AnimatePresence, motion } from "motion/react";
 import { useDialogFocus } from "@/components/common/useDialogFocus";
 import { ContentTransition, AnimatedNumber, NavigationSurface } from "@/components/motion/MotionSystem";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -41,7 +42,7 @@ export function AppShell({ children }) {
   const isStudent = state.role === "student";
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const mobilePanelRef = useRef(null);
-  const reduced = useReducedMotion();
+  const reduced = useMotionReduced();
   useDialogFocus(mobileNavOpen, mobilePanelRef, () => setMobileNavOpen(false));
 
   useEffect(() => {
@@ -177,7 +178,7 @@ export function AppShell({ children }) {
       <AnimatePresence>
       {mobileNavOpen && (
         <NavigationSurface
-          className="fixed inset-0 z-50 flex lg:hidden"
+          className="fixed inset-0 z-50 flex overflow-hidden lg:hidden"
           role="dialog"
           aria-modal="true"
           aria-label="Course navigation drawer"

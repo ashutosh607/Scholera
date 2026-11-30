@@ -232,7 +232,7 @@ button, a, input, select, textarea { scroll-margin: 88px 0; }
 
 /* Shared motion language: functional feedback only, no changes to design tokens. */
 :root {
-  --motion-feedback: 100ms;
+  --motion-feedback: 140ms;
   --motion-control: 150ms;
   --motion-popover: 180ms;
   --motion-content: 220ms;
@@ -249,12 +249,16 @@ button svg, summary svg { transition: color var(--motion-control), transform var
 [data-completed=true] .lucide-circle-check, [data-completed=true] .lucide-circle-check-2 { animation: state-confirm 180ms var(--motion-entrance); }
 [data-motion-item] { transition: background-color var(--motion-control), border-color var(--motion-control); }
 .overlay-panel { animation: none; }
-.motion-module-content > :first-child { animation: content-arrive 180ms var(--motion-entrance); }
+.motion-module-content > :nth-child(-n+4) { animation: module-content-arrive 240ms var(--motion-entrance) backwards; }
+.motion-module-content > :nth-child(2) { animation-delay: 35ms; }
+.motion-module-content > :nth-child(3) { animation-delay: 70ms; }
+.motion-module-content > :nth-child(4) { animation-delay: 105ms; }
 [role=status], [role=alert] { animation: feedback-arrive 150ms var(--motion-standard); }
 .action-disclosure[open] > div { animation: popover-arrive var(--motion-popover) var(--motion-entrance); transform-origin: top right; }
 @keyframes bookmark-confirm { 50% { transform: scale(1.12); } }
 @keyframes state-confirm { from { opacity: .4; transform: scale(.92); } to { opacity: 1; transform: scale(1); } }
 @keyframes content-arrive { from { opacity: .4; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+@keyframes module-content-arrive { from { opacity: .4; translate: 0 8px; } to { opacity: 1; translate: 0 0; } }
 @keyframes feedback-arrive { from { opacity: .4; } to { opacity: 1; } }
 @keyframes popover-arrive { from { opacity: 0; transform: translateY(-4px) scale(.98); } to { opacity: 1; transform: none; } }
 @supports (interpolate-size: allow-keywords) {
@@ -272,3 +276,21 @@ button svg, summary svg { transition: color var(--motion-control), transform var
 [data-motion-message] { animation: content-arrive 200ms var(--motion-entrance); }
 [data-motion-status] { transition: background-color var(--motion-control), border-color var(--motion-control), color var(--motion-control); }
 [data-motion-status=resolved] svg { animation: state-confirm 180ms var(--motion-entrance); }
+
+/* Each property has one owner: CSS controls feedback, dnd-kit owns sortable
+   transforms, Motion owns accordion height, GSAP owns metric/page timelines. */
+.chart-segment { transition: opacity var(--motion-control) var(--motion-standard); }
+.chart-tooltip { opacity: 0; translate: 0 3px; transition: opacity var(--motion-control), translate var(--motion-control); box-shadow: var(--shadow-overlay); overflow-wrap: anywhere; }
+.chart-tooltip[data-visible=true] { opacity: 1; translate: 0 0; }
+[data-motion-empty] { animation: module-content-arrive 240ms var(--motion-entrance); }
+details[open] > summary .lucide-chevron-down { rotate: 180deg; }
+summary .lucide-chevron-down { transition: rotate var(--motion-content) var(--motion-standard); }
+.action-disclosure::details-content { height: auto; overflow: visible; }
+.action-disclosure > div { max-width: calc(100vw - 32px); }
+@media (hover: hover) and (pointer: fine) {
+  [data-slot=button]:hover .lucide-arrow-right, .overview-action:hover .lucide-arrow-right { translate: 3px 0; }
+  [data-slot=button] .lucide-arrow-right, .overview-action .lucide-arrow-right { transition: translate var(--motion-control) var(--motion-standard); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-slot=button]:hover .lucide-arrow-right, .overview-action:hover .lucide-arrow-right { translate: none; }
+}

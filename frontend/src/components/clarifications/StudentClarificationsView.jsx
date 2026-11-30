@@ -1,5 +1,6 @@
 import { AnimatedNumber } from "@/components/motion/MotionSystem";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import { useListMotion, usePanelMotion } from "@/components/motion/hooks";
 import {
   ArrowLeft,
   BookOpen,
@@ -112,6 +113,10 @@ export function StudentClarificationsView({
     () => filteredThreads.find((t) => t.id === selectedThreadId) || null,
     [filteredThreads, selectedThreadId]
   );
+  const threadListRef = useRef(null);
+  useListMotion(threadListRef, `${activeTab}:${filteredThreads.map(thread => thread.id).join(":")}`);
+  const detailRef = usePanelMotion(`${activeTab}:${selectedThread?.id || ""}`);
+
 
   const tabs = [
     { id: "active", label: "Active", count: counts.studentSummary.active },
@@ -216,13 +221,13 @@ export function StudentClarificationsView({
 
       {/* Compact softly coloured status summaries */}
       <div className="flex flex-wrap items-center gap-2.5">
-        <div className="inline-flex items-center gap-2.5 rounded-[var(--radius-md)] border border-[var(--correction-border)] bg-[var(--correction-bg)] px-3.5 py-2">
+        <div data-motion-summary="" className="inline-flex items-center gap-2.5 rounded-[var(--radius-md)] border border-[var(--correction-border)] bg-[var(--correction-bg)] px-3.5 py-2">
           <span className="text-[12.5px] font-medium text-[var(--correction)]">Awaiting response</span>
           <span className="text-[16px] font-bold text-[var(--correction)] tabular-nums">
             <AnimatedNumber value={counts.studentSummary.awaiting} />
           </span>
         </div>
-        <div className="inline-flex items-center gap-2.5 rounded-[var(--radius-md)] border border-[var(--powder)] bg-[var(--soft-blue)] px-3.5 py-2">
+        <div data-motion-summary="" className="inline-flex items-center gap-2.5 rounded-[var(--radius-md)] border border-[var(--powder)] bg-[var(--soft-blue)] px-3.5 py-2">
           <span className="text-[12.5px] font-medium text-[var(--accent)]">
             Answered &amp; awaiting review
           </span>
@@ -230,7 +235,7 @@ export function StudentClarificationsView({
             <AnimatedNumber value={counts.studentSummary.answered} />
           </span>
         </div>
-        <div className="inline-flex items-center gap-2.5 rounded-[var(--radius-md)] border border-[var(--success)]/25 bg-[var(--success-bg)] px-3.5 py-2">
+        <div data-motion-summary="" className="inline-flex items-center gap-2.5 rounded-[var(--radius-md)] border border-[var(--success)]/25 bg-[var(--success-bg)] px-3.5 py-2">
           <span className="text-[12.5px] font-medium text-[var(--success)]">Resolved</span>
           <span className="text-[16px] font-bold text-[var(--success)] tabular-nums">
             <AnimatedNumber value={counts.studentSummary.resolved} />
@@ -395,6 +400,7 @@ export function StudentClarificationsView({
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
           {/* Thread List */}
           <div
+            ref={threadListRef}
             className={`space-y-2 lg:col-span-5 ${
               selectedThread ? "hidden lg:block" : "block"
             }`}
@@ -403,7 +409,7 @@ export function StudentClarificationsView({
               const isSelected = selectedThread?.id === thread.id;
               return (
                 <button
-                  key={thread.id}
+                  key={thread.id} data-motion-item={thread.id}
                   type="button"
                   onClick={() => handleSelectThread(thread)}
                   className={`w-full rounded-[var(--radius-md)] border p-3.5 text-left transition-colors duration-150 cursor-pointer ${
@@ -444,6 +450,7 @@ export function StudentClarificationsView({
 
           {/* Selected Thread Correspondence Detail */}
           <div
+            ref={detailRef}
             className={`lg:col-span-7 ${
               selectedThread ? "block" : "hidden lg:block"
             }`}
@@ -455,7 +462,7 @@ export function StudentClarificationsView({
             ) : (
               <div
                 key={selectedThread.id}
-                className="tab-panel-enter rounded-[var(--radius-feature)] border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4"
+                className="rounded-[var(--radius-feature)] border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4"
                 style={{ boxShadow: "var(--shadow-feature)" }}
               >
                 <div className="lg:hidden">

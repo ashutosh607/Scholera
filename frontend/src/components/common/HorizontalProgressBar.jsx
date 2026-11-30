@@ -1,5 +1,6 @@
+import { useMotionReduced } from "@/components/motion/preferences";
 import { useRef } from "react";
-import { motion, useReducedMotion, useInView } from "motion/react";
+import { motion, useInView } from "motion/react";
 import { timing, easing } from "@/components/motion/tokens";
 import { cn } from "@/lib/utils";
 
@@ -11,7 +12,7 @@ export function HorizontalProgressBar({
   heightClass = "h-2",
   className,
 }) {
-  const reduced = useReducedMotion();
+  const reduced = useMotionReduced();
   const ref = useRef(null);
   const seen = useInView(ref, { once: true, initial: typeof IntersectionObserver === "undefined" });
   const visible = typeof IntersectionObserver === "undefined" || seen;

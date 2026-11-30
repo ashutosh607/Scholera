@@ -1,5 +1,6 @@
 import { AnimatedNumber } from "@/components/motion/MotionSystem";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import { useListMotion, usePanelMotion } from "@/components/motion/hooks";
 import {
   AlertCircle,
   ArrowLeft,
@@ -161,6 +162,10 @@ export function ProfessorClarificationsView({
     () => filteredThreads.find((t) => t.id === selectedThreadId) || null,
     [filteredThreads, selectedThreadId]
   );
+  const threadListRef = useRef(null);
+  useListMotion(threadListRef, `${activeTab}:${filteredThreads.map(thread => thread.id).join(":")}`);
+  const detailRef = usePanelMotion(`${activeTab}:${selectedThread?.id || ""}`);
+
 
   const loadComposerFromDraft = (thread) => {
     const draft = state.clarificationDrafts?.[thread.id];
@@ -265,25 +270,25 @@ export function ProfessorClarificationsView({
 
       {/* Compact softly coloured status summaries */}
       <div className="flex flex-wrap items-center gap-2.5">
-        <div className="inline-flex items-center gap-2.5 rounded-[var(--radius-md)] border border-[var(--correction-border)] bg-[var(--correction-bg)] px-3.5 py-2">
+        <div data-motion-summary="" className="inline-flex items-center gap-2.5 rounded-[var(--radius-md)] border border-[var(--correction-border)] bg-[var(--correction-bg)] px-3.5 py-2">
           <span className="text-[12.5px] font-medium text-[var(--correction)]">Awaiting response</span>
           <span className="text-[16px] font-bold text-[var(--correction)] tabular-nums">
             <AnimatedNumber value={counts.professorSummary.awaiting} />
           </span>
         </div>
-        <div className="inline-flex items-center gap-2.5 rounded-[var(--radius-md)] border border-[var(--correction-border)] bg-[var(--correction-bg)] px-3.5 py-2">
+        <div data-motion-summary="" className="inline-flex items-center gap-2.5 rounded-[var(--radius-md)] border border-[var(--correction-border)] bg-[var(--correction-bg)] px-3.5 py-2">
           <span className="text-[12.5px] font-medium text-[var(--correction)]">Follow-up needed</span>
           <span className="text-[16px] font-bold text-[var(--correction)] tabular-nums">
             <AnimatedNumber value={counts.professorSummary.followupNeeded} />
           </span>
         </div>
-        <div className="inline-flex items-center gap-2.5 rounded-[var(--radius-md)] border border-[var(--powder)] bg-[var(--soft-blue)] px-3.5 py-2">
+        <div data-motion-summary="" className="inline-flex items-center gap-2.5 rounded-[var(--radius-md)] border border-[var(--powder)] bg-[var(--soft-blue)] px-3.5 py-2">
           <span className="text-[12.5px] font-medium text-[var(--accent)]">Answered</span>
           <span className="text-[16px] font-bold text-[var(--accent)] tabular-nums">
             <AnimatedNumber value={counts.professorSummary.answered} />
           </span>
         </div>
-        <div className="inline-flex items-center gap-2.5 rounded-[var(--radius-md)] border border-[var(--success)]/25 bg-[var(--success-bg)] px-3.5 py-2">
+        <div data-motion-summary="" className="inline-flex items-center gap-2.5 rounded-[var(--radius-md)] border border-[var(--success)]/25 bg-[var(--success-bg)] px-3.5 py-2">
           <span className="text-[12.5px] font-medium text-[var(--success)]">Student resolved</span>
           <span className="text-[16px] font-bold text-[var(--success)] tabular-nums">
             <AnimatedNumber value={counts.professorSummary.resolved} />
@@ -406,6 +411,7 @@ export function ProfessorClarificationsView({
             <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
               {/* Inbox list */}
               <div
+                ref={threadListRef}
                 className={`space-y-2 lg:col-span-5 ${
                   selectedThread ? "hidden lg:block" : "block"
                 }`}
@@ -417,7 +423,7 @@ export function ProfessorClarificationsView({
                     : 0;
                   return (
                     <button
-                      key={thread.id}
+                      key={thread.id} data-motion-item={thread.id}
                       type="button"
                       onClick={() => handleSelectThread(thread)}
                       className={`w-full rounded-[var(--radius-md)] border p-3 text-left transition-colors cursor-pointer ${
@@ -455,6 +461,7 @@ export function ProfessorClarificationsView({
 
               {/* Selected Question & Response Composer */}
               <div
+                ref={detailRef}
                 className={`lg:col-span-7 ${
                   selectedThread ? "block" : "hidden lg:block"
                 }`}

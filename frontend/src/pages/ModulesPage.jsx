@@ -3,10 +3,27 @@ import { AnimatedAccordion, MotionList } from "@/components/motion/MotionSystem"
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
+  DndContext,
+  DragOverlay,
+  KeyboardSensor,
+  PointerSensor,
+  TouchSensor,
+  closestCenter,
+  useSensor,
+  useSensors,
+} from "@dnd-kit/core";
+import {
+  SortableContext,
+  arrayMove,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import {
   ArrowDown,
   ArrowRight,
   ArrowUp,
   BookOpen,
+  CheckCircle2,
   ChevronDown,
   ChevronUp,
   Compass,
@@ -14,13 +31,16 @@ import {
   Eye,
   EyeOff,
   FolderPlus,
+  GripVertical,
   Megaphone,
   Plus,
+  RotateCcw,
   SlidersHorizontal,
   Trash2,
   Upload,
   X,
 } from "lucide-react";
+import { SortableModuleItem, SortableResourceItem } from "@/components/modules/DndCourseWrappers";
 import { ActionDisclosure } from "@/components/common/ActionDisclosure";
 import { MaterialSection } from "@/components/modules/MaterialSection";
 import { HorizontalProgressBar } from "@/components/common/HorizontalProgressBar";
@@ -81,8 +101,13 @@ export function ModulesPage() {
     createModule,
     updateModule,
     reorderModule,
+    reorderModules,
+    restoreModulesOrder,
     deleteModule,
     updateResource,
+    reorderModuleResources,
+    moveResourceToModule,
+    restoreResourcesOrder,
     replaceResourceFile,
     deleteResource,
   } = useCourseFlow();
@@ -131,6 +156,7 @@ export function ModulesPage() {
     defaultModuleId: "",
   });
   const [editResource, setEditResource] = useState(null);
+  const [moveResourceTarget, setMoveResourceTarget] = useState(null);
   const [replaceResource, setReplaceResource] = useState(null);
   const [correctionResource, setCorrectionResource] = useState(null);
   const [deleteConfirm, setDeleteConfirm] = useState(null);
@@ -142,6 +168,33 @@ export function ModulesPage() {
     initialTargetKey: "",
     initialCorrectionId: "",
   });
+
+  // Drag-and-drop & Undo toast state (Professor only)
+  const [activeDragItem, setActiveDragItem] = useState(null);
+  const [dropTargetModId, setDropTargetModId] = useState(null);
+  const hoverExpandTimerRef = useRef(null);
+  const hoverTargetModRef = useRef(null);
+  const [toast, setToast] = useState(null);
+  const toastTimerRef = useRef(null);
+
+  const showToast = (message, { type = "success", undoFn = null } = {}) => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    setToast({ message, type, undoFn });
+    toastTimerRef.current = setTimeout(() => setToast(null), 6500);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (hoverExpandTimerRef.current) clearTimeout(hoverExpandTimerRef.current);
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
+  }, []);
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 180, tolerance: 6 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+  );
 
   useEffect(() => {
     if (!filtersOpen) return;
@@ -619,7 +672,141 @@ export function ModulesPage() {
   const showListInsteadOfAccordions =
     activeTab !== "byModule" || hasFilterCriteria;
 
-  const renderResourceItem = (res, showModuleContext = false, nested = false) => {
+  const clearHoverExpand = () => {
+    if (hoverExpandTimerRef.current) {
+      clearTimeout(hoverExpandTimerRef.current);
+      hoverExpandTimerRef.current = null;
+    }
+    hoverTargetModRef.current = null;
+    setDropTargetModId(null);
+  };
+
+  const handleDragStart = (event) => {
+    if (isStudent) return;
+    const data = event.active.data.current;
+    if (!data) return;
+    setActiveDragItem({
+      type: data.type,
+      item: data.type === "module" ? data.module : data.resource,
+      moduleId: data.moduleId || data.module?.id || null,
+    });
+  };
+
+  const handleDragOver = (event) => {
+    if (isStudent || !activeDragItem || activeDragItem.type !== "resource") {
+      clearHoverExpand();
+      return;
+    }
+    const overData = event.over?.data?.current;
+    const overModId =
+      overData?.type === "module-drop" || overData?.type === "module"
+        ? overData.module?.id || overData.moduleId
+        : overData?.type === "resource"
+        ? overData.moduleId
+        : null;
+
+    if (!overModId || overModId === activeDragItem.moduleId) {
+      clearHoverExpand();
+      return;
+    }
+
+    setDropTargetModId(overModId);
+    if (!expandedModuleIds.has(overModId) && hoverTargetModRef.current !== overModId) {
+      if (hoverExpandTimerRef.current) clearTimeout(hoverExpandTimerRef.current);
+      hoverTargetModRef.current = overModId;
+      hoverExpandTimerRef.current = setTimeout(() => {
+        setExpandedModuleIds((prev) => new Set(prev).add(overModId));
+      }, 450);
+    }
+  };
+
+  const handleDragCancel = () => {
+    clearHoverExpand();
+    setActiveDragItem(null);
+  };
+
+  const handleDragEnd = (event) => {
+    const { active, over } = event;
+    clearHoverExpand();
+    setActiveDragItem(null);
+    if (isStudent || !over || active.id === over.id) return;
+
+    const activeData = active.data.current;
+    const overData = over.data.current;
+    if (!activeData) return;
+
+    if (activeData.type === "module" && overData?.type === "module") {
+      const ids = courseModules.map((m) => m.id);
+      const oldIndex = ids.indexOf(active.id);
+      const newIndex = ids.indexOf(over.id);
+      if (oldIndex === -1 || newIndex === -1 || oldIndex === newIndex) return;
+      const nextIds = arrayMove(ids, oldIndex, newIndex);
+      const res = reorderModules(courseId, nextIds);
+      if (!res.ok) {
+        showToast(res.error || "Unable to save module order.", { type: "error" });
+        return;
+      }
+      showToast("Module order updated.", {
+        undoFn: () => restoreModulesOrder(courseId, res.previousOrder),
+      });
+      return;
+    }
+
+    if (activeData.type === "resource") {
+      const sourceModuleId = activeData.moduleId;
+      const targetModuleId =
+        overData?.type === "resource"
+          ? overData.moduleId
+          : overData?.type === "module-drop" || overData?.type === "module"
+          ? overData.moduleId || overData.module?.id
+          : null;
+
+      if (!targetModuleId) return;
+
+      if (targetModuleId === sourceModuleId) {
+        const modResIds = courseResources
+          .filter((r) => r.moduleId === sourceModuleId)
+          .sort((a, b) => (a.order || 0) - (b.order || 0))
+          .map((r) => r.id);
+        const oldIndex = modResIds.indexOf(active.id);
+        const newIndex = overData?.type === "resource" ? modResIds.indexOf(over.id) : -1;
+        if (oldIndex === -1 || newIndex === -1 || oldIndex === newIndex) return;
+        const nextIds = arrayMove(modResIds, oldIndex, newIndex);
+        const res = reorderModuleResources(sourceModuleId, nextIds);
+        if (!res.ok) {
+          showToast(res.error || "Unable to save material order.", { type: "error" });
+          return;
+        }
+        showToast("Material order updated.", {
+          undoFn: () => restoreResourcesOrder(res.previousResources),
+        });
+      } else {
+        const destList = courseResources
+          .filter((r) => r.moduleId === targetModuleId)
+          .sort((a, b) => (a.order || 0) - (b.order || 0));
+        const targetIndex =
+          overData?.type === "resource"
+            ? Math.max(0, destList.findIndex((r) => r.id === over.id))
+            : destList.length;
+        const res = moveResourceToModule(active.id, targetModuleId, targetIndex);
+        if (!res.ok) {
+          showToast(res.error || "Unable to move material.", { type: "error" });
+          return;
+        }
+        setExpandedModuleIds((prev) => new Set(prev).add(targetModuleId));
+        showToast(`Moved to ${res.targetModuleTitle || "module"}.`, {
+          undoFn: () => restoreResourcesOrder(res.previousResources),
+        });
+      }
+    }
+  };
+
+  const renderResourceItem = (
+    res,
+    showModuleContext = false,
+    nested = false,
+    { dragHandleProps = null, isDragging = false } = {}
+  ) => {
     const mod = moduleMap.get(res.moduleId);
     const delta = isStudent ? getResourceRevisionDelta(res, state) : null;
     const hasClarification = getPublishedClarificationsForResource(state, res.id).length > 0;
@@ -628,6 +815,8 @@ export function ModulesPage() {
         key={res.id}
         resource={res}
         nested={nested}
+        dragHandleProps={dragHandleProps}
+        isDragging={isDragging}
         moduleName={
           showModuleContext && mod
             ? `Week ${String(mod.number).padStart(2, "0")} · ${mod.title}`
@@ -647,6 +836,7 @@ export function ModulesPage() {
         onToggleBookmark={toggleBookmark}
         onCorrectFact={(r) => setCorrectionResource(r)}
         onEditResource={(r) => setEditResource(r)}
+        onMoveToModule={(r) => setMoveResourceTarget(r)}
         onReplaceFile={(r) => setReplaceResource(r)}
         onTogglePublish={(r) =>
           updateResource(r.id, {
@@ -861,6 +1051,11 @@ export function ModulesPage() {
                   {!isSearching && activeTab === "recent" && (
                     <p className="mt-0.5 text-[13px] text-[var(--muted)]">
                       Materials you opened or downloaded recently, ordered by your latest visit.
+                    </p>
+                  )}
+                  {!isStudent && !showListInsteadOfAccordions && (
+                    <p className="mt-0.5 text-[12.5px] text-[var(--muted)]">
+                      Drag modules to rearrange their order.
                     </p>
                   )}
                 </div>
@@ -1321,75 +1516,125 @@ export function ModulesPage() {
                   )}
                 </div>
               ) : (
-                <div className="space-y-2">
-                  {courseModules.map((mod, idx) => {
-                    const isExpanded = expandedModuleIds.has(mod.id);
-                    const isCurrentWeek = mod.number === 14;
-                    const modResources = courseResources
-                      .filter((r) => r.moduleId === mod.id)
-                      .sort((a, b) => (a.order || 0) - (b.order || 0));
-                    const modProgress = moduleProgressMap.get(mod.id);
-                    const modRequiredCount = modResources.filter(
-                      (r) => r.required && r.status === "published"
-                    ).length;
-                    const modFacts = getLinkedFactsForEntity("module", mod.id);
-                    const correctionCount = modFacts.filter((f) => f.fact.revision > 1).length;
-                    const triggerId = `module-trigger-${mod.id}`;
-                    const panelId = `module-panel-${mod.id}`;
+                <DndContext
+                  sensors={sensors}
+                  collisionDetection={closestCenter}
+                  onDragStart={handleDragStart}
+                  onDragOver={handleDragOver}
+                  onDragEnd={handleDragEnd}
+                  onDragCancel={handleDragCancel}
+                >
+                  <SortableContext
+                    items={courseModules.map((m) => m.id)}
+                    strategy={verticalListSortingStrategy}
+                    disabled={isStudent}
+                  >
+                    <div className="space-y-2">
+                      {courseModules.map((mod, idx) => {
+                        const isExpanded = expandedModuleIds.has(mod.id);
+                        const isCurrentWeek = mod.number === 14;
+                        const modResources = courseResources
+                          .filter((r) => r.moduleId === mod.id)
+                          .sort((a, b) => (a.order || 0) - (b.order || 0));
+                        const modProgress = moduleProgressMap.get(mod.id);
+                        const modRequiredCount = modResources.filter(
+                          (r) => r.required && r.status === "published"
+                        ).length;
+                        const modFacts = getLinkedFactsForEntity("module", mod.id);
+                        const correctionCount = modFacts.filter((f) => f.fact.revision > 1).length;
+                        const triggerId = `module-trigger-${mod.id}`;
+                        const panelId = `module-panel-${mod.id}`;
 
-                    const isModuleComplete =
-                      isStudent &&
-                      modProgress &&
-                      !modProgress.emptyDenominator &&
-                      modProgress.completedCount === modProgress.totalRequired;
+                        const isModuleComplete =
+                          isStudent &&
+                          modProgress &&
+                          !modProgress.emptyDenominator &&
+                          modProgress.completedCount === modProgress.totalRequired;
 
-                    return (
-                      <section
-                        key={mod.id}
-                        ref={(el) => {
-                          moduleRefs.current[mod.id] = el;
-                        }}
-                        className={cn(
-                          "scroll-mt-20 rounded-[var(--radius-md)] border bg-[var(--surface)] transition-colors duration-200",
-                          isExpanded
-                            ? "border-[var(--accent)]/40"
-                            : isCurrentWeek
-                            ? "border-[var(--accent)]/40 bg-[var(--soft-blue)]/40"
-                            : "border-[var(--border)]"
-                        )}
-                        style={{ boxShadow: "var(--shadow-feature)" }}
-                      >
-                        <div
-                          className={cn(
-                            "flex flex-col gap-2 px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:px-4 sm:py-3 transition-colors duration-150",
-                            isExpanded
-                              ? "rounded-t-[9px] border-b border-[var(--border)] bg-[var(--soft-blue)]/70"
-                              : isCurrentWeek
-                              ? "rounded-[9px] hover:bg-[var(--soft-blue)]/70"
-                              : "rounded-[9px] hover:bg-[var(--surface-expanded)]"
-                          )}
-                        >
-                          <button
-                            type="button"
-                            id={triggerId}
-                            aria-expanded={isExpanded}
-                            aria-controls={panelId}
-                            onClick={() => toggleModuleExpand(mod.id)}
-                            className="flex w-full min-w-0 items-center justify-between gap-3 text-left cursor-pointer min-h-[40px] sm:w-auto sm:flex-1"
+                        return (
+                          <SortableModuleItem
+                            key={mod.id}
+                            mod={mod}
+                            enabled={!isStudent}
+                            activeDragType={activeDragItem?.type || null}
+                            activeResourceModuleId={activeDragItem?.moduleId || null}
+                            isDropHighlighted={dropTargetModId === mod.id}
+                            innerRef={(el) => {
+                              moduleRefs.current[mod.id] = el;
+                            }}
                           >
-                            <div className="flex min-w-0 flex-1 items-center gap-3">
-                              <span
+                            {({
+                              setRef,
+                              style,
+                              isDragging,
+                              isOverModule,
+                              isResourceTarget,
+                              isResourceDropActive,
+                              dragHandleProps,
+                            }) => (
+                              <section
+                                ref={setRef}
+                                style={{ ...style, boxShadow: "var(--shadow-feature)" }}
                                 className={cn(
-                                  "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[7px] border text-[12px] font-semibold tabular-nums transition-colors duration-150",
-                                  isExpanded || isCurrentWeek
-                                    ? "border-[var(--accent)] bg-[var(--accent)] text-white"
-                                    : isModuleComplete
-                                    ? "border-[var(--success)]/30 bg-[var(--success-bg)] text-[var(--success)]"
-                                    : "border-[var(--border)] bg-[var(--surface-muted)] text-[var(--ink)]"
+                                  "relative scroll-mt-20 rounded-[var(--radius-md)] border bg-[var(--surface)] transition-colors duration-200",
+                                  isDragging && "opacity-45 ring-2 ring-[var(--accent)]/40",
+                                  isOverModule &&
+                                    "border-[var(--accent)] ring-2 ring-[var(--soft-blue)] before:absolute before:inset-x-3 before:-top-1.5 before:h-[3px] before:rounded-full before:bg-[var(--accent)]",
+                                  isResourceDropActive
+                                    ? "border-[var(--accent)] bg-[var(--soft-blue)]/50 ring-2 ring-[var(--accent)]/30"
+                                    : isResourceTarget
+                                    ? "border-[var(--powder)] bg-[var(--soft-blue)]/20"
+                                    : isExpanded
+                                    ? "border-[var(--accent)]/40"
+                                    : isCurrentWeek
+                                    ? "border-[var(--accent)]/40 bg-[var(--soft-blue)]/40"
+                                    : "border-[var(--border)]"
                                 )}
                               >
-                                {String(mod.number).padStart(2, "0")}
-                              </span>
+                                <div
+                                  className={cn(
+                                    "flex flex-col gap-2 px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:px-4 sm:py-3 transition-colors duration-150",
+                                    isExpanded
+                                      ? "rounded-t-[9px] border-b border-[var(--border)] bg-[var(--soft-blue)]/70"
+                                      : isCurrentWeek
+                                      ? "rounded-[9px] hover:bg-[var(--soft-blue)]/70"
+                                      : "rounded-[9px] hover:bg-[var(--surface-expanded)]"
+                                  )}
+                                >
+                                  <div className="flex w-full min-w-0 items-center gap-2 sm:w-auto sm:flex-1">
+                                    {!isStudent && dragHandleProps && (
+                                      <button
+                                        type="button"
+                                        {...dragHandleProps.attributes}
+                                        {...dragHandleProps.listeners}
+                                        aria-label={`Drag to reorder ${mod.title}`}
+                                        title="Drag to reorder module"
+                                        className="inline-flex h-8 w-6 shrink-0 items-center justify-center rounded-[var(--radius-sm)] text-[var(--muted)] hover:bg-white/70 hover:text-[var(--ink)] cursor-grab active:cursor-grabbing touch-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)]"
+                                      >
+                                        <GripVertical className="h-4 w-4" aria-hidden="true" />
+                                      </button>
+                                    )}
+                                    <button
+                                      type="button"
+                                      id={triggerId}
+                                      aria-expanded={isExpanded}
+                                      aria-controls={panelId}
+                                      onClick={() => toggleModuleExpand(mod.id)}
+                                      className="flex w-full min-w-0 flex-1 items-center justify-between gap-3 text-left cursor-pointer min-h-[40px]"
+                                    >
+                                      <div className="flex min-w-0 flex-1 items-center gap-3">
+                                        <span
+                                          className={cn(
+                                            "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[7px] border text-[12px] font-semibold tabular-nums transition-colors duration-150",
+                                            isExpanded || isCurrentWeek
+                                              ? "border-[var(--accent)] bg-[var(--accent)] text-white"
+                                              : isModuleComplete
+                                              ? "border-[var(--success)]/30 bg-[var(--success-bg)] text-[var(--success)]"
+                                              : "border-[var(--border)] bg-[var(--surface-muted)] text-[var(--ink)]"
+                                          )}
+                                        >
+                                          {String(mod.number).padStart(2, "0")}
+                                        </span>
 
                               <div className="min-w-0 flex-1">
                                 <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
@@ -1483,6 +1728,7 @@ export function ModulesPage() {
                               />
                             </div>
                           </button>
+                                  </div>
 
                           {!isStudent && (
                             <div
@@ -1746,9 +1992,28 @@ export function ModulesPage() {
                                       ))}
                                     </div>
                                   ) : (
-                                    <div className="space-y-2.5 sm:ml-1.5 sm:border-l-2 sm:border-[var(--powder)] sm:pl-4">
-                                      {modResources.map((res) => renderResourceItem(res, false, true))}
-                                    </div>
+                                    <SortableContext
+                                      items={modResources.map((r) => r.id)}
+                                      strategy={verticalListSortingStrategy}
+                                      disabled={isStudent}
+                                    >
+                                      <div className="space-y-2.5 sm:ml-1.5 sm:border-l-2 sm:border-[var(--powder)] sm:pl-4">
+                                        {modResources.map((res) => (
+                                          <SortableResourceItem
+                                            key={res.id}
+                                            resource={res}
+                                            enabled={!isStudent}
+                                          >
+                                            {({ dragHandleProps, isDragging }) =>
+                                              renderResourceItem(res, false, true, {
+                                                dragHandleProps,
+                                                isDragging,
+                                              })
+                                            }
+                                          </SortableResourceItem>
+                                        ))}
+                                      </div>
+                                    </SortableContext>
                                   )}
                                 </div>
 
@@ -1768,14 +2033,49 @@ export function ModulesPage() {
                             );
                           })()}
                       </section>
-                    );
-                  })}
+                            )}
+                          </SortableModuleItem>
+                        );
+                      })}
 
-                  <div className="px-1 pt-1 text-[13px] text-[var(--muted)] tabular-nums">
-                    {courseModules.length} {courseModules.length === 1 ? "module" : "modules"}{" "}
-                    available · Expand any week to view materials
-                  </div>
-                </div>
+                      <div className="px-1 pt-1 text-[13px] text-[var(--muted)] tabular-nums">
+                        {courseModules.length} {courseModules.length === 1 ? "module" : "modules"}{" "}
+                        available · Expand any week to view materials
+                      </div>
+                    </div>
+                  </SortableContext>
+
+                  <DragOverlay>
+                    {activeDragItem?.type === "module" && activeDragItem.item ? (
+                      <div
+                        className="rounded-[var(--radius-md)] border border-[var(--accent)] bg-[var(--surface)] px-4 py-3"
+                        style={{ boxShadow: "var(--shadow-overlay)" }}
+                      >
+                        <div className="flex items-center gap-3">
+                          <GripVertical className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
+                          <span className="inline-flex h-7 w-7 items-center justify-center rounded-[7px] bg-[var(--accent)] text-[12px] font-semibold text-white tabular-nums">
+                            {String(activeDragItem.item.number).padStart(2, "0")}
+                          </span>
+                          <span className="text-[15px] font-semibold text-[var(--ink)]">
+                            {activeDragItem.item.title}
+                          </span>
+                        </div>
+                      </div>
+                    ) : activeDragItem?.type === "resource" && activeDragItem.item ? (
+                      <div
+                        className="rounded-[var(--radius-md)] border border-[var(--accent)] bg-[var(--surface)] px-4 py-2.5"
+                        style={{ boxShadow: "var(--shadow-overlay)" }}
+                      >
+                        <div className="flex items-center gap-2.5">
+                          <GripVertical className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
+                          <span className="text-[14px] font-semibold text-[var(--ink)]">
+                            {activeDragItem.item.title}
+                          </span>
+                        </div>
+                      </div>
+                    ) : null}
+                  </DragOverlay>
+                </DndContext>
               )}
             </div>
 
@@ -2002,6 +2302,108 @@ export function ModulesPage() {
           )}
         </div>
       </Modal>
+
+      {/* Accessible Move to Module Modal */}
+      <Modal
+        open={Boolean(moveResourceTarget)}
+        onClose={() => setMoveResourceTarget(null)}
+        title="Move to module"
+        subtitle={moveResourceTarget?.title}
+        maxWidth="max-w-md"
+      >
+        <div className="space-y-2">
+          <p className="text-[13px] text-[var(--muted)]">
+            Choose a destination module. All student completion records and metadata are preserved.
+          </p>
+          <div className="max-h-[300px] space-y-1.5 overflow-y-auto pt-1">
+            {courseModules.map((mod) => {
+              const isCurrent = mod.id === moveResourceTarget?.moduleId;
+              return (
+                <button
+                  key={mod.id}
+                  type="button"
+                  disabled={isCurrent}
+                  onClick={() => {
+                    if (!moveResourceTarget) return;
+                    const res = moveResourceToModule(moveResourceTarget.id, mod.id);
+                    setMoveResourceTarget(null);
+                    if (!res.ok) {
+                      showToast(res.error || "Unable to move material.", { type: "error" });
+                      return;
+                    }
+                    setExpandedModuleIds((prev) => new Set(prev).add(mod.id));
+                    showToast(`Moved to ${mod.title}.`, {
+                      undoFn: () => restoreResourcesOrder(res.previousResources),
+                    });
+                  }}
+                  className={cn(
+                    "flex w-full items-center justify-between gap-3 rounded-[var(--radius-sm)] border px-3 py-2.5 text-left text-[13.5px] transition-colors",
+                    isCurrent
+                      ? "border-[var(--border)] bg-[var(--surface-muted)] text-[var(--muted)] cursor-not-allowed"
+                      : "border-[var(--border)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--accent)] hover:bg-[var(--soft-blue)]/60 cursor-pointer"
+                  )}
+                >
+                  <span className="flex min-w-0 items-center gap-2.5">
+                    <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded bg-[var(--surface-muted)] text-[11.5px] font-semibold tabular-nums">
+                      {String(mod.number).padStart(2, "0")}
+                    </span>
+                    <span className="truncate font-medium">{mod.title}</span>
+                  </span>
+                  {isCurrent && (
+                    <span className="shrink-0 text-[11.5px] font-medium text-[var(--muted)]">
+                      Current
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </Modal>
+
+      {/* Minimal Organization Toast with Undo */}
+      {toast && (
+        <div
+          role={toast.type === "error" ? "alert" : "status"}
+          aria-live="polite"
+          className={cn(
+            "fixed bottom-20 right-4 z-50 flex items-center gap-3 rounded-[var(--radius-md)] border px-4 py-2.5 text-[13.5px] font-medium shadow-lg lg:bottom-6 lg:right-6",
+            toast.type === "error"
+              ? "border-[var(--error)]/30 bg-[var(--error-bg)] text-[var(--error)]"
+              : "border-[var(--border)] bg-[var(--primary)] text-[var(--on-primary)]"
+          )}
+        >
+          {toast.type !== "error" && (
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-[#5EEAD4]" aria-hidden="true" />
+          )}
+          <span>{toast.message}</span>
+          {toast.undoFn && (
+            <button
+              type="button"
+              onClick={() => {
+                const undo = toast.undoFn;
+                setToast(null);
+                const r = undo();
+                if (r && r.ok === false) {
+                  showToast(r.error || "Unable to undo.", { type: "error" });
+                }
+              }}
+              className="inline-flex items-center gap-1 rounded bg-white/15 px-2 py-0.5 text-[12.5px] font-semibold text-white hover:bg-white/25 cursor-pointer"
+            >
+              <RotateCcw className="h-3 w-3" aria-hidden="true" />
+              <span>Undo</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setToast(null)}
+            aria-label="Dismiss notification"
+            className="rounded p-0.5 opacity-80 hover:opacity-100 cursor-pointer"
+          >
+            <X className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+        </div>
+      )}
     </div>
   );
 }

@@ -5,6 +5,8 @@ import { HorizontalProgressBar } from "@/components/common/HorizontalProgressBar
 import { Button } from "@/components/ui/button";
 import { OverviewAction, OverviewCard } from "./OverviewCard";
 
+const formatAnimatedStudyTime = value => formatStudyTime(Math.round(value));
+
 export function LearningProgressCard({ summary, nextStudyResource, onContinueStudying, onOpenDetails }) {
   if (!summary) return null;
   const allComplete = summary.remainingCount === 0 && !summary.emptyDenominator;
@@ -59,7 +61,7 @@ export function LearningProgressCard({ summary, nextStudyResource, onContinueStu
               {allComplete
                 ? "All required materials marked complete"
                 : summary.remainingMinutes > 0
-                ? `${formatStudyTime(summary.remainingMinutes)} estimated remaining`
+                ? <><AnimatedNumber value={summary.remainingMinutes} formatter={formatAnimatedStudyTime} /> estimated remaining</>
                 : "Study time not estimated"}
             </p>
             <p className="text-[12px] text-[var(--muted)] tabular-nums">

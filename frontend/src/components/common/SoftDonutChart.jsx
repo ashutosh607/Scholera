@@ -1,7 +1,8 @@
-import { useRef } from "react";
+import { useId, useRef, useState } from "react";
 import { AnimatedNumber } from "@/components/motion/MotionSystem";
 import { useNumericTween } from "@/components/motion/hooks";
 import { cn } from "@/lib/utils";
+import { timing } from '@/components/motion/tokens';
 
 /**
  * Lightweight, matte Soft Academic SVG donut chart with screen-reader summary and numeric legend.
@@ -22,6 +23,9 @@ export function SoftDonutChart({
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
   const center = size / 2;
+  const [activeLabel, setActiveLabel] = useState(null);
+  const tooltipId = useId();
+  const activeSegment = segments.find(segment => segment.label === activeLabel);
 
   const arcRefs = useRef([]);
   const centerRef = useRef(null);
@@ -53,7 +57,7 @@ export function SoftDonutChart({
       offset += fraction;
     });
     if (centerRef.current && parsedCenter) centerRef.current.textContent = values.at(-1).toFixed(decimals) + suffix;
-  });
+  }, timing.chart, [...computedSegments.map(segment => `segment:${segment.label}`), 'center']);
 
   return (
     <div
@@ -65,7 +69,7 @@ export function SoftDonutChart({
         className
       )}
     >
-      <div className="relative shrink-0 bg-[var(--surface)]" style={{ width: size, height: size }}>
+      <div className="relative shrink-0 bg-[var(--surface)]" style={{ width: size, height: size }} onPointerLeave={() => setActiveLabel(null)}>
         <svg
           width={size}
           height={size}
@@ -97,7 +101,10 @@ export function SoftDonutChart({
                   strokeDashoffset={-(seg.offsetFraction * circumference)}
                   strokeLinecap="butt"
                   data-motion-arc={seg.label}
-                />
+                  className="chart-segment"
+                  style={{ opacity: activeLabel && activeLabel !== seg.label ? .45 : 1 }}
+                  onPointerEnter={() => setActiveLabel(seg.label)}
+                ><title>{seg.label}: {seg.val}</title></circle>
               )
             )}
         </svg>
@@ -117,12 +124,21 @@ export function SoftDonutChart({
             </span>
           )}
         </div>
+        <div id={tooltipId} role="tooltip" aria-hidden={!activeSegment}
+          className="chart-tooltip pointer-events-none absolute bottom-full left-0 z-10 mb-2 w-full rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] p-2 text-center text-[11px] leading-snug text-[var(--ink)]"
+          data-visible={Boolean(activeSegment)}>
+          {activeSegment && <>{activeSegment.label}: <strong className="tabular-nums">{Math.max(0, Number.isFinite(activeSegment.value) ? activeSegment.value : 0)}</strong></>}
+        </div>
       </div>
 
       {showLegend && (
         <ul className="w-full min-w-0 flex-1 space-y-1.5 text-[13px]" aria-label="Chart breakdown">
           {computedSegments.map((seg) => (
-            <li key={seg.label} className="flex items-center justify-between gap-3">
+            <li key={seg.label} tabIndex={0} aria-describedby={activeLabel === seg.label ? tooltipId : undefined}
+              onFocus={() => setActiveLabel(seg.label)} onBlur={() => setActiveLabel(null)}
+              onPointerEnter={() => setActiveLabel(seg.label)} onPointerLeave={() => setActiveLabel(null)}
+              onKeyDown={event => { if (event.key === 'Escape') setActiveLabel(null); }}
+              className="flex items-center justify-between gap-3 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)]">
               <span className="flex min-w-0 items-center gap-2 text-[var(--ink)]">
                 <span
                   aria-hidden="true"

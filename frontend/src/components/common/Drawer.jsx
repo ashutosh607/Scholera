@@ -1,5 +1,6 @@
 import { useOverlayMotion } from "@/components/motion/hooks";
 import { useId, useRef } from "react";
+import { createPortal } from 'react-dom';
 import { useDialogFocus } from "./useDialogFocus";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -23,10 +24,10 @@ function DrawerBody({
 
   if (!open) return null;
 
-  return (
+  return createPortal(
     <div
       ref={overlayRef}
-      className="fixed inset-0 z-50 flex justify-end bg-[#2F3B4B]/35"
+      className="fixed inset-0 z-50 flex justify-end overflow-hidden bg-[#2F3B4B]/35"
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
@@ -77,7 +78,7 @@ function DrawerBody({
           </div>
         )}
       </div>
-    </div>
+    </div>, document.body
   );
 }
 

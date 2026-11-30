@@ -8,6 +8,8 @@ import {
   Edit3,
   ExternalLink,
   FilePenLine,
+  FolderInput,
+  GripVertical,
   MoreHorizontal,
   RefreshCw,
   Trash2,
@@ -33,10 +35,13 @@ export function ResourceRow({
   onToggleBookmark,
   onCorrectFact,
   onEditResource,
+  onMoveToModule,
   onReplaceFile,
   onTogglePublish,
   onToggleRequired,
   onDelete,
+  dragHandleProps = null,
+  isDragging = false,
   needsRevisionReview = false,
   hasPublishedClarification = false,
 }) {
@@ -90,7 +95,8 @@ export function ResourceRow({
               role === "student" ? "px-3.5 py-3 sm:px-4 sm:py-3.5" : "p-3 sm:px-3.5"
             )
           : "border-b border-[var(--border)] px-4 py-3.5 last:border-b-0",
-        isDraft && (nested ? "bg-[var(--surface-muted)]/70" : "bg-[var(--surface-muted)]/60")
+        isDraft && (nested ? "bg-[var(--surface-muted)]/70" : "bg-[var(--surface-muted)]/60"),
+        isDragging && "opacity-55 ring-1 ring-[var(--accent)]/40"
       )}
     >
       <div
@@ -101,7 +107,20 @@ export function ResourceRow({
             : "min-[900px]:flex-row min-[900px]:items-start min-[900px]:justify-between"
         )}
       >
-        <div className="flex min-w-0 flex-1 items-start gap-3">
+        <div className="flex min-w-0 flex-1 items-start gap-2.5">
+          {role === "professor" && dragHandleProps && (
+            <button
+              type="button"
+              {...dragHandleProps.attributes}
+              {...dragHandleProps.listeners}
+              aria-label={`Drag to reorder or move ${resource.title}`}
+              title="Drag to reorder or move to another module"
+              onClick={(e) => e.stopPropagation()}
+              className="mt-1 inline-flex h-8 w-6 shrink-0 items-center justify-center rounded-[var(--radius-sm)] text-[var(--muted)] hover:bg-[var(--surface-muted)] hover:text-[var(--ink)] cursor-grab active:cursor-grabbing touch-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)]"
+            >
+              <GripVertical className="h-4 w-4" aria-hidden="true" />
+            </button>
+          )}
           <FileTile type={resource.fileType} size="md" className="mt-0.5 shrink-0" />
 
           <div className="min-w-0 flex-1">
@@ -358,6 +377,18 @@ export function ResourceRow({
                         ? "Edit deadline / Correct info"
                         : "Add deadline / course info"}
                     </span>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      onMoveToModule?.(resource);
+                    }}
+                    className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-[var(--ink)] hover:bg-[var(--surface-muted)] cursor-pointer"
+                  >
+                    <FolderInput className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
+                    <span>Move to module</span>
                   </button>
                   <button
                     type="button"

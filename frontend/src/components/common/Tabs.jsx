@@ -1,10 +1,13 @@
-import { LayoutGroup, motion, useReducedMotion } from "motion/react";
+import { useMotionReduced } from "@/components/motion/preferences";
+import { LayoutGroup, motion } from "motion/react";
 import { useId, useRef } from "react";
 import { cn } from "@/lib/utils";
+import { AnimatedNumber } from '@/components/motion/MotionSystem';
+import { timing, easing } from '@/components/motion/tokens';
 
 export function Tabs({ tabs, activeTab, onChange, ariaLabel = "View options", className }) {
   const groupId = useId();
-  const reduced = useReducedMotion();
+  const reduced = useMotionReduced();
   const tabRefs = useRef([]);
 
   const handleKeyDown = (event, index) => {
@@ -64,15 +67,15 @@ export function Tabs({ tabs, activeTab, onChange, ariaLabel = "View options", cl
                   isActive ? "text-[var(--accent)]" : "text-[var(--muted)]"
                 )}
               >
-                ({tab.count})
+                (<AnimatedNumber value={tab.count} initialAnimation={false} />)
               </span>
             )}
             {isActive && (
               <motion.span
                 layoutId="active-tab"
-                transition={{ duration: reduced ? 0 : .2, ease: [.2,0,0,1] }}
+                transition={{ duration: reduced ? 0 : timing.content, ease: easing.standard }}
                 aria-hidden="true"
-                className="absolute inset-x-0 bottom-0 h-[2px] bg-[var(--accent)] transition-all duration-150"
+                className="absolute inset-x-0 bottom-0 h-[2px] bg-[var(--accent)]"
               />
             )}
           </button>
