@@ -168,9 +168,20 @@ export function LearningPathView({ onClose, embedded = false }) {
   };
 
   return (
-    <div className={cn("space-y-6", !embedded && "rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6")}>
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[var(--border)]">
+    <div
+      className={cn(
+        "space-y-6",
+        !embedded &&
+          "flex flex-col max-h-[88vh] rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl overflow-hidden space-y-0"
+      )}
+    >
+      {/* Pinned Header */}
+      <div
+        className={cn(
+          "flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[var(--border)]",
+          !embedded && "px-6 py-4 shrink-0 bg-[var(--surface)]"
+        )}
+      >
         <div>
           <div className="flex items-center gap-2">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--soft-blue)] text-[var(--accent)]">
@@ -210,19 +221,28 @@ export function LearningPathView({ onClose, embedded = false }) {
             Reset to default
           </Button>
           {onClose && (
-            <Button type="button" variant="ghost" size="icon" onClick={onClose} aria-label="Close Learning Path">
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              onClick={onClose}
+              aria-label="Close Learning Path"
+              className="h-8 w-8 text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-muted)] cursor-pointer rounded-full"
+            >
               <X className="h-4 w-4" />
             </Button>
           )}
         </div>
       </div>
 
-      {/* Notifications */}
-      {errorMsg && (
-        <div
-          role="alert"
-          className="flex items-start gap-2.5 rounded-lg border border-[var(--error)]/40 bg-[var(--error-bg)] p-3 text-xs text-[var(--error)]"
-        >
+      {/* Scrollable Body */}
+      <div className={cn("space-y-6", !embedded && "flex-1 overflow-y-auto p-6")}>
+        {/* Notifications */}
+        {errorMsg && (
+          <div
+            role="alert"
+            className="flex items-start gap-2.5 rounded-lg border border-[var(--error)]/40 bg-[var(--error-bg)] p-3 text-xs text-[var(--error)]"
+          >
           <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
           <div className="space-y-1">
             <p className="font-semibold">Unable to set prerequisite</p>
@@ -475,6 +495,7 @@ export function LearningPathView({ onClose, embedded = false }) {
             </div>
           </div>
         )}
+      </div>
       </div>
     </div>
   );

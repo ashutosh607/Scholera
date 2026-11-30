@@ -8,7 +8,6 @@ import {
   Send,
   Lightbulb,
   Sparkles,
-  X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { GuidedPracticeQuestion } from "@/components/learning/GuidedPracticeQuestion";
@@ -254,12 +253,6 @@ export function ManualQuestionEditor({
             <span>Student Preview</span>
           </button>
         </div>
-
-        {onCancel && (
-          <Button type="button" variant="ghost" size="sm" onClick={onCancel}>
-            <X className="h-4 w-4" />
-          </Button>
-        )}
       </div>
 
       {errorMsg && (

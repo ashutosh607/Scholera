@@ -326,6 +326,23 @@ export function AppShell({ children }) {
                             <span>Study Plan</span>
                           </span>
                         </NavLink>
+                        <NavLink
+                          to="/assessments"
+                          onClick={() => setMobileNavOpen(false)}
+                          className={({ isActive }) =>
+                            cn(
+                              "relative flex min-h-10 items-center justify-between rounded-[var(--radius-sm)] px-3 py-2 text-[14px] font-medium",
+                              isActive
+                                ? "bg-[var(--soft-blue)] text-[var(--accent)] font-semibold"
+                                : "text-[var(--sidebar-text)] hover:bg-white/60"
+                            )
+                          }
+                        >
+                          <span className="flex items-center gap-2.5">
+                            <Award className="h-[17px] w-[17px]" strokeWidth={1.75} aria-hidden="true" />
+                            <span>Assessments</span>
+                          </span>
+                        </NavLink>
                       </>
                     ) : (
                       <NavLink
@@ -677,6 +694,34 @@ export function AppShell({ children }) {
                           <span className="flex items-center gap-2.5">
                             <CalendarClock className="h-[16px] w-[16px]" strokeWidth={1.75} aria-hidden="true" />
                             <span>Study Plan</span>
+                          </span>
+                        </>
+                      )}
+                    </NavLink>
+                    <NavLink
+                      to="/assessments"
+                      className={({ isActive }) =>
+                        cn(
+                          "relative flex min-h-9 items-center justify-between rounded-[var(--radius-sm)] px-3 py-1.5 text-[13.5px] font-medium transition-colors duration-150",
+                          isActive
+                            ? "bg-[var(--soft-blue)] text-[var(--accent)] font-semibold"
+                            : "text-[var(--sidebar-text)] hover:bg-white/60 hover:text-[var(--ink)]"
+                        )
+                      }
+                    >
+                      {({ isActive }) => (
+                        <>
+                          {isActive && (
+                            <motion.span
+                              layoutId="sidebar-active"
+                              transition={{ duration: reduced ? 0 : 0.22, ease: [0.2, 0, 0, 1] }}
+                              aria-hidden="true"
+                              className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r bg-[var(--accent)]"
+                            />
+                          )}
+                          <span className="flex items-center gap-2.5">
+                            <Award className="h-[16px] w-[16px]" strokeWidth={1.75} aria-hidden="true" />
+                            <span>Assessments</span>
                           </span>
                         </>
                       )}

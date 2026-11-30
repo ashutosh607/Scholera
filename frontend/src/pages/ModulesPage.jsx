@@ -22,6 +22,7 @@ import {
   ArrowDown,
   ArrowRight,
   ArrowUp,
+  Award,
   BookOpen,
   CheckCircle2,
   ChevronDown,
@@ -920,6 +921,13 @@ export function ModulesPage() {
             <div className="flex flex-wrap items-center gap-2.5 sm:shrink-0">
               <Button
                 variant="outline"
+                onClick={() => navigate("/assessments?tab=learning-path")}
+              >
+                <GitBranch className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
+                <span>Learning Path</span>
+              </Button>
+              <Button
+                variant="outline"
                 onClick={() => setModuleModalState({ open: true, mode: "create", module: null })}
               >
                 <FolderPlus className="h-4 w-4" aria-hidden="true" />
@@ -1003,6 +1011,53 @@ export function ModulesPage() {
               }}
             />
           )}
+
+          {/* Student Featured Examination Card */}
+          {isStudent && !isSearching && activeTab === "byModule" && (() => {
+            const publishedAsmts = (state.assessments || []).filter(
+              (a) => a.courseId === courseId && a.status === "published"
+            );
+            if (!publishedAsmts.length) return null;
+            const asmt = publishedAsmts[0];
+            const myAttempts = (state.assessmentAttempts || []).filter(
+              (att) => att.assessmentId === asmt.id && att.studentId === "demo-student"
+            );
+            const maxAttempts = asmt.allowedAttempts || 1;
+            const attemptsUsed = myAttempts.length;
+
+            return (
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-[var(--radius-feature)] border border-[var(--border)] bg-[var(--surface)] p-4">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--soft-blue)] text-[var(--accent)]">
+                    <Award className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-[11px] font-semibold text-[var(--accent)] bg-[var(--soft-blue)] px-2 py-0.5 rounded-full">
+                        Course Examination
+                      </span>
+                      {asmt.dueDate && (
+                        <span className="text-xs text-[var(--muted)]">Due {asmt.dueDate}</span>
+                      )}
+                    </div>
+                    <h3 className="text-sm font-bold text-[var(--ink)] mt-0.5">{asmt.title}</h3>
+                    <p className="text-xs text-[var(--muted)]">
+                      {(asmt.questionIds || []).length} questions · {asmt.timeLimitMinutes ? `${asmt.timeLimitMinutes} min` : "Untimed"} · Attempts: {attemptsUsed}/{maxAttempts}
+                    </p>
+                  </div>
+                </div>
+                <Button
+                  size="sm"
+                  variant={attemptsUsed > 0 ? "outline" : "accent"}
+                  onClick={() => navigate("/assessments")}
+                  className="text-xs self-start sm:self-center"
+                >
+                  <Award className="h-4 w-4 mr-1" />
+                  {attemptsUsed > 0 ? "View Assessment" : "Take Assessment"}
+                </Button>
+              </div>
+            );
+          })()}
 
           {/* Tabs */}
           <Tabs
@@ -2440,8 +2495,12 @@ export function ModulesPage() {
 
       {/* Learning Path Management Modal */}
       {learningPathOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 overflow-y-auto">
-          <div className="w-full max-w-4xl my-8">
+        <div
+          className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-xs p-3 sm:p-6 md:p-8 flex justify-center items-start sm:items-center"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="relative w-full max-w-4xl my-auto">
             <LearningPathView onClose={() => setLearningPathOpen(false)} />
           </div>
         </div>

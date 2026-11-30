@@ -12,6 +12,7 @@ import {
   Send,
   GitBranch,
   Award,
+  X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCourseFlow } from "@/store/useCourseFlow";
@@ -62,6 +63,9 @@ export function AssessmentsPage() {
 
   // Tabs: "bank" | "builder" | "drafts" | "results" | "learning-path"
   const [activeTab, setActiveTab] = useState("bank");
+  const isStudent = state.role === "student";
+  const [studentTab, setStudentTab] = useState("available");
+  const [viewingAttempt, setViewingAttempt] = useState(null);
 
   // Modals & Sub-views
   const [builderOpen, setBuilderOpen] = useState(false);
@@ -120,6 +124,270 @@ export function AssessmentsPage() {
       setSelectedQuestionIds(new Set(filteredQuestions.map((q) => q.id)));
     }
   };
+
+  if (isStudent) {
+    const publishedAssessments = courseAssessments.filter((a) => a.status === "published");
+    const myAttempts = courseAttempts.filter((att) => att.studentId === "demo-student");
+
+    return (
+      <div className="space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span className="text-xs font-semibold text-[var(--accent)] uppercase tracking-wider">
+              {activeCourse?.code} · Student Workspace
+            </span>
+            <h1 className="text-2xl font-bold tracking-tight text-[var(--ink)] sm:text-[28px]">
+              Course Assessments & Quizzes
+            </h1>
+            <p className="text-xs text-[var(--muted)]">
+              Take formal examinations, test your understanding before deadlines, and review your performance breakdown.
+            </p>
+          </div>
+        </div>
+
+        {/* Student Tabs */}
+        <div className="flex items-center gap-1 border-b border-[var(--border)] pb-px">
+          <button
+            type="button"
+            onClick={() => setStudentTab("available")}
+            className={cn(
+              "flex items-center gap-2 border-b-2 px-3 py-2 text-xs font-semibold transition-colors cursor-pointer",
+              studentTab === "available"
+                ? "border-[var(--accent)] text-[var(--accent)]"
+                : "border-transparent text-[var(--muted)] hover:text-[var(--ink)]"
+            )}
+          >
+            <Award className="h-4 w-4" />
+            <span>Available Assessments</span>
+            <span className="rounded-full bg-[var(--surface-muted)] px-1.5 py-0.2 text-[10.5px]">
+              {publishedAssessments.length}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setStudentTab("results")}
+            className={cn(
+              "flex items-center gap-2 border-b-2 px-3 py-2 text-xs font-semibold transition-colors cursor-pointer",
+              studentTab === "results"
+                ? "border-[var(--accent)] text-[var(--accent)]"
+                : "border-transparent text-[var(--muted)] hover:text-[var(--ink)]"
+            )}
+          >
+            <CheckCircle2 className="h-4 w-4" />
+            <span>My Results</span>
+            <span className="rounded-full bg-[var(--surface-muted)] px-1.5 py-0.2 text-[10.5px]">
+              {myAttempts.length}
+            </span>
+          </button>
+        </div>
+
+        {studentTab === "available" ? (
+          publishedAssessments.length === 0 ? (
+            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-8 text-center space-y-2">
+              <Award className="h-8 w-8 text-[var(--muted)] mx-auto opacity-50" />
+              <h3 className="text-sm font-semibold text-[var(--ink)]">No assessments published yet</h3>
+              <p className="text-xs text-[var(--muted)]">
+                Your professor hasn't published any formal assessments for this course yet.
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {publishedAssessments.map((asmt) => {
+                const asmtAttempts = myAttempts.filter((att) => att.assessmentId === asmt.id);
+                const attemptsUsed = asmtAttempts.length;
+                const maxAttempts = asmt.allowedAttempts || 1;
+                const canAttempt = attemptsUsed < maxAttempts;
+                const lastAttempt = asmtAttempts[asmtAttempts.length - 1];
+
+                return (
+                  <div
+                    key={asmt.id}
+                    className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4 hover:border-[var(--accent)]/50 transition-all flex flex-col justify-between"
+                  >
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-semibold text-[var(--accent)] bg-[var(--soft-blue)] px-2 py-0.5 rounded-full">
+                          Formal Assessment
+                        </span>
+                        {asmt.dueDate && (
+                          <span className="flex items-center gap-1 text-[11px] font-medium text-[var(--muted)]">
+                            <Clock className="h-3.5 w-3.5" />
+                            Due {asmt.dueDate}
+                          </span>
+                        )}
+                      </div>
+
+                      <h3 className="text-base font-bold text-[var(--ink)]">{asmt.title}</h3>
+                      {asmt.description && (
+                        <p className="text-xs text-[var(--muted)] line-clamp-2">{asmt.description}</p>
+                      )}
+
+                      <div className="flex flex-wrap gap-3 pt-2 text-[11.5px] text-[var(--muted)] border-t border-[var(--border)]">
+                        <div>
+                          <strong className="text-[var(--ink)]">{(asmt.questionIds || []).length}</strong> questions
+                        </div>
+                        <div>
+                          <strong className="text-[var(--ink)]">{asmt.totalMarks || (asmt.questionIds || []).length}</strong> marks
+                        </div>
+                        <div>
+                          <strong className="text-[var(--ink)]">
+                            {asmt.timeLimitMinutes ? `${asmt.timeLimitMinutes} min` : "Untimed"}
+                          </strong>
+                        </div>
+                        <div>
+                          Passing: <strong className="text-[var(--ink)]">{asmt.passingPercentage || 70}%</strong>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="pt-3 border-t border-[var(--border)] flex items-center justify-between gap-2">
+                      <div className="text-xs text-[var(--muted)]">
+                        Attempts: <span className="font-semibold text-[var(--ink)]">{attemptsUsed}</span> / {maxAttempts}
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        {lastAttempt && (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setViewingAttempt(lastAttempt)}
+                            className="text-xs"
+                          >
+                            View Result ({lastAttempt.percentage}%)
+                          </Button>
+                        )}
+                        {canAttempt ? (
+                          <Button
+                            type="button"
+                            variant="accent"
+                            size="sm"
+                            onClick={() => setRunningAssessment(asmt)}
+                            className="text-xs gap-1"
+                          >
+                            <Award className="h-3.5 w-3.5" />
+                            {attemptsUsed > 0 ? "Retake" : "Start Assessment"}
+                          </Button>
+                        ) : (
+                          <span className="text-xs font-medium text-amber-700 bg-amber-50 px-2 py-1 rounded-md">
+                            All attempts used
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )
+        ) : myAttempts.length === 0 ? (
+          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-8 text-center space-y-2">
+            <CheckCircle2 className="h-8 w-8 text-[var(--muted)] mx-auto opacity-50" />
+            <h3 className="text-sm font-semibold text-[var(--ink)]">No assessment attempts yet</h3>
+            <p className="text-xs text-[var(--muted)]">
+              Take an assessment from the Available tab to see your scores and feedback here.
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {myAttempts.map((att) => {
+              const asmt = courseAssessments.find((a) => a.id === att.assessmentId);
+              return (
+                <div
+                  key={att.id}
+                  className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                >
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2">
+                      <h4 className="text-sm font-bold text-[var(--ink)]">
+                        {asmt?.title || "Assessment"}
+                      </h4>
+                      <span
+                        className={cn(
+                          "rounded-full px-2 py-0.5 text-[10.5px] font-bold",
+                          att.passed
+                            ? "bg-green-100 text-green-800"
+                            : "bg-red-100 text-red-800"
+                        )}
+                      >
+                        {att.passed ? "Passed" : "Needs Retake"}
+                      </span>
+                    </div>
+                    <p className="text-xs text-[var(--muted)]">
+                      Submitted on {new Date(att.submittedAt).toLocaleDateString()} · Time spent: {Math.round((att.timeSpentSeconds || 0) / 60)} min
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-4">
+                    <div className="text-right">
+                      <div className="text-sm font-bold text-[var(--ink)]">
+                        {att.score} / {att.totalMarks} ({att.percentage}%)
+                      </div>
+                      <div className="text-[11px] text-[var(--muted)]">
+                        Target: {asmt?.passingPercentage || 70}%
+                      </div>
+                    </div>
+
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setViewingAttempt(att)}
+                      className="text-xs"
+                    >
+                      Inspect Answers
+                    </Button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {/* MODAL RUNNERS FOR STUDENT */}
+        {runningAssessment && (
+          <div
+            className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-xs p-3 sm:p-6 md:p-8 flex justify-center items-start sm:items-center"
+            role="dialog"
+            aria-modal="true"
+          >
+            <div className="relative w-full max-w-2xl my-auto">
+              <FormalAssessmentRunner
+                assessment={runningAssessment}
+                questions={courseQuestions}
+                onSubmitAttempt={submitAssessmentAttempt}
+                onExit={() => setRunningAssessment(null)}
+              />
+            </div>
+          </div>
+        )}
+
+        {viewingAttempt && (
+          <div
+            className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-xs p-3 sm:p-6 md:p-8 flex justify-center items-start sm:items-center"
+            role="dialog"
+            aria-modal="true"
+          >
+            <div className="relative w-full max-w-2xl my-auto">
+              <FormalAssessmentRunner
+                assessment={
+                  courseAssessments.find((a) => a.id === viewingAttempt.assessmentId) || {
+                    id: viewingAttempt.assessmentId,
+                    title: "Assessment Result",
+                  }
+                }
+                questions={courseQuestions}
+                initialResult={viewingAttempt}
+                onSubmitAttempt={() => {}}
+                onExit={() => setViewingAttempt(null)}
+              />
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -766,8 +1034,12 @@ export function AssessmentsPage() {
 
       {/* SMART QUESTION BUILDER MODAL */}
       {builderOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 overflow-y-auto">
-          <div className="w-full max-w-3xl my-8">
+        <div
+          className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-xs p-3 sm:p-6 md:p-8 flex justify-center items-start sm:items-center"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="relative w-full max-w-3xl my-auto">
             <SmartQuestionBuilder
               courseId={courseId}
               concepts={courseConcepts}
@@ -784,56 +1056,90 @@ export function AssessmentsPage() {
 
       {/* EDIT SINGLE QUESTION MODAL */}
       {editingQuestion && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 overflow-y-auto">
-          <div className="w-full max-w-3xl my-8 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-xl">
-            <ManualQuestionEditor
-              initialQuestion={editingQuestion}
-              concepts={courseConcepts}
-              courseId={courseId}
-              onSave={(updated) => {
-                updateQuestion(editingQuestion.id, updated);
-                setEditingQuestion(null);
-              }}
-              onCancel={() => setEditingQuestion(null)}
-            />
+        <div
+          className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-xs p-3 sm:p-6 md:p-8 flex justify-center items-start sm:items-center"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="relative w-full max-w-3xl my-auto max-h-[88vh] flex flex-col rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl overflow-hidden">
+            <div className="flex items-center justify-between border-b border-[var(--border)] px-6 py-4 shrink-0 bg-[var(--surface)]">
+              <div>
+                <h2 className="text-base font-bold text-[var(--ink)]">Edit Question</h2>
+                <p className="text-xs text-[var(--muted)]">Update question prompt, options, answer key, and 4-stage hints.</p>
+              </div>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                onClick={() => setEditingQuestion(null)}
+                aria-label="Close dialog"
+                className="h-8 w-8 text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-muted)] cursor-pointer rounded-full"
+              >
+                <X className="h-4 w-4" />
+              </Button>
+            </div>
+            <div className="flex-1 overflow-y-auto p-6">
+              <ManualQuestionEditor
+                initialQuestion={editingQuestion}
+                concepts={courseConcepts}
+                courseId={courseId}
+                onSave={(updated) => {
+                  updateQuestion(editingQuestion.id, updated);
+                  setEditingQuestion(null);
+                }}
+                onCancel={() => setEditingQuestion(null)}
+              />
+            </div>
           </div>
         </div>
       )}
 
       {/* PREVIEW SINGLE QUESTION MODAL */}
       {previewingQuestion && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
-          <div className="w-full max-w-xl rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-xl space-y-4">
-            <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
+        <div
+          className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-xs p-3 sm:p-6 md:p-8 flex justify-center items-start sm:items-center"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="relative w-full max-w-xl my-auto max-h-[88vh] flex flex-col rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl overflow-hidden">
+            <div className="flex items-center justify-between border-b border-[var(--border)] px-6 py-4 shrink-0 bg-[var(--surface)]">
               <h3 className="text-sm font-bold text-[var(--ink)]">Student Preview</h3>
               <Button
+                type="button"
                 variant="ghost"
                 size="icon"
                 onClick={() => setPreviewingQuestion(null)}
-                className="h-7 w-7"
+                aria-label="Close preview"
+                className="h-8 w-8 text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-muted)] cursor-pointer rounded-full"
               >
-                ✕
+                <X className="h-4 w-4" />
               </Button>
             </div>
-            <GuidedPracticeQuestion
-              question={{
-                ...previewingQuestion,
-                options: previewingQuestion.options.map((o) => (typeof o === "object" ? o.text : o)),
-                correctIndex: previewingQuestion.correctIndex || 0,
-              }}
-              conceptTitle={
-                courseConcepts.find((c) => c.id === previewingQuestion.conceptId)?.title || "Topic"
-              }
-              onSubmitAttempt={() => ({ isCorrect: true, independent: true })}
-            />
+            <div className="flex-1 overflow-y-auto p-6">
+              <GuidedPracticeQuestion
+                question={{
+                  ...previewingQuestion,
+                  options: previewingQuestion.options.map((o) => (typeof o === "object" ? o.text : o)),
+                  correctIndex: previewingQuestion.correctIndex || 0,
+                }}
+                conceptTitle={
+                  courseConcepts.find((c) => c.id === previewingQuestion.conceptId)?.title || "Topic"
+                }
+                onSubmitAttempt={() => ({ isCorrect: true, independent: true })}
+              />
+            </div>
           </div>
         </div>
       )}
 
       {/* FORMAL ASSESSMENT BUILDER MODAL */}
       {(assessmentBuilderOpen || editingAssessment) && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 overflow-y-auto">
-          <div className="w-full max-w-3xl my-8 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-xl">
+        <div
+          className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-xs p-3 sm:p-6 md:p-8 flex justify-center items-start sm:items-center"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="relative w-full max-w-3xl my-auto">
             <FormalAssessmentBuilder
               initialAssessment={editingAssessment}
               questions={courseQuestions}
@@ -856,8 +1162,12 @@ export function AssessmentsPage() {
 
       {/* FORMAL ASSESSMENT RUNNER MODAL */}
       {runningAssessment && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 overflow-y-auto">
-          <div className="w-full max-w-3xl my-8">
+        <div
+          className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-xs p-3 sm:p-6 md:p-8 flex justify-center items-start sm:items-center"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="relative w-full max-w-2xl my-auto">
             <FormalAssessmentRunner
               assessment={runningAssessment}
               questions={courseQuestions}

@@ -449,8 +449,12 @@ function InsightsWorkspace() {
 
           {/* Learning Path Modal */}
           {learningPathModalOpen && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 overflow-y-auto">
-              <div className="w-full max-w-4xl my-8">
+            <div
+              className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-xs p-3 sm:p-6 md:p-8 flex justify-center items-start sm:items-center"
+              role="dialog"
+              aria-modal="true"
+            >
+              <div className="relative w-full max-w-4xl my-auto">
                 <LearningPathView onClose={() => setLearningPathModalOpen(false)} />
               </div>
             </div>

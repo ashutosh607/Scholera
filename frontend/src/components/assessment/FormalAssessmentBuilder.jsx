@@ -95,9 +95,9 @@ export function FormalAssessmentBuilder({
   };
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between border-b border-[var(--border)] pb-4">
+    <div className="flex flex-col max-h-[88vh] rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl overflow-hidden">
+      {/* Pinned Sticky Header */}
+      <div className="flex items-center justify-between border-b border-[var(--border)] px-6 py-4 shrink-0 bg-[var(--surface)]">
         <div>
           <h2 className="text-base font-bold text-[var(--ink)]">
             {initialAssessment ? "Edit Assessment" : "Build Formal Assessment"}
@@ -108,20 +108,29 @@ export function FormalAssessmentBuilder({
         </div>
 
         {onCancel && (
-          <Button type="button" variant="ghost" size="icon" onClick={onCancel} aria-label="Cancel editing">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            onClick={onCancel}
+            aria-label="Cancel editing"
+            className="h-8 w-8 text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-muted)] cursor-pointer rounded-full"
+          >
             <X className="h-4 w-4" />
           </Button>
         )}
       </div>
 
-      {errorMsg && (
-        <div className="rounded-lg border border-[var(--error)]/40 bg-[var(--error-bg)] p-3 text-xs text-[var(--error)]">
-          {errorMsg}
-        </div>
-      )}
+      {/* Scrollable Form Body */}
+      <div className="flex-1 overflow-y-auto p-6 space-y-6">
+        {errorMsg && (
+          <div className="rounded-lg border border-[var(--error)]/40 bg-[var(--error-bg)] p-3 text-xs text-[var(--error)]">
+            {errorMsg}
+          </div>
+        )}
 
-      {/* Basic Settings */}
-      <div className="space-y-4">
+        {/* Basic Settings */}
+        <div className="space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label className="text-xs font-semibold text-[var(--ink)] block mb-1">
@@ -322,9 +331,10 @@ export function FormalAssessmentBuilder({
           </div>
         </div>
       </div>
+      </div>
 
-      {/* Footer */}
-      <div className="flex justify-end gap-2 pt-3 border-t border-[var(--border)]">
+      {/* Pinned Sticky Footer */}
+      <div className="flex justify-end gap-2.5 px-6 py-3 border-t border-[var(--border)] bg-[var(--surface-muted)]/30 shrink-0">
         {onCancel && (
           <Button type="button" variant="outline" size="sm" onClick={onCancel}>
             Cancel
