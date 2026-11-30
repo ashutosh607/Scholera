@@ -13,6 +13,7 @@ import { ResourcePassport } from "@/components/resources/ResourcePassport";
 import { PrepPackDrawer } from "@/components/modules/PrepPackDrawer";
 import { ClassReadinessDrawer } from "@/components/progress/ClassReadinessDrawer";
 import { useCourseFlow } from "@/store/useCourseFlow";
+import { getAnnouncementImpact } from "@/utils/learningEngine";
 import {
   getAnnouncementStats,
   getCorrectionAckStats,
@@ -371,6 +372,7 @@ export function AnnouncementsPage() {
                 prepPack={prepPack}
                 stats={annStats}
                 correctionInfo={correctionInfo}
+                impact={isStudent ? getAnnouncementImpact(state, ann, "demo-student") : null}
                 acknowledgedCorrections={state.acknowledgedCorrections}
                 onToggleRead={markAnnouncementRead}
                 onToggleAcknowledge={toggleAnnouncementAcknowledge}

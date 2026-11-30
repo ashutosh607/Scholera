@@ -1,6 +1,7 @@
 import { createSeededResourceBlob } from "@/utils/samplePdf";
 import { formatFileSize } from "@/utils/format";
 import { createSimulatedStudents } from "@/data/seedStudents";
+import { createInitialLearningSeedState } from "@/data/learningSeed";
 
 const MODULE_TOPICS = [
   { num: 1, title: "Introduction to DSA", obj: "Analyze time and space complexity using asymptotic notation." },
@@ -477,8 +478,10 @@ export function createInitialSeedState() {
     }),
   ];
 
+  const learningSeed = createInitialLearningSeedState();
+
   return {
-    version: 5,
+    version: 6,
     demoDateLabel: "28 Nov 2026 · Week 14 of 15",
     role: "student",
     activeCourseId: "cs201",
@@ -684,5 +687,6 @@ export function createInitialSeedState() {
     clarificationDrafts: {},
     dismissedRevisionIds: [],
     simulatedStudents,
+    ...learningSeed,
   };
 }

@@ -4,6 +4,7 @@ import { Modal } from "@/components/common/Modal";
 import { Button } from "@/components/ui/button";
 import { useCourseFlow } from "@/store/useCourseFlow";
 import { formatFactDisplayValue, isDateFactKind } from "@/utils/format";
+import { CORRECTION_CLASSIFICATIONS } from "@/utils/learningEngine";
 import { ImpactPreview } from "./ImpactPreview";
 import { FreshnessNotice } from "./FreshnessNotice";
 
@@ -328,6 +329,7 @@ function CorrectionEditorBody({ resource, onClose, onPublished }) {
   );
   const [note, setNote] = useState(initialNote);
   const [reason, setReason] = useState("");
+  const [classification, setClassification] = useState("administrative");
   const [customTitle, setCustomTitle] = useState(null);
   const [customMessage, setCustomMessage] = useState(null);
   const [previewAsStudent, setPreviewAsStudent] = useState(false);
@@ -395,6 +397,7 @@ function CorrectionEditorBody({ resource, onClose, onPublished }) {
           page: pageRef || undefined,
           note,
           reason,
+          classification,
           announcementTitle,
           announcementMessage,
           operationId,
@@ -585,6 +588,30 @@ function CorrectionEditorBody({ resource, onClose, onPublished }) {
             />
           </div>
         </div>
+      </div>
+
+      <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] p-3.5 space-y-2">
+        <label
+          htmlFor="correction-classification"
+          className="block text-[13px] font-semibold text-[var(--ink)]"
+        >
+          Knowledge Freshness classification
+        </label>
+        <select
+          id="correction-classification"
+          value={classification}
+          onChange={(e) => setClassification(e.target.value)}
+          className="h-10 w-full rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface)] px-3 text-sm text-[var(--ink)]"
+        >
+          {CORRECTION_CLASSIFICATIONS.map((opt) => (
+            <option key={opt.key} value={opt.key}>
+              {opt.label}
+            </option>
+          ))}
+        </select>
+        <p className="text-[12px] text-[var(--muted)]">
+          {CORRECTION_CLASSIFICATIONS.find((c) => c.key === classification)?.description}
+        </p>
       </div>
 
       <ImpactPreview impact={impact} />

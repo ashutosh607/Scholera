@@ -40,6 +40,7 @@ export function AnnouncementItem({
   prepPack = null,
   stats = null,
   correctionInfo = null,
+  impact = null,
   acknowledgedCorrections = {},
   onToggleRead,
   onToggleAcknowledge,
@@ -95,6 +96,24 @@ export function AnnouncementItem({
           {announcement.priority === "important" && !isCorrection && (
             <span className="inline-flex items-center rounded-full bg-[var(--soft-blue)] px-2.5 py-0.5 font-semibold text-[var(--accent)]">
               Important
+            </span>
+          )}
+
+          {role === "student" && impact?.badge && (
+            <span
+              title={impact.reason}
+              className={cn(
+                "inline-flex items-center rounded-full border px-2.5 py-0.5 font-medium",
+                impact.tone === "warning"
+                  ? "border-[var(--correction-border)] bg-[var(--correction-bg)] text-[var(--correction)]"
+                  : impact.tone === "accent"
+                  ? "border-[var(--powder)] bg-[var(--soft-blue)] text-[var(--accent)]"
+                  : impact.tone === "success"
+                  ? "border-[var(--success)]/30 bg-[var(--success-bg)] text-[var(--success)]"
+                  : "border-[var(--border)] bg-[var(--surface-muted)] text-[var(--muted)]"
+              )}
+            >
+              {impact.badge}
             </span>
           )}
 

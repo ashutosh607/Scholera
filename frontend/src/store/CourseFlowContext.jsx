@@ -1,7 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createInitialSeedState } from "@/data/seed";
+import { createInitialLearningSeedState } from "@/data/learningSeed";
 import { clearAllFileBlobs, deleteFileBlob } from "@/services/fileStorage";
 import { isDateFactKind } from "@/utils/format";
+import {
+  recalculateStudyPlanOnDeadlineChange,
+  validateConceptDag,
+} from "@/utils/learningEngine";
 import { CourseFlowContext } from "./useCourseFlow";
 
 const STORAGE_KEY = "scholera_courseflow_v1";
@@ -108,6 +113,40 @@ function migrateV4ToV5(v4State) {
   };
 }
 
+function migrateV5ToV6(v5State) {
+  const learningDefaults = createInitialLearningSeedState();
+  return {
+    ...v5State,
+    version: 6,
+    concepts: Array.isArray(v5State.concepts) ? v5State.concepts : learningDefaults.concepts,
+    materialConceptLinks: v5State.materialConceptLinks || learningDefaults.materialConceptLinks,
+    conceptQuestions: Array.isArray(v5State.conceptQuestions)
+      ? v5State.conceptQuestions
+      : learningDefaults.conceptQuestions,
+    learningAttempts: Array.isArray(v5State.learningAttempts)
+      ? v5State.learningAttempts
+      : learningDefaults.learningAttempts,
+    mistakeNotebook: Array.isArray(v5State.mistakeNotebook)
+      ? v5State.mistakeNotebook
+      : learningDefaults.mistakeNotebook,
+    confusionReports: Array.isArray(v5State.confusionReports)
+      ? v5State.confusionReports
+      : learningDefaults.confusionReports,
+    externalLearning: v5State.externalLearning || learningDefaults.externalLearning,
+    recommendationDecisions: v5State.recommendationDecisions || learningDefaults.recommendationDecisions,
+    studyPreferences: v5State.studyPreferences || learningDefaults.studyPreferences,
+    studyPlanTasks: Array.isArray(v5State.studyPlanTasks)
+      ? v5State.studyPlanTasks
+      : learningDefaults.studyPlanTasks,
+    knowledgeRechecks: Array.isArray(v5State.knowledgeRechecks)
+      ? v5State.knowledgeRechecks
+      : learningDefaults.knowledgeRechecks,
+    professorInterventions: Array.isArray(v5State.professorInterventions)
+      ? v5State.professorInterventions
+      : learningDefaults.professorInterventions,
+  };
+}
+
 function loadPersistedState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -123,20 +162,23 @@ function loadPersistedState() {
     }
     if (parsed.version === 1) {
       return {
-        initial: migrateV4ToV5(migrateV3ToV4(migrateV2ToV3(migrateV1ToV2(parsed)))),
+        initial: migrateV5ToV6(migrateV4ToV5(migrateV3ToV4(migrateV2ToV3(migrateV1ToV2(parsed))))),
         warning: "",
       };
     }
     if (parsed.version === 2) {
-      return { initial: migrateV4ToV5(migrateV3ToV4(migrateV2ToV3(parsed))), warning: "" };
+      return { initial: migrateV5ToV6(migrateV4ToV5(migrateV3ToV4(migrateV2ToV3(parsed)))), warning: "" };
     }
     if (parsed.version === 3) {
-      return { initial: migrateV4ToV5(migrateV3ToV4(parsed)), warning: "" };
+      return { initial: migrateV5ToV6(migrateV4ToV5(migrateV3ToV4(parsed))), warning: "" };
     }
     if (parsed.version === 4) {
-      return { initial: migrateV4ToV5(parsed), warning: "" };
+      return { initial: migrateV5ToV6(migrateV4ToV5(parsed)), warning: "" };
     }
-    return { initial: parsed, warning: "" };
+    if (parsed.version === 5) {
+      return { initial: migrateV5ToV6(parsed), warning: "" };
+    }
+    return { initial: migrateV5ToV6(parsed), warning: "" };
   } catch {
     return {
       initial: createInitialSeedState(),
@@ -1404,6 +1446,8 @@ export function CourseFlowProvider({ children }) {
       page,
       note,
       reason,
+      classification = "administrative",
+      affectedConceptId,
       announcementTitle,
       announcementMessage,
       operationId,
@@ -1472,12 +1516,45 @@ export function CourseFlowProvider({ children }) {
           oldValue: fact.value,
           newValue: trimmedVal,
           revision: nextRevision,
+          classification,
           note: note.trim(),
           reason: (reason || "").trim(),
           actorId: course?.instructor || "Prof. Sharma",
           publishedAt: now,
           announcementId,
         };
+
+        const updatedStudyPlanTasks = isDateFactKind(fact.kind)
+          ? recalculateStudyPlanOnDeadlineChange(
+              prev.studyPlanTasks || [],
+              factId,
+              trimmedVal,
+              fact.value
+            )
+          : prev.studyPlanTasks || [];
+
+        const primaryResId = linkedResourceIds[0] || null;
+        const derivedConceptId =
+          affectedConceptId ||
+          (primaryResId ? (prev.materialConceptLinks?.[primaryResId] || [])[0] : null) ||
+          (prev.concepts || []).find((c) => c.courseId === fact.courseId)?.id ||
+          null;
+
+        const nextRechecks = [...(prev.knowledgeRechecks || [])];
+        if (classification === "conceptual" && derivedConceptId) {
+          nextRechecks.unshift({
+            id: `recheck-${Date.now()}`,
+            courseId: fact.courseId,
+            factChangeId: changeId,
+            conceptId: derivedConceptId,
+            resourceId: primaryResId,
+            classification,
+            summary: note.trim() || announcementTitle.trim(),
+            affectedStudentIds: ["demo-student"],
+            completedByStudentIds: [],
+            createdAt: now,
+          });
+        }
 
         const companionAnnouncement = {
           id: announcementId,
@@ -1504,6 +1581,8 @@ export function CourseFlowProvider({ children }) {
           facts: updatedFacts,
           factChanges: [newChange, ...prev.factChanges],
           announcements: [companionAnnouncement, ...prev.announcements],
+          studyPlanTasks: updatedStudyPlanTasks,
+          knowledgeRechecks: nextRechecks,
         };
       });
 
@@ -2099,6 +2178,301 @@ export function CourseFlowProvider({ children }) {
     }));
   }, [setState]);
 
+  // --- Intelligent Learning Experience Actions (Version 6) ---
+
+  const submitLearningAttempt = useCallback(
+    ({
+      courseId,
+      conceptId,
+      resourceId = null,
+      questionId,
+      selectedIndex,
+      confidence = null,
+      hintsUsed = 0,
+      mode = "practice",
+    }) => {
+      const question = (stateRef.current.conceptQuestions || []).find((q) => q.id === questionId);
+      if (!question) throw new Error("Question not found.");
+      const isCorrect = Number(selectedIndex) === Number(question.correctIndex);
+      const now = new Date().toISOString();
+      const attemptId = `att-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+      const res = resourceId
+        ? (stateRef.current.resources || []).find((r) => r.id === resourceId)
+        : null;
+
+      setState((prev) => {
+        const nextAttempt = {
+          id: attemptId,
+          studentId: "demo-student",
+          courseId: courseId || question.courseId,
+          conceptId: conceptId || question.conceptId,
+          resourceId: resourceId || question.resourceId || null,
+          questionId,
+          selectedIndex: Number(selectedIndex),
+          isCorrect,
+          confidence: confidence != null ? Number(confidence) : null,
+          hintsUsed: Number(hintsUsed) || 0,
+          mode,
+          createdAt: now,
+          materialVersion: res?.version || 1,
+        };
+
+        let nextMistakes = [...(prev.mistakeNotebook || [])];
+        if (!isCorrect) {
+          nextMistakes.unshift({
+            id: `mist-${Date.now()}`,
+            studentId: "demo-student",
+            courseId: nextAttempt.courseId,
+            conceptId: nextAttempt.conceptId,
+            resourceId: nextAttempt.resourceId,
+            questionId,
+            attemptId,
+            selectedIndex: Number(selectedIndex),
+            note: "",
+            status: "open",
+            resolvedAt: null,
+            resolutionAttemptId: null,
+            createdAt: now,
+          });
+        } else {
+          // Resolve open mistakes for the same concept/question when answered correctly
+          nextMistakes = nextMistakes.map((m) =>
+            m.studentId === "demo-student" &&
+            m.status === "open" &&
+            (m.questionId === questionId || m.conceptId === nextAttempt.conceptId)
+              ? { ...m, status: "resolved", resolvedAt: now, resolutionAttemptId: attemptId }
+              : m
+          );
+        }
+
+        const nextRechecks = isCorrect
+          ? (prev.knowledgeRechecks || []).map((rec) =>
+              rec.conceptId === nextAttempt.conceptId &&
+              rec.affectedStudentIds?.includes("demo-student") &&
+              !rec.completedByStudentIds?.includes("demo-student")
+                ? {
+                    ...rec,
+                    completedByStudentIds: [...(rec.completedByStudentIds || []), "demo-student"],
+                  }
+                : rec
+            )
+          : prev.knowledgeRechecks || [];
+
+        const nextExternal = { ...(prev.externalLearning || {}) };
+        if (isCorrect && nextExternal[nextAttempt.conceptId]?.status === "self_assessed") {
+          nextExternal[nextAttempt.conceptId] = {
+            ...nextExternal[nextAttempt.conceptId],
+            status: "verified",
+            verifiedAt: now,
+          };
+        }
+
+        return {
+          ...prev,
+          learningAttempts: [...(prev.learningAttempts || []), nextAttempt],
+          mistakeNotebook: nextMistakes,
+          knowledgeRechecks: nextRechecks,
+          externalLearning: nextExternal,
+        };
+      });
+
+      return { attemptId, isCorrect, correctIndex: question.correctIndex };
+    },
+    [setState]
+  );
+
+  const saveMistakeNote = useCallback((mistakeId, note) => {
+    setState((prev) => ({
+      ...prev,
+      mistakeNotebook: (prev.mistakeNotebook || []).map((m) =>
+        m.id === mistakeId ? { ...m, note: String(note || "") } : m
+      ),
+    }));
+  }, [setState]);
+
+  const submitConfusionReport = useCallback(
+    ({ courseId, resourceId, moduleId, conceptId = null, rating, topicNote = "" }) => {
+      if (!resourceId || !rating) throw new Error("Rating and resource are required.");
+      const now = new Date().toISOString();
+      setState((prev) => {
+        const res = (prev.resources || []).find((r) => r.id === resourceId);
+        const derivedConcept =
+          conceptId || (prev.materialConceptLinks?.[resourceId] || [])[0] || null;
+        const filtered = (prev.confusionReports || []).filter(
+          (r) => !(r.studentId === "demo-student" && r.resourceId === resourceId)
+        );
+        return {
+          ...prev,
+          confusionReports: [
+            ...filtered,
+            {
+              id: `conf-${Date.now()}`,
+              courseId: courseId || res?.courseId || prev.activeCourseId,
+              resourceId,
+              moduleId: moduleId || res?.moduleId,
+              conceptId: derivedConcept,
+              studentId: "demo-student",
+              rating,
+              topicNote: String(topicNote || "").trim(),
+              createdAt: now,
+            },
+          ],
+        };
+      });
+    },
+    [setState]
+  );
+
+  const setExternalLearning = useCallback(({ conceptId, status = "self_assessed", note = "" }) => {
+    const now = new Date().toISOString();
+    setState((prev) => {
+      const nextMap = { ...(prev.externalLearning || {}) };
+      if (!status) {
+        delete nextMap[conceptId];
+      } else {
+        nextMap[conceptId] = {
+          status,
+          note: String(note || "").trim(),
+          updatedAt: now,
+          verifiedAt: status === "verified" ? now : nextMap[conceptId]?.verifiedAt || null,
+        };
+      }
+      return { ...prev, externalLearning: nextMap };
+    });
+  }, [setState]);
+
+  const decideRecommendation = useCallback((recId, status, until = null) => {
+    const now = new Date().toISOString();
+    setState((prev) => ({
+      ...prev,
+      recommendationDecisions: {
+        ...(prev.recommendationDecisions || {}),
+        [recId]: { status, at: now, until },
+      },
+    }));
+  }, [setState]);
+
+  const updateStudyPreferences = useCallback((prefs) => {
+    setState((prev) => ({
+      ...prev,
+      studyPreferences: {
+        ...(prev.studyPreferences || { dailyMinutes: 45, preferredDays: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], pace: "steady" }),
+        ...prefs,
+      },
+    }));
+  }, [setState]);
+
+  const toggleStudyTask = useCallback((taskId) => {
+    setState((prev) => ({
+      ...prev,
+      studyPlanTasks: (prev.studyPlanTasks || []).map((t) =>
+        t.id === taskId
+          ? { ...t, status: t.status === "completed" ? "pending" : "completed" }
+          : t
+      ),
+    }));
+  }, [setState]);
+
+  const toggleStudyTaskLock = useCallback((taskId) => {
+    setState((prev) => ({
+      ...prev,
+      studyPlanTasks: (prev.studyPlanTasks || []).map((t) =>
+        t.id === taskId ? { ...t, locked: !t.locked } : t
+      ),
+    }));
+  }, [setState]);
+
+  const moveStudyTask = useCallback((taskId, scheduledDate) => {
+    setState((prev) => ({
+      ...prev,
+      studyPlanTasks: (prev.studyPlanTasks || []).map((t) =>
+        t.id === taskId ? { ...t, scheduledDate } : t
+      ),
+    }));
+  }, [setState]);
+
+  const reorderStudyTasks = useCallback((activeId, overId) => {
+    if (!activeId || !overId || activeId === overId) return;
+    setState((prev) => {
+      const list = [...(prev.studyPlanTasks || [])];
+      const fromIdx = list.findIndex((t) => t.id === activeId);
+      const toIdx = list.findIndex((t) => t.id === overId);
+      if (fromIdx < 0 || toIdx < 0) return prev;
+      const [moved] = list.splice(fromIdx, 1);
+      list.splice(toIdx, 0, moved);
+      return { ...prev, studyPlanTasks: list };
+    });
+  }, [setState]);
+
+  const addStudyTask = useCallback((task) => {
+    setState((prev) => ({
+      ...prev,
+      studyPlanTasks: [
+        {
+          id: `task-${Date.now()}`,
+          courseId: prev.activeCourseId,
+          status: "pending",
+          locked: false,
+          estimatedMinutes: 20,
+          scheduledDate: "2026-11-28",
+          dueDate: "2026-12-02",
+          type: "practice",
+          ...task,
+        },
+        ...(prev.studyPlanTasks || []),
+      ],
+    }));
+  }, [setState]);
+
+  const updateConceptPrerequisites = useCallback((conceptId, prerequisiteIds) => {
+    const nextConcepts = (stateRef.current.concepts || []).map((c) =>
+      c.id === conceptId ? { ...c, prerequisiteIds } : c
+    );
+    const check = validateConceptDag(nextConcepts);
+    if (!check.valid) {
+      throw new Error("Circular prerequisite dependency detected. Prerequisite graphs must remain acyclic.");
+    }
+    setState((prev) => ({
+      ...prev,
+      concepts: (prev.concepts || []).map((c) =>
+        c.id === conceptId ? { ...c, prerequisiteIds } : c
+      ),
+    }));
+  }, [setState]);
+
+  const updateQuestionHints = useCallback((questionId, hints) => {
+    setState((prev) => ({
+      ...prev,
+      conceptQuestions: (prev.conceptQuestions || []).map((q) =>
+        q.id === questionId ? { ...q, hints } : q
+      ),
+    }));
+  }, [setState]);
+
+  const recordProfessorIntervention = useCallback(
+    ({ courseId, targetType, targetId, targetLabel, actionType, note }) => {
+      const now = new Date().toISOString();
+      setState((prev) => ({
+        ...prev,
+        professorInterventions: [
+          {
+            id: `int-${Date.now()}`,
+            courseId: courseId || prev.activeCourseId,
+            targetType,
+            targetId,
+            targetLabel,
+            actionType,
+            note: String(note || "").trim(),
+            createdAt: now,
+            status: "active",
+          },
+          ...(prev.professorInterventions || []),
+        ],
+      }));
+    },
+    [setState]
+  );
+
   const value = {
     state,
     storageWarning,
@@ -2157,6 +2531,20 @@ export function CourseFlowProvider({ children }) {
     clearClarificationDraft,
     linkFactChangeToThread,
     linkRevisionToThread,
+    submitLearningAttempt,
+    saveMistakeNote,
+    submitConfusionReport,
+    setExternalLearning,
+    decideRecommendation,
+    updateStudyPreferences,
+    toggleStudyTask,
+    toggleStudyTaskLock,
+    moveStudyTask,
+    reorderStudyTasks,
+    addStudyTask,
+    updateConceptPrerequisites,
+    updateQuestionHints,
+    recordProfessorIntervention,
   };
 
   return (

@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { CheckCircle2, HelpCircle, Lock, MessageSquarePlus, Pencil, Trash2 } from "lucide-react";
+import { CheckCircle2, HelpCircle, Lock, MessageSquarePlus, Pencil, Sparkles, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { GuidedPracticeQuestion } from "@/components/learning/GuidedPracticeQuestion";
 import { useCourseFlow } from "@/store/useCourseFlow";
 import { formatDateTime } from "@/utils/format";
 import {
@@ -20,6 +21,8 @@ export function ResourceLearningRepairPanel({ resource, mod }) {
     updateDifficultyReport,
     withdrawDifficultyReport,
     submitClarificationFollowup,
+    submitConfusionReport,
+    submitLearningAttempt,
   } = useCourseFlow();
 
   const navigate = useNavigate();
@@ -48,6 +51,29 @@ export function ResourceLearningRepairPanel({ resource, mod }) {
   const [editLocation, setEditLocation] = useState("");
   const [editNote, setEditNote] = useState("");
   const [selectedAnswers, setSelectedAnswers] = useState({});
+  const [confusionTopicNote, setConfusionTopicNote] = useState("");
+  const [confusionSavedMsg, setConfusionSavedMsg] = useState("");
+  const [showConceptCheck, setShowConceptCheck] = useState(false);
+
+  const myConfusionReport = isStudent
+    ? (state.confusionReports || []).find(
+        (r) => r.studentId === "demo-student" && r.resourceId === resource.id
+      )
+    : null;
+  const linkedConceptIds = state.materialConceptLinks?.[resource.id] || [];
+  const linkedQuestions = isStudent
+    ? (state.conceptQuestions || []).filter(
+        (q) => q.resourceId === resource.id || linkedConceptIds.includes(q.conceptId)
+      )
+    : [];
+  const activeRecheck = isStudent
+    ? (state.knowledgeRechecks || []).find(
+        (rec) =>
+          rec.affectedStudentIds?.includes("demo-student") &&
+          !rec.completedByStudentIds?.includes("demo-student") &&
+          (rec.resourceId === resource.id || linkedConceptIds.includes(rec.conceptId))
+      )
+    : null;
 
   const anchorGuide = getAnchorGuideForFormat(resource.formatKey || resource.fileType || "pdf");
 
@@ -420,6 +446,102 @@ export function ResourceLearningRepairPanel({ resource, mod }) {
                   )}
                 </div>
               ))}
+            </div>
+          )}
+
+          {/* Confusion Radar inline prompt */}
+          <div className="space-y-2 border-t border-[var(--border)] pt-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-[12.5px] font-semibold text-[var(--ink)]">
+                How clear was this material?
+              </p>
+              {myConfusionReport && (
+                <span className="text-[11.5px] text-[var(--muted)]">
+                  Saved: {myConfusionReport.rating.replace("_", " ")}
+                </span>
+              )}
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {[
+                { key: "clear", label: "Clear" },
+                { key: "somewhat_confusing", label: "Somewhat confusing" },
+                { key: "very_confusing", label: "Very confusing" },
+              ].map((opt) => (
+                <button
+                  key={opt.key}
+                  type="button"
+                  onClick={() => {
+                    submitConfusionReport({
+                      courseId: resource.courseId,
+                      resourceId: resource.id,
+                      moduleId: resource.moduleId,
+                      rating: opt.key,
+                      topicNote: confusionTopicNote,
+                    });
+                    setConfusionSavedMsg("Feedback shared anonymously with your instructor.");
+                  }}
+                  aria-pressed={myConfusionReport?.rating === opt.key}
+                  className={`rounded-full border px-3 py-1 text-[12px] font-medium transition-colors ${
+                    myConfusionReport?.rating === opt.key
+                      ? "border-[var(--accent)] bg-[var(--soft-blue)] text-[var(--accent)]"
+                      : "border-[var(--border)] bg-[var(--surface)] text-[var(--body)] hover:bg-[var(--surface-muted)]"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+            <input
+              type="text"
+              value={confusionTopicNote}
+              onChange={(e) => setConfusionTopicNote(e.target.value)}
+              placeholder="Optional: which section or concept felt unclear?"
+              aria-label="Confusing section or topic note"
+              className="w-full rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5 text-[12.5px] text-[var(--ink)]"
+            />
+            {confusionSavedMsg && (
+              <p className="text-[11.5px] text-[var(--success)]">{confusionSavedMsg}</p>
+            )}
+          </div>
+
+          {/* Knowledge Freshness Recheck Notice */}
+          {activeRecheck && (
+            <div
+              role="status"
+              className="rounded-[var(--radius-sm)] border border-[var(--correction-border)] bg-[var(--correction-bg)]/60 p-3 text-[12.5px] space-y-1"
+            >
+              <p className="font-semibold text-[var(--ink)]">
+                Conceptual correction recheck requested
+              </p>
+              <p className="text-[var(--body)]">{activeRecheck.summary}</p>
+            </div>
+          )}
+
+          {/* Think-First Guided Concept Check */}
+          {linkedQuestions.length > 0 && (
+            <div className="space-y-2 border-t border-[var(--border)] pt-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[var(--ink)]">
+                  <Sparkles className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+                  <span>Quick concept check (with progressive hints)</span>
+                </span>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="xs"
+                  onClick={() => setShowConceptCheck((v) => !v)}
+                >
+                  {showConceptCheck ? "Hide check" : "Practice concept"}
+                </Button>
+              </div>
+              {showConceptCheck && (
+                <GuidedPracticeQuestion
+                  question={linkedQuestions[0]}
+                  conceptTitle={mod?.title}
+                  mode={activeRecheck ? "recheck" : "practice"}
+                  onSubmitAttempt={submitLearningAttempt}
+                />
+              )}
             </div>
           )}
         </div>

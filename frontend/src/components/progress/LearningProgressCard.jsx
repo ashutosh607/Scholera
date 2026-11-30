@@ -7,7 +7,13 @@ import { OverviewAction, OverviewCard } from "./OverviewCard";
 
 const formatAnimatedStudyTime = value => formatStudyTime(Math.round(value));
 
-export function LearningProgressCard({ summary, nextStudyResource, onContinueStudying, onOpenDetails }) {
+export function LearningProgressCard({
+  summary,
+  understanding,
+  nextStudyResource,
+  onContinueStudying,
+  onOpenDetails,
+}) {
   if (!summary) return null;
   const allComplete = summary.remainingCount === 0 && !summary.emptyDenominator;
 
@@ -78,6 +84,21 @@ export function LearningProgressCard({ summary, nextStudyResource, onContinueStu
               </p>
             )}
           </div>
+
+          {understanding && understanding.totalConcepts > 0 && (
+            <div className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-muted)]/60 p-2.5 space-y-1.5 text-[12px]">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-medium text-[var(--body)]">Demonstrated understanding</span>
+                <span className="font-semibold tabular-nums text-[var(--success)]">
+                  {understanding.demonstratedPercent}% ({understanding.demonstratedCount}/{understanding.totalConcepts})
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2 text-[11.5px] text-[var(--muted)]">
+                <span>Recently verified (7d): {understanding.recentlyVerifiedCount}</span>
+                <span>Not assessed: {understanding.notAssessedCount}</span>
+              </div>
+            </div>
+          )}
         </>
       )}
 

@@ -1,12 +1,15 @@
+import { useNavigate } from "react-router-dom";
 import { AnimatedNumber } from "@/components/motion/MotionSystem";
 import { useEffect, useState } from "react";
 import {
+  ArrowRight,
   Bookmark,
   BookOpen,
   CalendarDays,
   ChartNoAxesColumn,
   ChevronDown,
   Clock,
+  Compass,
   Megaphone,
   Plus,
 } from "lucide-react";
@@ -19,6 +22,12 @@ import {
   getPrepPackProgressSummary,
 } from "@/utils/progress";
 import { buildPersonalRevisionQueue, groupDifficultyReports } from "@/utils/learningRepair";
+import {
+  DEMO_TODAY,
+  getNextBestActions,
+  getRetentionQueue,
+  getUnderstandingSummary,
+} from "@/utils/learningEngine";
 import { deadlineTime } from "@/utils/overview";
 import { formatFactDisplayValue, formatTimestamp, isDateFactKind } from "@/utils/format";
 
@@ -44,10 +53,21 @@ export function CourseOverview({
   onAnalytics,
   onCorrect,
 }) {
+  const navigate = useNavigate();
   const isStudent = state.role === "student";
   const [wide, setWide] = useState(() => window.matchMedia("(min-width: 1320px)").matches);
   const [expanded, setExpanded] = useState(false);
   const [now, setNow] = useState(Date.now);
+
+  const understanding = isStudent
+    ? getUnderstandingSummary(state, courseId, "demo-student", DEMO_TODAY)
+    : null;
+  const nextBestActions = isStudent
+    ? getNextBestActions(state, courseId, "demo-student", DEMO_TODAY)
+    : [];
+  const retentionQueue = isStudent
+    ? getRetentionQueue(state, courseId, "demo-student", DEMO_TODAY)
+    : { totalDue: 0 };
 
   useEffect(() => {
     const media = window.matchMedia("(min-width: 1320px)");
@@ -154,12 +174,43 @@ export function CourseOverview({
         ) : (
           <>
             {isStudent ? (
-              <LearningProgressCard
-                summary={summary}
-                nextStudyResource={continueResource}
-                onContinueStudying={onOpenResource}
-                onOpenDetails={onDetails}
-              />
+              <>
+                <LearningProgressCard
+                  summary={summary}
+                  understanding={understanding}
+                  nextStudyResource={continueResource}
+                  onContinueStudying={onOpenResource}
+                  onOpenDetails={onDetails}
+                />
+                {nextBestActions[0] && (
+                  <OverviewCard title="Next best action">
+                    <p className="text-[13.5px] font-semibold text-[var(--ink)]">
+                      {nextBestActions[0].title}
+                    </p>
+                    <p className="text-[12.5px] text-[var(--body)]">
+                      {nextBestActions[0].reason}
+                    </p>
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[12px] text-[var(--muted)]">
+                      <span>~{nextBestActions[0].estimatedMinutes} min</span>
+                      {retentionQueue.totalDue > 0 && (
+                        <span>{retentionQueue.totalDue} recall due</span>
+                      )}
+                    </div>
+                    <OverviewAction
+                      icon={Compass}
+                      onClick={() => navigate(nextBestActions[0].targetRoute || "/my-learning")}
+                    >
+                      Open in My Learning
+                    </OverviewAction>
+                    <OverviewAction
+                      icon={ArrowRight}
+                      onClick={() => navigate("/study-plan")}
+                    >
+                      View Study Plan
+                    </OverviewAction>
+                  </OverviewCard>
+                )}
+              </>
             ) : (
               <OverviewCard title="Course overview">
                 <OverviewStats
