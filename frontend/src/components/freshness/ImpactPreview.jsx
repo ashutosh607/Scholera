@@ -14,6 +14,7 @@ export function ImpactPreview({ impact, className = "" }) {
 
   return (
     <div
+      data-freshness-reveal=""
       className={`rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface-muted)] p-3.5 text-sm ${className}`}
     >
       <div className="flex items-center gap-2 font-semibold text-[var(--ink)]">

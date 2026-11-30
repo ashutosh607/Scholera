@@ -11,6 +11,7 @@ import {
   MessageSquareWarning,
   Plus,
 } from "lucide-react";
+import { AnimatedNumber } from "@/components/motion/MotionSystem";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/common/EmptyState";
 import { HorizontalProgressBar } from "@/components/common/HorizontalProgressBar";
@@ -20,6 +21,11 @@ import { getProfessorLearningInsights } from "@/utils/learningEngine";
 import { formatDateTime } from "@/utils/format";
 
 export function LearningInsightsPage() {
+  const { state } = useCourseFlow();
+  return <InsightsWorkspace key={state.activeCourseId} />;
+}
+
+function InsightsWorkspace() {
   const {
     state,
     activeCourse,
@@ -47,6 +53,7 @@ export function LearningInsightsPage() {
   const [interventionNote, setInterventionNote] = useState("");
   const [interventionTargetId, setInterventionTargetId] = useState("");
   const [interventionType, setInterventionType] = useState("in_class_recap");
+  const [interventionError, setInterventionError] = useState("");
   const [dagError, setDagError] = useState("");
   const [dagSuccess, setDagSuccess] = useState("");
   const [editingQuestionId, setEditingQuestionId] = useState(courseQuestions[0]?.id || "");
@@ -57,7 +64,9 @@ export function LearningInsightsPage() {
     if (!interventionNote.trim()) return;
     const targetConcept =
       courseConcepts.find((c) => c.id === interventionTargetId) || courseConcepts[0];
-    recordProfessorIntervention({
+    setInterventionError("");
+    try {
+      recordProfessorIntervention({
       courseId,
       targetType: "concept",
       targetId: targetConcept?.id || "course",
@@ -66,6 +75,7 @@ export function LearningInsightsPage() {
       note: interventionNote.trim(),
     });
     setInterventionNote("");
+    } catch (err) { setInterventionError(err.message || "Unable to save this teaching action."); }
   };
 
   const handleTogglePrereq = (concept, prereqId) => {
@@ -127,8 +137,13 @@ export function LearningInsightsPage() {
         />
       ) : (
         <>
+          <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] px-4 py-3 text-[13px] text-[var(--body)]">
+            <strong>Assessment coverage: <AnimatedNumber value={insights.assessmentCoverage || 0} suffix="%" /></strong> · {insights.assessedStudents || 0} of {insights.totalStudents || 0} students have recorded checks.
+            {insights.hasSimulatedData && <p className="mt-1 text-[12px] text-[var(--muted)]">Demo cohort: completion records include {insights.simulatedStudents} simulated students. Understanding uses recorded assessment evidence only.</p>}
+          </div>
           {/* 4 Summary Cards */}
           <section
+            data-motion-summary=""
             aria-label="Course learning summary"
             className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
           >
@@ -137,9 +152,9 @@ export function LearningInsightsPage() {
                 Avg material completion
               </span>
               <div className="text-[24px] font-bold tabular-nums text-[var(--ink)]">
-                {insights.avgCompletion}%
+                <AnimatedNumber value={insights.avgCompletion} suffix="%" />
               </div>
-              <p className="text-[12px] text-[var(--muted)]">Across {courseConcepts.length} core concepts</p>
+              <p className="text-[12px] text-[var(--muted)]">Across {insights.totalStudents || 0} recorded students</p>
             </div>
 
             <div className="rounded-[var(--radius-feature)] border border-[var(--border)] bg-[var(--surface)] p-4 space-y-1">
@@ -147,9 +162,9 @@ export function LearningInsightsPage() {
                 Demonstrated understanding
               </span>
               <div className="text-[24px] font-bold tabular-nums text-[var(--success)]">
-                {insights.avgUnderstanding}%
+                <AnimatedNumber value={insights.avgUnderstanding} suffix="%" />
               </div>
-              <p className="text-[12px] text-[var(--muted)]">Verified via practice & checks</p>
+              <p className="text-[12px] text-[var(--muted)]">Independent checks / enrolled students</p>
             </div>
 
             <div className="rounded-[var(--radius-feature)] border border-[var(--border)] bg-[var(--surface)] p-4 space-y-1">
@@ -157,9 +172,9 @@ export function LearningInsightsPage() {
                 Completion–understanding gap
               </span>
               <div className="text-[24px] font-bold tabular-nums text-[var(--correction)]">
-                {insights.completionUnderstandingGap} pts
+                <AnimatedNumber value={insights.completionUnderstandingGap} suffix=" pts" />
               </div>
-              <p className="text-[12px] text-[var(--muted)]">Topics read but not yet mastered</p>
+              <p className="text-[12px] text-[var(--muted)]">Completion ahead of recorded evidence</p>
             </div>
 
             <div className="rounded-[var(--radius-feature)] border border-[var(--border)] bg-[var(--surface)] p-4 space-y-1">
@@ -167,7 +182,7 @@ export function LearningInsightsPage() {
                 Active confusion hotspots
               </span>
               <div className="text-[24px] font-bold tabular-nums text-[var(--accent)]">
-                {insights.activeHotspotsCount}
+                <AnimatedNumber value={insights.activeHotspotsCount} />
               </div>
               <p className="text-[12px] text-[var(--muted)]">
                 {insights.interventionsCount} teaching intervention{insights.interventionsCount === 1 ? "" : "s"} logged
@@ -196,11 +211,12 @@ export function LearningInsightsPage() {
                         Gap: {row.gap} pts
                       </span>
                     </div>
+                    <p className="text-[11.5px] text-[var(--muted)]">{row.assessedStudents} of {row.totalStudents} students assessed · {row.demonstratedStudents} demonstrated. Unassessed students are not evidence of misunderstanding.</p>
                     <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                       <div>
                         <div className="flex justify-between text-[11.5px] text-[var(--muted)] mb-1">
                           <span>Completed</span>
-                          <span className="tabular-nums">{row.completionRate}%</span>
+                          <span className="tabular-nums"><AnimatedNumber value={row.completionRate} suffix="%" /></span>
                         </div>
                         <HorizontalProgressBar
                           value={row.completionRate}
@@ -211,7 +227,7 @@ export function LearningInsightsPage() {
                       <div>
                         <div className="flex justify-between text-[11.5px] text-[var(--muted)] mb-1">
                           <span>Demonstrated</span>
-                          <span className="tabular-nums">{row.demonstratedRate}%</span>
+                          <span className="tabular-nums"><AnimatedNumber value={row.demonstratedRate} suffix="%" /></span>
                         </div>
                         <HorizontalProgressBar
                           value={row.demonstratedRate}
@@ -258,9 +274,10 @@ export function LearningInsightsPage() {
                           </div>
                         </div>
                         <span className="rounded-full bg-[var(--correction-bg)] px-2.5 py-0.5 text-[11.5px] font-semibold text-[var(--correction)]">
-                          {spot.confusingRate}% unclear
+                          <AnimatedNumber value={spot.confusingRate} suffix="%" /> unclear
                         </span>
                       </div>
+                      {spot.difficultyCategories?.length > 0 && <p className="text-[12px] text-[var(--body)]">{spot.difficultyCategories.map(item => `${item.category}: ${item.count}`).join(" · ")}</p>}
                       {spot.topTopics.length > 0 && (
                         <ul className="space-y-1 text-[12px] text-[var(--body)]">
                           {spot.topTopics.map((t) => (
@@ -327,9 +344,10 @@ export function LearningInsightsPage() {
               />
               <Button type="submit" variant="accent" size="sm" className="sm:col-span-2">
                 <Plus className="h-4 w-4" aria-hidden="true" />
-                <span>Log action</span>
+                <span>{["clarification", "worked_example"].includes(interventionType) ? "Publish" : "Log action"}</span>
               </Button>
             </form>
+            {interventionError && <p role="alert" className="text-sm text-[var(--error)]">{interventionError}</p>}
 
             {insights.interventions.length > 0 && (
               <ul className="space-y-2">

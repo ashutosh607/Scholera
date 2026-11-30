@@ -241,6 +241,10 @@ button, a, input, select, textarea { scroll-margin: 88px 0; }
   --motion-exit: cubic-bezier(.4,0,1,1);
 }
 .motion-number-visual::after { content: attr(data-display); }
+[data-freshness-reveal] > :nth-child(-n+4) { animation: feedback-arrive 220ms var(--motion-entrance) backwards; }
+[data-freshness-reveal] > :nth-child(2) { animation-delay: 40ms; }
+[data-freshness-reveal] > :nth-child(3) { animation-delay: 80ms; }
+[data-freshness-reveal] > :nth-child(4) { animation-delay: 120ms; }
 button:not(:disabled), a, summary { transition-property: color, background-color, border-color, opacity, scale; transition-duration: var(--motion-control); transition-timing-function: var(--motion-standard); }
 button:not(:disabled):active { scale: .98; }
 button:disabled { scale: 1; }

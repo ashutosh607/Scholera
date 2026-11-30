@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { AnimatedAccordion } from "@/components/motion/MotionSystem";
 import { CheckCircle2, FilePenLine, History, AlertTriangle, ChevronDown, ChevronUp } from "lucide-react";
 import { formatFactDisplayValue, formatTimestamp, isDateFactKind } from "@/utils/format";
 import { cn } from "@/lib/utils";
@@ -168,6 +169,7 @@ export function FreshnessNotice({
   return (
     <section
       aria-label="Professor correction notice"
+      data-freshness-reveal=""
       className={cn(
         "rounded-[var(--radius-md)] border border-[var(--correction-border)] bg-[var(--correction-bg)] p-4 text-sm",
         className
@@ -256,7 +258,7 @@ export function FreshnessNotice({
             )}
           </button>
 
-          {showHistory && (
+          <AnimatedAccordion open={showHistory}>
             <ul className="mt-2 space-y-1.5 border-t border-[var(--correction-border)] pt-2">
               {changes.map((chg) => (
                 <li key={chg.id} className="text-[13px] text-[var(--ink)] tabular-nums">
@@ -272,7 +274,7 @@ export function FreshnessNotice({
                 </li>
               ))}
             </ul>
-          )}
+          </AnimatedAccordion>
         </div>
       )}
 

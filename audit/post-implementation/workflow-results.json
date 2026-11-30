@@ -1,0 +1,157 @@
+{
+  "results": [
+    {
+      "name": "click Student",
+      "pass": true
+    },
+    {
+      "name": "click 75% · Fairly sure",
+      "pass": true
+    },
+    {
+      "name": "click Check answer",
+      "pass": true
+    },
+    {
+      "name": "incorrect independent attempt persisted",
+      "pass": true
+    },
+    {
+      "name": "click Try another attempt",
+      "pass": true
+    },
+    {
+      "name": "hint available",
+      "pass": true
+    },
+    {
+      "name": "click Check answer",
+      "pass": true
+    },
+    {
+      "name": "revealed retry remains assisted",
+      "pass": true
+    },
+    {
+      "name": "click Try an alternative check",
+      "pass": true
+    },
+    {
+      "name": "click Check answer",
+      "pass": true
+    },
+    {
+      "name": "independent follow-up resolves notebook",
+      "pass": true
+    },
+    {
+      "name": "learning history survives refresh",
+      "pass": true
+    },
+    {
+      "name": "click Open Recovery Prep Pack",
+      "pass": true
+    },
+    {
+      "name": "recovery pack drawer opens",
+      "pass": true
+    },
+    {
+      "name": "click Close panel",
+      "pass": true
+    },
+    {
+      "name": "click Professor",
+      "pass": true
+    },
+    {
+      "name": "input select[aria-label=\"Target concept\"]",
+      "pass": true
+    },
+    {
+      "name": "input select[aria-label=\"Intervention type\"]",
+      "pass": true
+    },
+    {
+      "name": "input input[aria-label=\"Intervention description\"]",
+      "pass": true
+    },
+    {
+      "name": "click Publish",
+      "pass": true
+    },
+    {
+      "name": "teaching action publishes actual clarification",
+      "pass": true
+    },
+    {
+      "name": "click Student",
+      "pass": true
+    },
+    {
+      "name": "student receives clarification",
+      "pass": true
+    },
+    {
+      "name": "input input[aria-label=\"Scheduled date for Review updated AVL Lecture Notes (v2, Page 6)\"]",
+      "pass": true
+    },
+    {
+      "name": "manual study date persisted",
+      "pass": true
+    },
+    {
+      "name": "click Lock Review updated AVL Lecture Notes (v2, Page 6)",
+      "pass": true
+    },
+    {
+      "name": "locked date control disabled",
+      "pass": true
+    },
+    {
+      "name": "click 20m",
+      "pass": true
+    },
+    {
+      "name": "workload conflict visible",
+      "pass": true
+    },
+    {
+      "name": "click My Learning",
+      "pass": true
+    },
+    {
+      "name": "click Study Plan",
+      "pass": true
+    },
+    {
+      "name": "click Modules",
+      "pass": true
+    },
+    {
+      "name": "click Announcements",
+      "pass": true
+    },
+    {
+      "name": "click My Learning",
+      "pass": true
+    },
+    {
+      "name": "click Study Plan",
+      "pass": true
+    },
+    {
+      "name": "persistent shell survives navigation",
+      "pass": true
+    },
+    {
+      "name": "no stale overlays after navigation",
+      "pass": true
+    },
+    {
+      "name": "reduced motion numbers settle",
+      "pass": true
+    }
+  ],
+  "errors": []
+}

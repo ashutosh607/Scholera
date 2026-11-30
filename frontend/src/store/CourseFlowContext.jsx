@@ -4,9 +4,10 @@ import { createInitialLearningSeedState } from "@/data/learningSeed";
 import { clearAllFileBlobs, deleteFileBlob } from "@/services/fileStorage";
 import { isDateFactKind } from "@/utils/format";
 import {
-  recalculateStudyPlanOnDeadlineChange,
   validateConceptDag,
+  buildKnowledgeRechecks,
 } from "@/utils/learningEngine";
+import { proposeDeadlineSchedule, studyToday, validStudyDate } from "@/utils/studyPlan";
 import { CourseFlowContext } from "./useCourseFlow";
 
 const STORAGE_KEY = "scholera_courseflow_v1";
@@ -1088,6 +1089,10 @@ export function CourseFlowProvider({ children }) {
           ...prev,
           resources: updatedResources,
           revisions: [...(prev.revisions || []), newRevision],
+          knowledgeRechecks: changeType === "conceptual" ? [
+            ...buildKnowledgeRechecks(prev, { courseId: target.courseId, conceptIds: prev.materialConceptLinks?.[resourceId] || [], resourceIds: [resourceId], createdAt: now, id: `recheck-${revisionId}`, revisionId, materialVersion: nextVersion, summary: resolvedSummary }),
+            ...(prev.knowledgeRechecks || []),
+          ] : prev.knowledgeRechecks || [],
           clarifications: updatedClarifications,
           announcements: nextAnnouncements,
         };
@@ -1308,6 +1313,7 @@ export function CourseFlowProvider({ children }) {
       optionalResourceIds = [],
       estimatedMinutes,
       status = "published",
+      purpose,
     }) => {
       const cleanTitle = (title || "").trim();
       if (!cleanTitle) {
@@ -1409,6 +1415,7 @@ export function CourseFlowProvider({ children }) {
         const nextPack = {
           id: packId,
           courseId,
+          purpose: purpose || existing?.purpose || "course",
           moduleId: moduleId || existing?.moduleId || "",
           title: cleanTitle,
           subtitle: (subtitle || "").trim() || "Class preparation pack",
@@ -1525,7 +1532,7 @@ export function CourseFlowProvider({ children }) {
         };
 
         const updatedStudyPlanTasks = isDateFactKind(fact.kind)
-          ? recalculateStudyPlanOnDeadlineChange(
+          ? proposeDeadlineSchedule(
               prev.studyPlanTasks || [],
               factId,
               trimmedVal,
@@ -1533,35 +1540,18 @@ export function CourseFlowProvider({ children }) {
             )
           : prev.studyPlanTasks || [];
 
-        const primaryResId = linkedResourceIds[0] || null;
-        const derivedConceptId =
-          affectedConceptId ||
-          (primaryResId ? (prev.materialConceptLinks?.[primaryResId] || [])[0] : null) ||
-          (prev.concepts || []).find((c) => c.courseId === fact.courseId)?.id ||
-          null;
-
-        const nextRechecks = [...(prev.knowledgeRechecks || [])];
-        if (classification === "conceptual" && derivedConceptId) {
-          nextRechecks.unshift({
-            id: `recheck-${Date.now()}`,
-            courseId: fact.courseId,
-            factChangeId: changeId,
-            conceptId: derivedConceptId,
-            resourceId: primaryResId,
-            classification,
-            summary: note.trim() || announcementTitle.trim(),
-            affectedStudentIds: ["demo-student"],
-            completedByStudentIds: [],
-            createdAt: now,
-          });
-        }
+        const affectedConceptIds = affectedConceptId ? [affectedConceptId] : linkedResourceIds.flatMap(id => prev.materialConceptLinks?.[id] || []);
+        const nextRechecks = classification === "conceptual" ? [
+          ...buildKnowledgeRechecks(prev, { courseId: fact.courseId, conceptIds: affectedConceptIds, resourceIds: linkedResourceIds, createdAt: now, id: `recheck-${changeId}`, factChangeId: changeId, summary: note.trim() || announcementTitle.trim() }),
+          ...(prev.knowledgeRechecks || []),
+        ] : prev.knowledgeRechecks || [];
 
         const companionAnnouncement = {
           id: announcementId,
           courseId: fact.courseId,
           title: announcementTitle.trim(),
           message: announcementMessage.trim(),
-          category: "deadline_change",
+          category: isDateFactKind(fact.kind) ? "deadline_change" : "material",
           pinned: false,
           priority: "important",
           requiresAcknowledgement: false,
@@ -2189,38 +2179,50 @@ export function CourseFlowProvider({ children }) {
       selectedIndex,
       confidence = null,
       hintsUsed = 0,
+      answerRevealed = false,
       mode = "practice",
     }) => {
       const question = (stateRef.current.conceptQuestions || []).find((q) => q.id === questionId);
       if (!question) throw new Error("Question not found.");
+      if ((courseId && courseId !== question.courseId) || (conceptId && conceptId !== question.conceptId) || (resourceId && resourceId !== question.resourceId)) throw new Error("Question does not belong to the selected learning resource.");
+      if (selectedIndex === null || selectedIndex === undefined || !Number.isInteger(Number(selectedIndex)) || Number(selectedIndex) < 0 || Number(selectedIndex) >= question.options.length) throw new Error("Select a valid answer.");
       const isCorrect = Number(selectedIndex) === Number(question.correctIndex);
       const now = new Date().toISOString();
       const attemptId = `att-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-      const res = resourceId
-        ? (stateRef.current.resources || []).find((r) => r.id === resourceId)
+      const res = question.resourceId
+        ? (stateRef.current.resources || []).find((r) => r.id === question.resourceId)
         : null;
+      const immediateRetry = (stateRef.current.learningAttempts || []).some(a => a.studentId === "demo-student" && a.questionId === questionId && a.materialVersion === (res?.version || 1) && Date.parse(now) - Date.parse(a.createdAt) < 60 * 60 * 1000);
+      const assisted = answerRevealed || immediateRetry || Number(hintsUsed) > 0;
+      const independentSuccess = isCorrect && !assisted;
 
       setState((prev) => {
         const nextAttempt = {
           id: attemptId,
           studentId: "demo-student",
-          courseId: courseId || question.courseId,
-          conceptId: conceptId || question.conceptId,
-          resourceId: resourceId || question.resourceId || null,
+          courseId: question.courseId,
+          conceptId: question.conceptId,
+          resourceId: question.resourceId || null,
           questionId,
           selectedIndex: Number(selectedIndex),
           isCorrect,
-          confidence: confidence != null ? Number(confidence) : null,
-          hintsUsed: Number(hintsUsed) || 0,
+          confidence: !answerRevealed && !immediateRetry && confidence != null && Number.isFinite(Number(confidence)) && Number(confidence) >= 0 && Number(confidence) <= 100 ? Number(confidence) : null,
+          hintsUsed: Math.max(0, Number(hintsUsed) || 0),
+          answerRevealed: Boolean(answerRevealed || immediateRetry),
+          assisted,
           mode,
           createdAt: now,
           materialVersion: res?.version || 1,
+          materialVersions: Object.fromEntries((prev.resources || []).filter(r => r.courseId === question.courseId && (prev.materialConceptLinks?.[r.id] || []).includes(question.conceptId)).map(r => [r.id, r.version || 1])),
         };
 
         let nextMistakes = [...(prev.mistakeNotebook || [])];
         if (!isCorrect) {
-          nextMistakes.unshift({
-            id: `mist-${Date.now()}`,
+          const repeated = nextMistakes.find(m => m.studentId === "demo-student" && m.courseId === nextAttempt.courseId && m.questionId === questionId && m.status === "open");
+          if (repeated) {
+            nextMistakes = nextMistakes.map(m => m.id === repeated.id ? { ...m, attemptIds: [...(m.attemptIds || [m.attemptId]), attemptId], occurrenceCount: (m.occurrenceCount || 1) + 1, lastAttemptAt: now, selectedIndex: Number(selectedIndex) } : m);
+          } else nextMistakes.unshift({
+            id: `mist-${attemptId}`,
             studentId: "demo-student",
             courseId: nextAttempt.courseId,
             conceptId: nextAttempt.conceptId,
@@ -2234,10 +2236,11 @@ export function CourseFlowProvider({ children }) {
             resolutionAttemptId: null,
             createdAt: now,
           });
-        } else {
+        } else if (independentSuccess) {
           // Resolve open mistakes for the same concept/question when answered correctly
           nextMistakes = nextMistakes.map((m) =>
             m.studentId === "demo-student" &&
+            m.courseId === nextAttempt.courseId &&
             m.status === "open" &&
             (m.questionId === questionId || m.conceptId === nextAttempt.conceptId)
               ? { ...m, status: "resolved", resolvedAt: now, resolutionAttemptId: attemptId }
@@ -2245,9 +2248,12 @@ export function CourseFlowProvider({ children }) {
           );
         }
 
-        const nextRechecks = isCorrect
+        const nextRechecks = independentSuccess
           ? (prev.knowledgeRechecks || []).map((rec) =>
               rec.conceptId === nextAttempt.conceptId &&
+              rec.courseId === nextAttempt.courseId &&
+              Date.parse(now) >= Date.parse(rec.createdAt) &&
+              (!rec.materialVersion || (nextAttempt.materialVersions[rec.resourceId] || 0) >= rec.materialVersion) &&
               rec.affectedStudentIds?.includes("demo-student") &&
               !rec.completedByStudentIds?.includes("demo-student")
                 ? {
@@ -2259,7 +2265,7 @@ export function CourseFlowProvider({ children }) {
           : prev.knowledgeRechecks || [];
 
         const nextExternal = { ...(prev.externalLearning || {}) };
-        if (isCorrect && nextExternal[nextAttempt.conceptId]?.status === "self_assessed") {
+        if (independentSuccess && nextExternal[nextAttempt.conceptId]?.status === "self_assessed") {
           nextExternal[nextAttempt.conceptId] = {
             ...nextExternal[nextAttempt.conceptId],
             status: "verified",
@@ -2276,7 +2282,7 @@ export function CourseFlowProvider({ children }) {
         };
       });
 
-      return { attemptId, isCorrect, correctIndex: question.correctIndex };
+      return { attemptId, isCorrect, independent: independentSuccess, assisted, correctIndex: question.correctIndex };
     },
     [setState]
   );
@@ -2291,8 +2297,10 @@ export function CourseFlowProvider({ children }) {
   }, [setState]);
 
   const submitConfusionReport = useCallback(
-    ({ courseId, resourceId, moduleId, conceptId = null, rating, topicNote = "" }) => {
+    ({ courseId, resourceId, moduleId, conceptId = null, rating, topicNote = "", difficultyCategory = "" }) => {
       if (!resourceId || !rating) throw new Error("Rating and resource are required.");
+      const resource = (stateRef.current.resources || []).find(r => r.id === resourceId);
+      if (!resource || (courseId && resource.courseId !== courseId) || !["clear", "somewhat_confusing", "very_confusing"].includes(rating)) throw new Error("Select valid feedback for this course material.");
       const now = new Date().toISOString();
       setState((prev) => {
         const res = (prev.resources || []).find((r) => r.id === resourceId);
@@ -2314,6 +2322,7 @@ export function CourseFlowProvider({ children }) {
               studentId: "demo-student",
               rating,
               topicNote: String(topicNote || "").trim(),
+              difficultyCategory: ["concept", "example", "notation", "prerequisite", "instructions"].includes(difficultyCategory) ? difficultyCategory : "",
               createdAt: now,
             },
           ],
@@ -2324,6 +2333,8 @@ export function CourseFlowProvider({ children }) {
   );
 
   const setExternalLearning = useCallback(({ conceptId, status = "self_assessed", note = "" }) => {
+    if (!(stateRef.current.concepts || []).some(c => c.id === conceptId && c.courseId === stateRef.current.activeCourseId)) throw new Error("Choose a concept in the active course.");
+    if (status && status !== "self_assessed") throw new Error("External learning is verified only by an independent assessment.");
     const now = new Date().toISOString();
     setState((prev) => {
       const nextMap = { ...(prev.externalLearning || {}) };
@@ -2334,7 +2345,7 @@ export function CourseFlowProvider({ children }) {
           status,
           note: String(note || "").trim(),
           updatedAt: now,
-          verifiedAt: status === "verified" ? now : nextMap[conceptId]?.verifiedAt || null,
+          verifiedAt: null,
         };
       }
       return { ...prev, externalLearning: nextMap };
@@ -2347,7 +2358,7 @@ export function CourseFlowProvider({ children }) {
       ...prev,
       recommendationDecisions: {
         ...(prev.recommendationDecisions || {}),
-        [recId]: { status, at: now, until },
+        [`demo-student:${prev.activeCourseId}:${recId}`]: { status, at: now, until },
       },
     }));
   }, [setState]);
@@ -2383,10 +2394,12 @@ export function CourseFlowProvider({ children }) {
   }, [setState]);
 
   const moveStudyTask = useCallback((taskId, scheduledDate) => {
+    if (!validStudyDate(scheduledDate)) return;
     setState((prev) => ({
       ...prev,
       studyPlanTasks: (prev.studyPlanTasks || []).map((t) =>
-        t.id === taskId ? { ...t, scheduledDate } : t
+        t.id === taskId && t.courseId === prev.activeCourseId && t.status === "pending" && !t.locked
+          ? { ...t, scheduledDate, pendingSchedule: null, freshnessAdjustedReason: undefined } : t
       ),
     }));
   }, [setState]);
@@ -2398,6 +2411,8 @@ export function CourseFlowProvider({ children }) {
       const fromIdx = list.findIndex((t) => t.id === activeId);
       const toIdx = list.findIndex((t) => t.id === overId);
       if (fromIdx < 0 || toIdx < 0) return prev;
+      if (list[fromIdx].courseId !== prev.activeCourseId || list[toIdx].courseId !== prev.activeCourseId ||
+          list[fromIdx].status !== "pending" || list[toIdx].status !== "pending" || list[fromIdx].locked || list[toIdx].locked) return prev;
       const [moved] = list.splice(fromIdx, 1);
       list.splice(toIdx, 0, moved);
       return { ...prev, studyPlanTasks: list };
@@ -2405,23 +2420,40 @@ export function CourseFlowProvider({ children }) {
   }, [setState]);
 
   const addStudyTask = useCallback((task) => {
+    if (!task.title?.trim() || !validStudyDate(task.scheduledDate) || !validStudyDate(task.dueDate) ||
+        !Number.isFinite(Number(task.estimatedMinutes)) || Number(task.estimatedMinutes) < 5 || Number(task.estimatedMinutes) > 180) return;
     setState((prev) => ({
       ...prev,
       studyPlanTasks: [
         {
-          id: `task-${Date.now()}`,
-          courseId: prev.activeCourseId,
+          id: `task-${crypto.randomUUID()}`,
           status: "pending",
           locked: false,
-          estimatedMinutes: 20,
-          scheduledDate: "2026-11-28",
-          dueDate: "2026-12-02",
+          scheduledDate: studyToday(),
+          dueDate: studyToday(),
           type: "practice",
           ...task,
+          courseId: prev.activeCourseId,
+          title: task.title.trim(),
+          estimatedMinutes: Number(task.estimatedMinutes),
         },
         ...(prev.studyPlanTasks || []),
       ],
     }));
+  }, [setState]);
+
+  const applyStudySchedule = useCallback((suggestions) => {
+    const dates = new Map(suggestions.filter(s => validStudyDate(s.scheduledDate)).map(s => [s.taskId, s.scheduledDate]));
+    setState(prev => ({ ...prev, studyPlanTasks: (prev.studyPlanTasks || []).map(task =>
+      task.courseId === prev.activeCourseId && task.status === "pending" && !task.locked && dates.has(task.id)
+        ? { ...task, scheduledDate: dates.get(task.id), pendingSchedule: null,
+            freshnessAdjustedReason: task.pendingSchedule ? `Accepted deadline adjustment to ${dates.get(task.id)}.` : undefined }
+        : task) }));
+  }, [setState]);
+
+  const dismissStudyProposal = useCallback((taskId) => {
+    setState(prev => ({ ...prev, studyPlanTasks: (prev.studyPlanTasks || []).map(task =>
+      task.id === taskId && task.courseId === prev.activeCourseId ? { ...task, pendingSchedule: null } : task) }));
   }, [setState]);
 
   const updateConceptPrerequisites = useCallback((conceptId, prerequisiteIds) => {
@@ -2430,7 +2462,7 @@ export function CourseFlowProvider({ children }) {
     );
     const check = validateConceptDag(nextConcepts);
     if (!check.valid) {
-      throw new Error("Circular prerequisite dependency detected. Prerequisite graphs must remain acyclic.");
+      throw new Error(check.reason || "Circular prerequisite dependency detected. Prerequisite graphs must remain acyclic.");
     }
     setState((prev) => ({
       ...prev,
@@ -2452,6 +2484,18 @@ export function CourseFlowProvider({ children }) {
   const recordProfessorIntervention = useCallback(
     ({ courseId, targetType, targetId, targetLabel, actionType, note }) => {
       const now = new Date().toISOString();
+      const snapshot = stateRef.current;
+      const selectedCourse = courseId || snapshot.activeCourseId;
+      const explanation = String(note || "").trim();
+      if (!explanation) throw new Error("Describe the teaching action first.");
+      let clarificationId = null;
+      if (actionType === "clarification" || actionType === "worked_example") {
+        const resource = (snapshot.resources || []).find(r => r.courseId === selectedCourse && r.status === "published" && (targetType === "resource" ? r.id === targetId : (snapshot.materialConceptLinks?.[r.id] || []).includes(targetId)));
+        if (!resource) throw new Error("Link a published material to this concept before publishing a clarification.");
+        const published = publishClarification({ resourceId: resource.id, title: `${targetLabel} — ${actionType === "worked_example" ? "Worked example" : "Clarification"}`, explanation, category: "concept", publishAnnouncement: true });
+        if (!published.ok) throw new Error(published.error);
+        clarificationId = published.clarificationId;
+      }
       setState((prev) => ({
         ...prev,
         professorInterventions: [
@@ -2462,7 +2506,8 @@ export function CourseFlowProvider({ children }) {
             targetId,
             targetLabel,
             actionType,
-            note: String(note || "").trim(),
+            note: explanation,
+            clarificationId,
             createdAt: now,
             status: "active",
           },
@@ -2470,7 +2515,7 @@ export function CourseFlowProvider({ children }) {
         ],
       }));
     },
-    [setState]
+    [setState, publishClarification]
   );
 
   const value = {
@@ -2542,6 +2587,8 @@ export function CourseFlowProvider({ children }) {
     moveStudyTask,
     reorderStudyTasks,
     addStudyTask,
+    applyStudySchedule,
+    dismissStudyProposal,
     updateConceptPrerequisites,
     updateQuestionHints,
     recordProfessorIntervention,

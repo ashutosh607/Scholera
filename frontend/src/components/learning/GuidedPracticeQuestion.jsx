@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { AnimatedAccordion } from "@/components/motion/MotionSystem";
+import { usePanelMotion } from "@/components/motion/hooks";
 import { CheckCircle2, HelpCircle, Lightbulb, Sparkles, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -10,17 +12,26 @@ const CONFIDENCE_OPTIONS = [
   { value: 100, label: "100% · Certain" },
 ];
 
-export function GuidedPracticeQuestion({
+export function GuidedPracticeQuestion(props) {
+  return <QuestionAttempt key={`${props.question?.id}:${props.question?.version || ''}`} {...props} />;
+}
+
+function QuestionAttempt({
   question,
   conceptTitle,
   mode = "practice",
   onSubmitAttempt,
   onComplete,
+  allowRetry = true,
 }) {
   const [selectedIndex, setSelectedIndex] = useState(null);
   const [confidence, setConfidence] = useState(null);
   const [revealedHintStage, setRevealedHintStage] = useState(0);
   const [result, setResult] = useState(null);
+  const [answerRevealed, setAnswerRevealed] = useState(false);
+  const [error, setError] = useState("");
+  const submitted = useRef(false);
+  const panelRef = usePanelMotion(question?.id);
 
   if (!question) return null;
 
@@ -35,8 +46,11 @@ export function GuidedPracticeQuestion({
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (selectedIndex === null) return;
-    const outcome = onSubmitAttempt({
+    if (selectedIndex === null || submitted.current) return;
+    submitted.current = true;
+    setError("");
+    try {
+      const outcome = onSubmitAttempt({
       courseId: question.courseId,
       conceptId: question.conceptId,
       resourceId: question.resourceId,
@@ -44,10 +58,16 @@ export function GuidedPracticeQuestion({
       selectedIndex,
       confidence,
       hintsUsed: revealedHintStage,
+      answerRevealed,
       mode,
     });
     setResult(outcome);
+    setAnswerRevealed(true);
     onComplete?.(outcome);
+    } catch (err) {
+      submitted.current = false;
+      setError(err.message || "Unable to save your answer. Please try again.");
+    }
   };
 
   const handleReset = () => {
@@ -55,10 +75,12 @@ export function GuidedPracticeQuestion({
     setConfidence(null);
     setRevealedHintStage(0);
     setResult(null);
+    submitted.current = false;
   };
 
   return (
     <form
+      ref={panelRef}
       onSubmit={handleSubmit}
       className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5 space-y-4"
     >
@@ -101,7 +123,7 @@ export function GuidedPracticeQuestion({
       <p className="text-[14.5px] font-semibold leading-snug text-[var(--ink)]">{question.prompt}</p>
 
       {/* Progressive 4-stage hint ladder */}
-      {revealedHintStage > 0 && (
+      <AnimatedAccordion open={revealedHintStage > 0}>
         <div className="space-y-2 rounded-[var(--radius-sm)] border border-[var(--correction-border)] bg-[var(--correction-bg)]/50 p-3">
           <p className="text-[11.5px] font-semibold uppercase tracking-wide text-[var(--correction)]">
             Think-first guidance ({revealedHintStage} of {hints.length})
@@ -117,7 +139,8 @@ export function GuidedPracticeQuestion({
             ))}
           </ol>
         </div>
-      )}
+      </AnimatedAccordion>
+      {answerRevealed && !result && <p className="text-[12px] text-[var(--muted)]">You have seen this answer. Retries are guided practice; use a different check to demonstrate independent understanding.</p>}
 
       {/* Answer options */}
       <fieldset className="space-y-2" disabled={Boolean(result)}>
@@ -211,7 +234,7 @@ export function GuidedPracticeQuestion({
             )}
             <span>
               {result.isCorrect
-                ? "Verified! Added to your understanding evidence."
+                ? (result.independent === false || revealedHintStage > 0 || result.assisted ? "Correct with support. Try an independent follow-up check." : "Correct. Independent evidence recorded.")
                 : "Not quite — added to your Mistake Notebook for follow-up."}
             </span>
           </div>
@@ -228,17 +251,18 @@ export function GuidedPracticeQuestion({
           )}
         </div>
       )}
+      {error && <p role="alert" className="text-[13px] text-[var(--error)]">{error}</p>}
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         {!result ? (
           <Button type="submit" variant="accent" size="sm" disabled={selectedIndex === null}>
             Check answer
           </Button>
-        ) : (
+        ) : allowRetry ? (
           <Button type="button" variant="outline" size="sm" onClick={handleReset}>
             Try another attempt
           </Button>
-        )}
+        ) : null}
         <span className="inline-flex items-center gap-1 text-[11.5px] text-[var(--muted)]">
           <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Confidence ratings never affect grades</span>

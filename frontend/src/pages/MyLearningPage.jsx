@@ -21,9 +21,14 @@ import { EmptyState } from "@/components/common/EmptyState";
 import { HorizontalProgressBar } from "@/components/common/HorizontalProgressBar";
 import { Button } from "@/components/ui/button";
 import { GuidedPracticeQuestion } from "@/components/learning/GuidedPracticeQuestion";
+import { ConceptMap } from "@/components/learning/ConceptMap";
+import { RecallSession } from "@/components/learning/RecallSession";
+import { PrepPackDrawer } from "@/components/modules/PrepPackDrawer";
+import { AnimatedNumber, MotionList } from "@/components/motion/MotionSystem";
+import { usePanelMotion } from "@/components/motion/hooks";
 import { useCourseFlow } from "@/store/useCourseFlow";
 import {
-  DEMO_TODAY,
+  getLearningToday,
   addDaysIso,
   getConfidenceCalibration,
   getNextBestActions,
@@ -54,6 +59,11 @@ const STATUS_META = {
 };
 
 export function MyLearningPage() {
+  const { state } = useCourseFlow();
+  return <LearningWorkspace key={state.activeCourseId} />;
+}
+
+function LearningWorkspace() {
   const {
     state,
     activeCourse,
@@ -61,22 +71,29 @@ export function MyLearningPage() {
     saveMistakeNote,
     setExternalLearning,
     decideRecommendation,
+    saveOrPublishPrepPack,
   } = useCourseFlow();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const initialTab = searchParams.get("tab") || "overview";
-  const [activeTab, setActiveTab] = useState(
-    ["overview", "concepts", "practice", "mistakes"].includes(initialTab) ? initialTab : "overview"
-  );
-  const [selectedConceptId, setSelectedConceptId] = useState(null);
-  const [activePracticeQuestionId, setActivePracticeQuestionId] = useState(null);
+  const activeTab = ["overview", "concepts", "practice", "mistakes"].includes(initialTab) ? initialTab : "overview";
+  const selectedConceptId = searchParams.get("concept");
+  const setSelectedConceptId = id => setSearchParams({ tab: "concepts", concept: id });
+  const [practiceSelection, setPracticeSelection] = useState(null);
+  const activePracticeQuestionId = practiceSelection?.query === searchParams.toString() ? practiceSelection.id : null;
+  const setActivePracticeQuestionId = id => setPracticeSelection({ id, query: searchParams.toString() });
   const [mistakeNotesDraft, setMistakeNotesDraft] = useState({});
   const [resolvingMistakeId, setResolvingMistakeId] = useState(null);
+  const [mistakeSearch, setMistakeSearch] = useState("");
+  const [mistakeFilter, setMistakeFilter] = useState("all");
+  const [recoveryPackId, setRecoveryPackId] = useState(null);
+  const [recallFilter, setRecallFilter] = useState("due");
+  const contentRef = usePanelMotion(activeTab);
 
   const courseId = state.activeCourseId;
   const understanding = useMemo(
-    () => getUnderstandingSummary(state, courseId, "demo-student", DEMO_TODAY),
+    () => getUnderstandingSummary(state, courseId, "demo-student", getLearningToday()),
     [state, courseId]
   );
   const calibration = useMemo(
@@ -84,11 +101,11 @@ export function MyLearningPage() {
     [state, courseId]
   );
   const retention = useMemo(
-    () => getRetentionQueue(state, courseId, "demo-student", DEMO_TODAY),
+    () => getRetentionQueue(state, courseId, "demo-student", getLearningToday()),
     [state, courseId]
   );
   const nextActions = useMemo(
-    () => getNextBestActions(state, courseId, "demo-student", DEMO_TODAY),
+    () => getNextBestActions(state, courseId, "demo-student", getLearningToday()),
     [state, courseId]
   );
 
@@ -105,8 +122,8 @@ export function MyLearningPage() {
   );
 
   const handleTabChange = (tabId) => {
-    setActiveTab(tabId);
-    setSearchParams({ tab: tabId }, { replace: true });
+    setActivePracticeQuestionId(null);
+    setSearchParams({ tab: tabId });
   };
 
   const activeConceptStatus =
@@ -121,9 +138,27 @@ export function MyLearningPage() {
 
   const activePracticeQuestion =
     courseQuestions.find((q) => q.id === activePracticeQuestionId) ||
+    retention.dueItems.find(item => item.concept.id === searchParams.get("concept"))?.question ||
+    courseQuestions.find((q) => q.conceptId === searchParams.get("concept")) ||
     retention.dueItems[0]?.question ||
     courseQuestions[0] ||
     null;
+
+  const filteredMistakes = courseMistakes.filter(m => {
+    const question = courseQuestions.find(q => q.id === m.questionId);
+    const concept = understanding.conceptStatuses.find(c => c.concept.id === m.conceptId)?.concept;
+    return (mistakeFilter === "all" || m.status === mistakeFilter) &&
+      `${question?.prompt || ""} ${concept?.title || ""} ${m.note || ""}`.toLowerCase().includes(mistakeSearch.toLowerCase());
+  });
+  const createRecoveryPack = () => {
+    const confirmed = activeRescue?.weakPrerequisites.filter(w => w.gapConfidence === "confirmed") || [];
+    const ids = new Set(confirmed.map(w => w.concept.id));
+    const resources = state.resources.filter(r => r.courseId === courseId && r.status === "published" && (state.materialConceptLinks?.[r.id] || []).some(id => ids.has(id)));
+    if (!resources.length) return;
+    const id = `recovery-demo-student-${activeConceptStatus.concept.id}`;
+    saveOrPublishPrepPack({ id, courseId, purpose: "recovery", moduleId: activeConceptStatus.concept.moduleId, title: `Recovery: ${activeConceptStatus.concept.shortLabel}`, subtitle: "Practice foundations identified by your checks", instructions: "Review these resources, then attempt an independent follow-up check in My Learning.", requiredResourceIds: resources.map(r => r.id), status: "published" });
+    setRecoveryPackId(id);
+  };
 
   if (state.role === "professor") {
     return (
@@ -176,7 +211,7 @@ export function MyLearningPage() {
       </header>
 
       <Tabs
-        activeId={activeTab}
+        activeTab={activeTab}
         onChange={handleTabChange}
         ariaLabel="My Learning sections"
         tabs={[
@@ -203,12 +238,15 @@ export function MyLearningPage() {
           }
         />
       ) : (
-        <>
+        <div ref={contentRef}>
           {activeTab === "overview" && (
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
               <div className="space-y-6 lg:col-span-8 min-w-0">
                 {/* 3-Indicator Understanding Layer */}
-                <section className="rounded-[var(--radius-feature)] border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4">
+                <section
+                  data-motion-summary=""
+                  className="rounded-[var(--radius-feature)] border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4"
+                >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h2 className="text-[16px] font-bold text-[var(--ink)]">
                       Understanding Layer
@@ -217,6 +255,7 @@ export function MyLearningPage() {
                       {understanding.notAssessedCount} concepts not assessed yet
                     </span>
                   </div>
+                  <p className="text-[12px] leading-relaxed text-[var(--muted)]">Completion tracks required materials. Demonstrated understanding needs two different independent checks, or one check after recorded external study. Recently verified reflects a successful independent check in the last seven days, after any conceptual correction.</p>
 
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                     <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface-muted)]/60 p-3.5 space-y-2">
@@ -224,7 +263,7 @@ export function MyLearningPage() {
                         Materials completed
                       </span>
                       <div className="text-[22px] font-bold tabular-nums text-[var(--ink)]">
-                        {understanding.completedPercent}%
+                        <AnimatedNumber value={understanding.completedPercent} suffix="%" />
                       </div>
                       <HorizontalProgressBar
                         value={understanding.completedCount}
@@ -242,7 +281,7 @@ export function MyLearningPage() {
                         Demonstrated understanding
                       </span>
                       <div className="text-[22px] font-bold tabular-nums text-[var(--success)]">
-                        {understanding.demonstratedPercent}%
+                        <AnimatedNumber value={understanding.demonstratedPercent} suffix="%" />
                       </div>
                       <HorizontalProgressBar
                         value={understanding.demonstratedCount}
@@ -260,7 +299,7 @@ export function MyLearningPage() {
                         Recently verified (7d)
                       </span>
                       <div className="text-[22px] font-bold tabular-nums text-[var(--ink)]">
-                        {understanding.recentlyVerifiedPercent}%
+                        <AnimatedNumber value={understanding.recentlyVerifiedPercent} suffix="%" />
                       </div>
                       <HorizontalProgressBar
                         value={understanding.recentlyVerifiedCount}
@@ -285,7 +324,7 @@ export function MyLearningPage() {
                       </h2>
                     </div>
                     <span className="text-[12px] text-[var(--muted)]">
-                      Deterministic priority queue
+                      Suggested for you
                     </span>
                   </div>
 
@@ -294,10 +333,12 @@ export function MyLearningPage() {
                       You are caught up on all active recommendations for today.
                     </p>
                   ) : (
+                    <MotionList identity={nextActions.map(a => a.id).join(':')}>
                     <ul className="space-y-2.5">
                       {nextActions.map((act) => (
                         <li
                           key={act.id}
+                          data-motion-item={act.id}
                           className="flex flex-col gap-3 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface-muted)]/40 p-3.5 sm:flex-row sm:items-center sm:justify-between"
                         >
                           <div className="space-y-1 min-w-0">
@@ -324,7 +365,7 @@ export function MyLearningPage() {
                               variant="outline"
                               size="sm"
                               onClick={() =>
-                                decideRecommendation(act.id, "deferred", addDaysIso(DEMO_TODAY, 2))
+                                decideRecommendation(act.id, "deferred", addDaysIso(getLearningToday(), 2))
                               }
                             >
                               Defer
@@ -341,6 +382,7 @@ export function MyLearningPage() {
                         </li>
                       ))}
                     </ul>
+                    </MotionList>
                   )}
                 </section>
               </div>
@@ -364,13 +406,13 @@ export function MyLearningPage() {
                         <div>
                           <div className="text-[11.5px] text-[var(--muted)]">Avg confidence</div>
                           <div className="text-[19px] font-bold tabular-nums text-[var(--ink)]">
-                            {calibration.avgConfidence}%
+                            <AnimatedNumber value={calibration.avgConfidence} suffix="%" />
                           </div>
                         </div>
                         <div>
                           <div className="text-[11.5px] text-[var(--muted)]">Actual accuracy</div>
                           <div className="text-[19px] font-bold tabular-nums text-[var(--success)]">
-                            {calibration.actualAccuracy}%
+                            <AnimatedNumber value={calibration.actualAccuracy} suffix="%" />
                           </div>
                         </div>
                       </div>
@@ -454,7 +496,8 @@ export function MyLearningPage() {
                   <GitBranch className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
                   <span>Course Concept Dependency Graph</span>
                 </h2>
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <ConceptMap items={understanding.conceptStatuses} selectedId={activeConceptStatus?.concept.id} onSelect={setSelectedConceptId} />
+                <div aria-label="Concept list" className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {understanding.conceptStatuses.map((cs) => {
                     const meta = STATUS_META[cs.status] || STATUS_META.not_assessed;
                     const isSelected = activeConceptStatus?.concept.id === cs.concept.id;
@@ -463,6 +506,7 @@ export function MyLearningPage() {
                         key={cs.concept.id}
                         type="button"
                         onClick={() => setSelectedConceptId(cs.concept.id)}
+                        aria-pressed={isSelected}
                         className={cn(
                           "text-left rounded-[var(--radius-md)] border p-4 transition-colors space-y-2",
                           isSelected
@@ -470,7 +514,7 @@ export function MyLearningPage() {
                             : "border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-muted)]/60"
                         )}
                       >
-                        <div className="flex items-start justify-between gap-2">
+                        <div className="flex flex-wrap items-start justify-between gap-2">
                           <span className="text-[14px] font-semibold text-[var(--ink)]">
                             {cs.concept.title}
                           </span>
@@ -489,7 +533,7 @@ export function MyLearningPage() {
                         <div className="flex flex-wrap items-center gap-3 text-[11.5px] text-[var(--muted)]">
                           <span>
                             {cs.attemptCount > 0
-                              ? `${cs.accuracy}% accuracy (${cs.attemptCount} checks)`
+                              ? `${cs.accuracy}% accuracy · ${cs.attemptCount} checks (${cs.assistedAttemptCount || 0} assisted)`
                               : "No checks yet"}
                           </span>
                           <span>
@@ -513,6 +557,10 @@ export function MyLearningPage() {
                         {activeConceptStatus.concept.description}
                       </p>
                     </div>
+                    <Button variant="accent" size="sm" onClick={() => setSearchParams({tab:"practice",concept:activeConceptStatus.concept.id})}>Practice this concept</Button>
+                    <div className="space-y-2">
+                      {state.resources.filter(r => r.courseId === courseId && r.status === "published" && (state.materialConceptLinks?.[r.id] || []).includes(activeConceptStatus.concept.id)).map(r => <button key={r.id} type="button" onClick={() => navigate(`/modules?resource=${r.id}`)} className="block text-left text-[13px] text-[var(--accent)] underline underline-offset-4">{r.title}</button>)}
+                    </div>
 
                     {activeRescue?.needed ? (
                       <div className="rounded-[var(--radius-md)] border border-[var(--correction-border)] bg-[var(--correction-bg)]/50 p-4 space-y-3">
@@ -526,7 +574,7 @@ export function MyLearningPage() {
                               Prerequisite Rescue Recommended (~{activeRescue.recoveryMinutes} min)
                             </h4>
                             <p className="text-[12.5px] text-[var(--body)]">
-                              Strengthening these foundational concepts will help unblock{" "}
+                              A diagnostic can check whether these foundations would help with{" "}
                               {activeConceptStatus.concept.shortLabel}:
                             </p>
                           </div>
@@ -541,7 +589,7 @@ export function MyLearningPage() {
                                 {wp.concept.title}
                               </span>
                               <span className="text-[11.5px] text-[var(--correction)]">
-                                {STATUS_META[wp.status]?.label}
+                                {wp.gapConfidence === "confirmed" ? "Gap supported by checks" : "Suspected gap · check first"}
                               </span>
                             </li>
                           ))}
@@ -554,6 +602,9 @@ export function MyLearningPage() {
                             onSubmitAttempt={submitLearningAttempt}
                           />
                         )}
+                        {activeRescue.weakPrerequisites.some(w => w.gapConfidence === "confirmed") && (
+                          <Button variant="outline" size="sm" onClick={createRecoveryPack}>Open Recovery Prep Pack</Button>
+                        )}
                       </div>
                     ) : (
                       <div className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-muted)]/60 p-3 text-[13px] text-[var(--body)]">
@@ -561,7 +612,7 @@ export function MyLearningPage() {
                           className="mr-1.5 inline h-4 w-4 text-[var(--success)]"
                           aria-hidden="true"
                         />
-                        Prerequisites for this concept look healthy.
+                        {activeConceptStatus.concept.prerequisiteIds.length ? "No prerequisite follow-up is currently suggested." : "This is a foundational concept with no prerequisites."}
                       </div>
                     )}
                   </section>
@@ -571,19 +622,22 @@ export function MyLearningPage() {
           )}
 
           {activeTab === "practice" && (
+            <div className="space-y-5">
+            <RecallSession courseId={courseId} retention={retention} questions={courseQuestions} onSubmitAttempt={submitLearningAttempt} />
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
               <div className="space-y-4 lg:col-span-4 min-w-0">
                 <section className="rounded-[var(--radius-feature)] border border-[var(--border)] bg-[var(--surface)] p-4 space-y-3">
                   <h2 className="text-[15px] font-bold text-[var(--ink)]">
                     Daily Recall Queue ({retention.totalDue} due)
                   </h2>
-                  {retention.dueItems.length === 0 ? (
+                  <div className="flex gap-2" aria-label="Recall queue filter">{["due", "upcoming"].map(filter => <button key={filter} type="button" aria-pressed={recallFilter === filter} onClick={() => setRecallFilter(filter)} className={cn("rounded-lg border px-3 py-1.5 text-xs",recallFilter === filter ? "border-[var(--accent)] text-[var(--accent)] bg-[var(--soft-blue)]" : "border-[var(--border)] text-[var(--muted)]")}>{filter === "due" ? "Due now" : "Upcoming"}</button>)}</div>
+                  {(recallFilter === "due" ? retention.dueItems : retention.upcomingItems).length === 0 ? (
                     <p className="text-[12.5px] text-[var(--muted)]">
-                      No spaced recall items are due right now.
+                      {recallFilter === "due" ? "No spaced recall items are due right now." : "No upcoming reviews scheduled yet. Independent practice builds your review queue."}
                     </p>
                   ) : (
                     <ul className="space-y-2">
-                      {retention.dueItems.map((item) => (
+                      {(recallFilter === "due" ? retention.dueItems : retention.upcomingItems).map((item) => (
                         <li key={item.concept.id}>
                           <button
                             type="button"
@@ -596,7 +650,7 @@ export function MyLearningPage() {
                               {item.concept.shortLabel}
                             </div>
                             <div className="text-[11.5px] text-[var(--muted)]">
-                              {item.daysSinceLast}d ago · {item.intervalDays}-day spacing
+                              {item.daysSinceLast}d ago · Next review {item.dueDate}
                             </div>
                           </button>
                         </li>
@@ -652,7 +706,7 @@ export function MyLearningPage() {
                         ? "recall"
                         : "practice"
                     }
-                    onSubmitAttempt={submitLearningAttempt}
+                    onSubmitAttempt={payload => { setActivePracticeQuestionId(activePracticeQuestion.id); return submitLearningAttempt(payload); }}
                   />
                 ) : (
                   <EmptyState
@@ -661,25 +715,32 @@ export function MyLearningPage() {
                     description="Select a concept or check back once questions are published."
                   />
                 )}
+                {activePracticeQuestion && courseQuestions.some(q => q.conceptId === activePracticeQuestion.conceptId && q.id !== activePracticeQuestion.id) && <Button className="mt-3" variant="outline" size="sm" onClick={() => setActivePracticeQuestionId(courseQuestions.find(q => q.conceptId === activePracticeQuestion.conceptId && q.id !== activePracticeQuestion.id).id)}>Try an alternative check</Button>}
               </div>
+            </div>
             </div>
           )}
 
           {activeTab === "mistakes" && (
             <div className="space-y-4">
-              {courseMistakes.length === 0 ? (
+              <div className="flex flex-wrap gap-3">
+                <input aria-label="Search mistakes" value={mistakeSearch} onChange={e => setMistakeSearch(e.target.value)} placeholder="Search concepts, questions or notes" className="min-w-0 flex-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm" />
+                <select aria-label="Filter mistakes" value={mistakeFilter} onChange={e => setMistakeFilter(e.target.value)} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm"><option value="all">All mistakes</option><option value="open">Needs follow-up</option><option value="resolved">Improvement demonstrated</option></select>
+              </div>
+              {filteredMistakes.length === 0 ? (
                 <EmptyState
                   icon={NotebookPen}
-                  title="Your Mistake Notebook is empty"
-                  description="Incorrect practice or recall checks are automatically captured here so you can reflect and re-verify later."
+                  title={courseMistakes.length ? "No matching mistakes" : "Your Mistake Notebook is empty"}
+                  description={courseMistakes.length ? "Try another search or filter. Your learning history is preserved." : "Incorrect practice or recall checks are automatically captured here so you can reflect and re-verify later."}
                 />
               ) : (
                 <div className="space-y-3">
-                  {courseMistakes.map((mistake) => {
+                  {filteredMistakes.map((mistake) => {
                     const q = courseQuestions.find((item) => item.id === mistake.questionId);
                     const concept = understanding.conceptStatuses.find(
                       (c) => c.concept.id === mistake.conceptId
                     )?.concept;
+                    const followup = courseQuestions.find(item => item.conceptId === mistake.conceptId && item.id !== mistake.questionId);
                     const draftNote =
                       mistakeNotesDraft[mistake.id] !== undefined
                         ? mistakeNotesDraft[mistake.id]
@@ -755,12 +816,12 @@ export function MyLearningPage() {
                           <div>
                             {resolvingMistakeId === mistake.id ? (
                               <GuidedPracticeQuestion
-                                question={q}
+                                question={followup || q}
                                 conceptTitle={concept?.shortLabel}
                                 mode="practice"
                                 onSubmitAttempt={submitLearningAttempt}
                                 onComplete={(res) => {
-                                  if (res?.isCorrect) setResolvingMistakeId(null);
+                                  if (res?.isCorrect && res.independent) setResolvingMistakeId(null);
                                 }}
                               />
                             ) : (
@@ -782,8 +843,9 @@ export function MyLearningPage() {
               )}
             </div>
           )}
-        </>
+        </div>
       )}
+      <PrepPackDrawer open={Boolean(recoveryPackId)} onClose={() => setRecoveryPackId(null)} prepPack={state.prepPacks.find(p => p.id === recoveryPackId)} onOpenResource={resource => navigate(`/modules?resource=${resource.id}`)} />
     </div>
   );
 }

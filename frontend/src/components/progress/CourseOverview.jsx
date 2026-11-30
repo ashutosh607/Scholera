@@ -23,7 +23,7 @@ import {
 } from "@/utils/progress";
 import { buildPersonalRevisionQueue, groupDifficultyReports } from "@/utils/learningRepair";
 import {
-  DEMO_TODAY,
+  getLearningToday,
   getNextBestActions,
   getRetentionQueue,
   getUnderstandingSummary,
@@ -60,13 +60,13 @@ export function CourseOverview({
   const [now, setNow] = useState(Date.now);
 
   const understanding = isStudent
-    ? getUnderstandingSummary(state, courseId, "demo-student", DEMO_TODAY)
+    ? getUnderstandingSummary(state, courseId, "demo-student", getLearningToday())
     : null;
   const nextBestActions = isStudent
-    ? getNextBestActions(state, courseId, "demo-student", DEMO_TODAY)
+    ? getNextBestActions(state, courseId, "demo-student", getLearningToday())
     : [];
   const retentionQueue = isStudent
-    ? getRetentionQueue(state, courseId, "demo-student", DEMO_TODAY)
+    ? getRetentionQueue(state, courseId, "demo-student", getLearningToday())
     : { totalDue: 0 };
 
   useEffect(() => {
@@ -200,7 +200,7 @@ export function CourseOverview({
                       icon={Compass}
                       onClick={() => navigate(nextBestActions[0].targetRoute || "/my-learning")}
                     >
-                      Open in My Learning
+                      Open recommended item
                     </OverviewAction>
                     <OverviewAction
                       icon={ArrowRight}

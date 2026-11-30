@@ -1,0 +1,151 @@
+{
+  "results": [
+    {
+      "name": "drag targets available",
+      "pass": true,
+      "detail": {
+        "from": {
+          "x": 288,
+          "y": 941.5,
+          "width": 28,
+          "height": 36
+        },
+        "to": {
+          "x": 666.921875,
+          "y": 438.8515625,
+          "width": 157.5625,
+          "height": 119.046875
+        }
+      }
+    },
+    {
+      "name": "pointer drop persists scheduled date",
+      "pass": true
+    },
+    {
+      "name": "keyboard drag cancellation preserves order",
+      "pass": true
+    },
+    {
+      "name": "course option CS305",
+      "pass": true
+    },
+    {
+      "name": "course data isolation 0",
+      "pass": true
+    },
+    {
+      "name": "course option CS201",
+      "pass": true
+    },
+    {
+      "name": "course data isolation 1",
+      "pass": true
+    },
+    {
+      "name": "course option CS305",
+      "pass": true
+    },
+    {
+      "name": "course data isolation 2",
+      "pass": true
+    },
+    {
+      "name": "course option CS201",
+      "pass": true
+    },
+    {
+      "name": "course data isolation 3",
+      "pass": true
+    },
+    {
+      "name": "course option CS305",
+      "pass": true
+    },
+    {
+      "name": "course data isolation 4",
+      "pass": true
+    },
+    {
+      "name": "course option CS201",
+      "pass": true
+    },
+    {
+      "name": "course data isolation 5",
+      "pass": true
+    },
+    {
+      "name": "course option CS305",
+      "pass": true
+    },
+    {
+      "name": "course data isolation 6",
+      "pass": true
+    },
+    {
+      "name": "course option CS201",
+      "pass": true
+    },
+    {
+      "name": "course data isolation 7",
+      "pass": true
+    },
+    {
+      "name": "map zoom responds",
+      "pass": true
+    },
+    {
+      "name": "map reset settles",
+      "pass": true
+    },
+    {
+      "name": "resource drawer visible 0",
+      "pass": true
+    },
+    {
+      "name": "drawer fully released 0",
+      "pass": true
+    },
+    {
+      "name": "resource drawer visible 1",
+      "pass": true
+    },
+    {
+      "name": "drawer fully released 1",
+      "pass": true
+    },
+    {
+      "name": "resource drawer visible 2",
+      "pass": true
+    },
+    {
+      "name": "drawer fully released 2",
+      "pass": true
+    },
+    {
+      "name": "resource drawer visible 3",
+      "pass": true
+    },
+    {
+      "name": "drawer fully released 3",
+      "pass": true
+    },
+    {
+      "name": "resource drawer visible 4",
+      "pass": true
+    },
+    {
+      "name": "drawer fully released 4",
+      "pass": true
+    },
+    {
+      "name": "mobile drawer fits viewport",
+      "pass": true
+    },
+    {
+      "name": "reduced graph visible",
+      "pass": true
+    }
+  ],
+  "errors": []
+}

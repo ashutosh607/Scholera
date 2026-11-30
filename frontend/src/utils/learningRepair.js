@@ -4,6 +4,12 @@
 
 export const REVISION_CHANGE_TYPES = [
   {
+    key: "conceptual",
+    label: "Significant conceptual correction",
+    description: "Corrects an incorrect rule, formula or explanation. Requests targeted independent rechecks from affected learners.",
+    defaultReviewRequired: true,
+  },
+  {
     key: "minor",
     label: "Minor formatting or typo fix",
     description: "Typos, layout cleanup, or small wording fixes that do not change core concepts.",

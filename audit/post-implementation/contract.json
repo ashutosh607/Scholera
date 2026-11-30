@@ -1,0 +1,9 @@
+{
+  "mode": "implement",
+  "objective": "Audit and refine the existing LMS learning workflows, UI and motion without removing working features",
+  "allowed_write_scope": ["D:/Scholera/frontend/", "D:/Scholera/audit/post-implementation/", "D:/Scholera/POST_IMPLEMENTATION_STATUS.md"],
+  "acceptance_criteria": ["Learning evidence distinguishes independent, assisted and current-version attempts", "Recommendations and learning navigation target the correct course and concept", "Study planning preserves locked and completed work and supports workload-aware scheduling", "Shared motion extends to learning and professor workflows with reduced-motion support", "Existing regression suite, lint and production build execute successfully", "Rendered routes and responsive layouts inspected with recorded evidence"],
+  "risk": "high",
+  "verification": "suite",
+  "policy": {"planning":"deep", "context_depth":"dependency", "verification_depth":"suite", "delegation":"impact-auditor", "reason_codes":["shared-learning-engine", "broad-dependency-fanout", "complex-interdependent-criteria"]}
+}

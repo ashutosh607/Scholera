@@ -3,11 +3,33 @@
 // Spaced Retention Queue, Next Best Action, Study Plan & Freshness Recalculation,
 // Confusion Radar (privacy-safe), Knowledge Freshness, and Professor Insights.
 
-import { getCourseProgressSummary } from "@/utils/progress";
+import { getCourseProgressSummary, getCourseStudents, getEligibleCourseResources } from "@/utils/progress";
 
 export const DEMO_TODAY = "2026-11-28";
 export const RETENTION_INTERVALS_DAYS = [1, 3, 7, 14, 30];
 export const CONFUSION_MIN_SAMPLE = 5;
+
+// Seed dates remain deterministic, while live scheduling follows the local calendar.
+export function getLearningToday() {
+  const date = new Date();
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
+
+export function isIndependentAttempt(attempt) {
+  return Number(attempt.hintsUsed || 0) === 0 && !attempt.answerRevealed && !attempt.assisted;
+}
+
+export function buildKnowledgeRechecks(state, { courseId, conceptIds, resourceIds = [], createdAt, id, ...details }) {
+  const students = getCourseStudents(state, courseId);
+  return [...new Set(conceptIds)].filter(conceptId => (state.concepts || []).some(c => c.id === conceptId && c.courseId === courseId)).map(conceptId => {
+    const affectedResources = resourceIds.filter(resourceId => (state.materialConceptLinks?.[resourceId] || []).includes(conceptId));
+    const affectedStudentIds = students.filter(student =>
+      affectedResources.some(resourceId => student.completedIds.includes(resourceId) || student.openedIds.includes(resourceId)) ||
+      (state.learningAttempts || []).some(a => a.studentId === student.id && a.courseId === courseId && a.conceptId === conceptId)
+    ).map(student => student.id);
+    return { ...details, id: `${id}-${conceptId}`, courseId, conceptId, resourceId: affectedResources[0] || resourceIds[0] || null, classification: "conceptual", affectedStudentIds, completedByStudentIds: [], createdAt };
+  }).filter(recheck => recheck.affectedStudentIds.length > 0);
+}
 
 export const CORRECTION_CLASSIFICATIONS = [
   {
@@ -43,7 +65,7 @@ function parseDateMs(isoOrDate) {
   return Number.isNaN(ms) ? 0 : ms;
 }
 
-export function diffDays(fromIso, toIso = DEMO_TODAY) {
+export function diffDays(fromIso, toIso = getLearningToday()) {
   const fromMs = parseDateMs(fromIso);
   const toMs = parseDateMs(toIso);
   if (!fromMs || !toMs) return 0;
@@ -83,6 +105,9 @@ export function validateConceptDag(concepts = []) {
   }
 
   for (const c of concepts) {
+    if ((c.prerequisiteIds || []).some(id => !byId.has(id) || byId.get(id).courseId !== c.courseId)) {
+      return { valid: false, cyclePath: [], reason: "Prerequisites must refer to concepts in the same course." };
+    }
     const cycle = dfs(c.id, [c.id]);
     if (cycle) {
       return { valid: false, cyclePath: cycle };
@@ -94,7 +119,7 @@ export function validateConceptDag(concepts = []) {
 /**
  * Computes the 3-indicator Understanding Layer & per-concept statuses for a student.
  */
-export function getUnderstandingSummary(state, courseId, studentId = "demo-student", today = DEMO_TODAY) {
+export function getUnderstandingSummary(state, courseId, studentId = "demo-student", today = getLearningToday()) {
   const concepts = (state.concepts || []).filter((c) => c.courseId === courseId);
   const attempts = (state.learningAttempts || []).filter(
     (a) => a.courseId === courseId && a.studentId === studentId
@@ -102,27 +127,31 @@ export function getUnderstandingSummary(state, courseId, studentId = "demo-stude
   const mistakes = (state.mistakeNotebook || []).filter(
     (m) => m.courseId === courseId && m.studentId === studentId && m.status === "open"
   );
-  const rechecks = (state.knowledgeRechecks || []).filter(
+  const corrections = (state.knowledgeRechecks || []).filter(
     (r) =>
       r.courseId === courseId &&
-      r.affectedStudentIds?.includes(studentId) &&
-      !r.completedByStudentIds?.includes(studentId)
+      r.affectedStudentIds?.includes(studentId)
   );
+  const rechecks = corrections.filter(r => !r.completedByStudentIds?.includes(studentId));
   const externalMap = studentId === "demo-student" ? state.externalLearning || {} : {};
-  const progress = getCourseProgressSummary(state, courseId);
+  const student = studentId === "demo-student" ? null : getCourseStudents(state, courseId).find(s => s.id === studentId) || { completedIds: [], openedIds: [] };
+  const progress = getCourseProgressSummary(state, courseId, student);
 
   const conceptStatuses = concepts.map((concept) => {
     const cAttempts = attempts
       .filter((a) => a.conceptId === concept.id)
       .sort((a, b) => parseDateMs(a.createdAt) - parseDateMs(b.createdAt));
     const attemptCount = cAttempts.length;
-    const correctCount = cAttempts.filter((a) => a.isCorrect).length;
-    const accuracy = attemptCount > 0 ? Math.round((correctCount / attemptCount) * 100) : null;
-    const lastAttempt = cAttempts[cAttempts.length - 1] || null;
-    const correctAttempts = cAttempts.filter((a) => a.isCorrect);
+    const correctionAt = Math.max(0, ...corrections.filter(r => r.conceptId === concept.id).map(r => parseDateMs(r.createdAt)));
+    const currentAttempts = cAttempts.filter(a => isIndependentAttempt(a) && parseDateMs(a.createdAt) >= correctionAt && parseDateMs(a.createdAt) <= parseDateMs(today.length === 10 ? `${today}T23:59:59.999Z` : today));
+    const correctAttempts = currentAttempts.filter((a) => a.isCorrect);
+    const correctCount = new Set(correctAttempts.map(a => a.questionId)).size;
+    const accuracy = attemptCount > 0 ? Math.round((cAttempts.filter(a => a.isCorrect).length / attemptCount) * 100) : null;
+    const lastAttempt = currentAttempts[currentAttempts.length - 1] || null;
     const lastVerified = correctAttempts[correctAttempts.length - 1] || null;
-    const recentlyVerified = lastVerified ? diffDays(lastVerified.createdAt, today) <= 7 : false;
     const activeRecheck = rechecks.find((r) => r.conceptId === concept.id) || null;
+    const age = lastVerified ? diffDays(lastVerified.createdAt.slice(0, 10), today) : null;
+    const recentlyVerified = !activeRecheck && age !== null && age >= 0 && age <= 7 && lastAttempt?.isCorrect === true;
     const ext = externalMap[concept.id] || null;
     const openMistakesCount = mistakes.filter((m) => m.conceptId === concept.id).length;
 
@@ -147,6 +176,9 @@ export function getUnderstandingSummary(state, courseId, studentId = "demo-stude
       status,
       accuracy,
       attemptCount,
+      independentAttemptCount: currentAttempts.length,
+      independentIncorrectCount: currentAttempts.filter(a => !a.isCorrect).length,
+      assistedAttemptCount: cAttempts.filter(a => !isIndependentAttempt(a)).length,
       correctCount,
       lastAttemptAt: lastAttempt?.createdAt || null,
       lastVerifiedAt: lastVerified?.createdAt || null,
@@ -188,7 +220,7 @@ export function getConfidenceCalibration(state, courseId, studentId = "demo-stud
     (a) =>
       a.courseId === courseId &&
       a.studentId === studentId &&
-      typeof a.confidence === "number"
+      Number.isFinite(a.confidence) && a.confidence >= 0 && a.confidence <= 100 && !a.answerRevealed
   );
 
   const sampleSize = rated.length;
@@ -261,7 +293,7 @@ export function getPrerequisiteRescue(state, courseId, conceptId, studentId = "d
       visited.add(prereqId);
       const prereqStatus = statusById.get(prereqId);
       if (prereqStatus && prereqStatus.status !== "demonstrated") {
-        weakPrerequisites.push(prereqStatus);
+        weakPrerequisites.push({ ...prereqStatus, gapConfidence: prereqStatus.independentIncorrectCount > 0 ? "confirmed" : "suspected" });
       }
       walkPrereqs(prereqId);
     }
@@ -290,7 +322,7 @@ export function getPrerequisiteRescue(state, courseId, conceptId, studentId = "d
 /**
  * Builds the Spaced Retention Queue (1d, 3d, 7d, 14d, 30d adaptive intervals).
  */
-export function getRetentionQueue(state, courseId, studentId = "demo-student", today = DEMO_TODAY) {
+export function getRetentionQueue(state, courseId, studentId = "demo-student", today = getLearningToday()) {
   const understanding = getUnderstandingSummary(state, courseId, studentId, today);
   const attempts = (state.learningAttempts || []).filter(
     (a) => a.courseId === courseId && a.studentId === studentId
@@ -303,24 +335,26 @@ export function getRetentionQueue(state, courseId, studentId = "demo-student", t
   for (const item of understanding.conceptStatuses) {
     if (item.correctCount === 0) continue;
     const cAttempts = attempts
-      .filter((a) => a.conceptId === item.concept.id)
+      .filter((a) => a.conceptId === item.concept.id && parseDateMs(a.createdAt) >= Math.max(0, ...(state.knowledgeRechecks || []).filter(r => r.courseId === courseId && r.conceptId === item.concept.id && r.affectedStudentIds?.includes(studentId)).map(r => parseDateMs(r.createdAt))))
       .sort((a, b) => parseDateMs(a.createdAt) - parseDateMs(b.createdAt));
 
     let streak = 0;
     for (const att of cAttempts) {
-      if (att.isCorrect) {
-        streak = Math.min(RETENTION_INTERVALS_DAYS.length - 1, streak + (att.hintsUsed === 0 ? 1 : 0));
+      if (att.isCorrect && isIndependentAttempt(att)) {
+        streak = Math.min(RETENTION_INTERVALS_DAYS.length, streak + 1);
       } else {
         streak = 0;
       }
     }
 
-    const intervalDays = RETENTION_INTERVALS_DAYS[streak] || 1;
+    const intervalDays = RETENTION_INTERVALS_DAYS[Math.max(0, streak - 1)] || 1;
     const lastAt = item.lastAttemptAt || item.lastVerifiedAt;
     const elapsed = diffDays(lastAt, today);
-    const isDue = elapsed >= intervalDays || item.status === "needs_review";
+    const latest = cAttempts.at(-1);
+    const isDue = elapsed >= intervalDays || latest?.isCorrect === false || (latest && !isIndependentAttempt(latest)) || item.status === "recheck_required";
+    const lastQuestionId = cAttempts.at(-1)?.questionId;
     const question =
-      questions.find((q) => q.conceptId === item.concept.id) || null;
+      questions.find((q) => q.conceptId === item.concept.id && q.id !== lastQuestionId) || questions.find(q => q.conceptId === item.concept.id) || null;
 
     const entry = {
       concept: item.concept,
@@ -330,6 +364,7 @@ export function getRetentionQueue(state, courseId, studentId = "demo-student", t
       isDue,
       question,
       lastReviewedAt: lastAt,
+      dueDate: addDaysIso(lastAt?.slice(0, 10), intervalDays),
     };
 
     if (isDue) dueItems.push(entry);
@@ -349,7 +384,7 @@ export function getRetentionQueue(state, courseId, studentId = "demo-student", t
 /**
  * Deterministic Next Best Action engine with transparent reasoning & dismiss/defer support.
  */
-export function getNextBestActions(state, courseId, studentId = "demo-student", today = DEMO_TODAY) {
+export function getNextBestActions(state, courseId, studentId = "demo-student", today = getLearningToday()) {
   const understanding = getUnderstandingSummary(state, courseId, studentId, today);
   const retention = getRetentionQueue(state, courseId, studentId, today);
   const decisions = state.recommendationDecisions || {};
@@ -362,7 +397,7 @@ export function getNextBestActions(state, courseId, studentId = "demo-student", 
   for (const cs of understanding.conceptStatuses) {
     if (cs.status === "recheck_required" && cs.activeRecheck) {
       actions.push({
-        id: `rec-recheck-${cs.concept.id}`,
+        id: `rec-recheck-${cs.activeRecheck.id}`,
         type: "freshness_recheck",
         priority: 1,
         title: `Verify updated concept: ${cs.concept.shortLabel}`,
@@ -370,15 +405,18 @@ export function getNextBestActions(state, courseId, studentId = "demo-student", 
         estimatedMinutes: 5,
         conceptId: cs.concept.id,
         resourceId: cs.activeRecheck.resourceId,
-        targetRoute: "/my-learning?tab=practice",
+        targetRoute: `/my-learning?tab=practice&concept=${encodeURIComponent(cs.concept.id)}`,
       });
     }
   }
 
   // 2. Updated required materials opened at older version
+  const recommendationStudent = getCourseStudents(state, courseId).find(student => student.id === studentId);
   for (const res of resources) {
+    const studied = recommendationStudent?.completedIds.includes(res.id) || recommendationStudent?.openedIds.includes(res.id);
+    if (!studied) continue;
     const rev = (state.revisions || []).find(
-      (r) => r.resourceId === res.id && r.reviewRequired && !state.revisionReviews?.[r.id]?.reviewedAt
+      (r) => r.resourceId === res.id && r.reviewRequired && !(studentId === "demo-student" && (state.revisionReviews?.[res.id]?.reviewedRevisionIds || []).includes(r.id))
     );
     if (rev) {
       actions.push({
@@ -405,10 +443,10 @@ export function getNextBestActions(state, courseId, studentId = "demo-student", 
           type: "prerequisite_rescue",
           priority: 3,
           title: `Strengthen ${prereq.concept.shortLabel} before ${cs.concept.shortLabel}`,
-          reason: `Recent errors in ${cs.concept.shortLabel} link back to ${prereq.concept.shortLabel}.`,
+          reason: prereq.gapConfidence === "confirmed" ? `Independent checks indicate difficulty with prerequisite ${prereq.concept.shortLabel}.` : `Check ${prereq.concept.shortLabel}, a prerequisite with insufficient evidence; a gap is suspected, not confirmed.`,
           estimatedMinutes: prereq.concept.estimatedRecoveryMinutes || 15,
           conceptId: prereq.concept.id,
-          targetRoute: "/my-learning?tab=concepts",
+          targetRoute: `/my-learning?tab=concepts&concept=${encodeURIComponent(cs.concept.id)}`,
         });
       }
     }
@@ -424,13 +462,24 @@ export function getNextBestActions(state, courseId, studentId = "demo-student", 
       reason: `${due.daysSinceLast} days since last verification (${due.intervalDays}-day spacing window).`,
       estimatedMinutes: 4,
       conceptId: due.concept.id,
-      targetRoute: "/my-learning?tab=practice",
+      targetRoute: `/my-learning?tab=practice&concept=${encodeURIComponent(due.concept.id)}`,
     });
   }
 
   // 5. Pending study plan tasks due soon
+  if (studentId === "demo-student") {
+    for (const cs of understanding.conceptStatuses) {
+      if (cs.externalStatus === "self_assessed" && cs.status !== "demonstrated") actions.push({
+        id: `rec-external-${cs.concept.id}`, type: "external_self_check", priority: 5,
+        title: `Self-check external learning: ${cs.concept.shortLabel}`,
+        reason: "You recorded outside study. An independent check can verify it without marking required material complete.",
+        estimatedMinutes: 5, conceptId: cs.concept.id,
+        targetRoute: `/my-learning?tab=practice&concept=${encodeURIComponent(cs.concept.id)}`,
+      });
+    }
+  }
   const pendingTasks = (state.studyPlanTasks || [])
-    .filter((t) => t.courseId === courseId && t.status === "pending")
+    .filter((t) => t.courseId === courseId && (t.studentId ? t.studentId === studentId : studentId === "demo-student") && t.status === "pending")
     .sort((a, b) => parseDateMs(a.dueDate) - parseDateMs(b.dueDate));
   if (pendingTasks[0]) {
     const task = pendingTasks[0];
@@ -449,8 +498,13 @@ export function getNextBestActions(state, courseId, studentId = "demo-student", 
     });
   }
 
+  const seenConcepts = new Set();
   return actions.filter((act) => {
-    const dec = decisions[act.id];
+    if (act.conceptId && !["study_plan", "material_revision"].includes(act.type)) {
+      if (seenConcepts.has(act.conceptId)) return false;
+      seenConcepts.add(act.conceptId);
+    }
+    const dec = decisions[`${studentId}:${courseId}:${act.id}`] || (studentId === "demo-student" ? decisions[act.id] : null);
     if (!dec) return true;
     if (dec.status === "dismissed" || dec.status === "completed") return false;
     if (dec.status === "deferred" && dec.until && parseDateMs(today) < parseDateMs(dec.until)) {
@@ -491,7 +545,12 @@ export function recalculateStudyPlanOnDeadlineChange(tasks = [], factId, newDueD
  * Aggregates Confusion Radar reports with strict minimum-sample privacy protection.
  */
 export function getConfusionRadar(state, courseId, minSample = CONFUSION_MIN_SAMPLE) {
-  const reports = (state.confusionReports || []).filter((r) => r.courseId === courseId);
+  const uniqueReports = new Map();
+  for (const report of (state.confusionReports || []).filter(r => r.courseId === courseId)) {
+    const key = `${report.resourceId}:${report.studentId}`;
+    if (!uniqueReports.has(key) || parseDateMs(report.createdAt) >= parseDateMs(uniqueReports.get(key).createdAt)) uniqueReports.set(key, report);
+  }
+  const reports = [...uniqueReports.values()];
   const resourcesById = new Map((state.resources || []).map((r) => [r.id, r]));
   const conceptsById = new Map((state.concepts || []).map((c) => [c.id, c]));
 
@@ -525,9 +584,13 @@ export function getConfusionRadar(state, courseId, minSample = CONFUSION_MIN_SAM
       noteCounts.set(note, (noteCounts.get(note) || 0) + 1);
     }
     const topTopics = Array.from(noteCounts.entries())
+      .filter(([, count]) => count >= minSample)
       .sort((a, b) => b[1] - a[1])
       .slice(0, 3)
       .map(([topic, count]) => ({ topic, count }));
+    const difficultyCategories = ["concept", "example", "notation", "prerequisite", "instructions"]
+      .map(category => ({ category, count: confusing.filter(item => item.difficultyCategory === category).length }))
+      .filter(item => item.count >= minSample);
 
     visibleHotspots.push({
       resourceId,
@@ -540,6 +603,7 @@ export function getConfusionRadar(state, courseId, minSample = CONFUSION_MIN_SAM
       veryConfusingCount,
       confusingRate,
       topTopics,
+      difficultyCategories,
     });
   }
 
@@ -574,7 +638,7 @@ export function getAnnouncementImpact(state, announcement, studentId = "demo-stu
       r.courseId === announcement.courseId &&
       r.affectedStudentIds?.includes(studentId) &&
       !r.completedByStudentIds?.includes(studentId) &&
-      (r.factChangeId === announcement.factChangeId || linkedResIds.includes(r.resourceId))
+      ((announcement.factChangeId && r.factChangeId === announcement.factChangeId) || linkedResIds.includes(r.resourceId))
   );
 
   if (hasRecheck) {
@@ -619,25 +683,35 @@ export function getProfessorLearningInsights(state, courseId) {
   const concepts = (state.concepts || []).filter((c) => c.courseId === courseId);
   const confusion = getConfusionRadar(state, courseId);
   const demoUnderstanding = getUnderstandingSummary(state, courseId, "demo-student");
-  const resources = (state.resources || []).filter(
-    (r) => r.courseId === courseId && r.status === "published"
-  );
+  const resources = getEligibleCourseResources(state, courseId).publishedResources;
   const links = state.materialConceptLinks || {};
+  const students = getCourseStudents(state, courseId);
+  const studentIds = new Set(students.map(s => s.id));
+  const attempts = (state.learningAttempts || []).filter(a => a.courseId === courseId && studentIds.has(a.studentId));
+  const assessedIds = new Set(attempts.map(a => a.studentId));
+  // Only students with recorded evidence need expensive concept evaluation.
+  const summaries = new Map([...assessedIds].map(id => [id, getUnderstandingSummary(state, courseId, id)]));
 
-  const conceptInsights = concepts.map((concept, idx) => {
+  const conceptInsights = concepts.map((concept) => {
     const linkedResources = resources.filter((r) => (links[r.id] || []).includes(concept.id));
     const demoStatus = demoUnderstanding.conceptStatuses.find((c) => c.concept.id === concept.id);
-    // Deterministic cohort completion vs demonstrated understanding metrics derived from concept complexity & confusion
     const hotspot = confusion.visibleHotspots.find((h) => h.conceptId === concept.id);
-    const completionRate = Math.max(42, Math.min(92, 86 - idx * 4));
-    const understandingPenalty = hotspot ? Math.round(hotspot.confusingRate * 0.45) : 14 + (idx % 3) * 5;
-    const demonstratedRate = Math.max(24, completionRate - understandingPenalty);
+    const materialDenominator = linkedResources.length * students.length;
+    const completedCount = students.reduce((sum, student) => sum + linkedResources.filter(r => student.completedIds.includes(r.id)).length, 0);
+    const completionRate = materialDenominator ? Math.round(completedCount / materialDenominator * 100) : 0;
+    const assessedStudents = new Set(attempts.filter(a => a.conceptId === concept.id).map(a => a.studentId)).size;
+    const demonstratedStudents = [...summaries.values()].filter(summary => summary.conceptStatuses.some(s => s.concept.id === concept.id && s.status === "demonstrated")).length;
+    const demonstratedRate = students.length ? Math.round(demonstratedStudents / students.length * 100) : 0;
 
     return {
       concept,
       linkedResourcesCount: linkedResources.length,
       completionRate,
       demonstratedRate,
+      demonstratedStudents,
+      assessedStudents,
+      totalStudents: students.length,
+      assessmentCoverage: students.length ? Math.round(assessedStudents / students.length * 100) : 0,
       gap: completionRate - demonstratedRate,
       confusingRate: hotspot?.confusingRate || 0,
       demoStudentStatus: demoStatus?.status || "not_assessed",
@@ -656,6 +730,11 @@ export function getProfessorLearningInsights(state, courseId) {
   return {
     avgCompletion,
     avgUnderstanding,
+    totalStudents: students.length,
+    assessedStudents: assessedIds.size,
+    assessmentCoverage: students.length ? Math.round(assessedIds.size / students.length * 100) : 0,
+    simulatedStudents: students.filter(s => !s.isDemoUser).length,
+    hasSimulatedData: students.some(s => !s.isDemoUser),
     completionUnderstandingGap: avgCompletion - avgUnderstanding,
     activeHotspotsCount: confusion.visibleHotspots.length,
     interventionsCount: (state.professorInterventions || []).filter((i) => i.courseId === courseId).length,

@@ -90,12 +90,12 @@ export function LearningProgressCard({
               <div className="flex items-center justify-between gap-2">
                 <span className="font-medium text-[var(--body)]">Demonstrated understanding</span>
                 <span className="font-semibold tabular-nums text-[var(--success)]">
-                  {understanding.demonstratedPercent}% ({understanding.demonstratedCount}/{understanding.totalConcepts})
+                  <AnimatedNumber value={understanding.demonstratedPercent} suffix="%" /> ({understanding.demonstratedCount}/{understanding.totalConcepts})
                 </span>
               </div>
               <div className="flex items-center justify-between gap-2 text-[11.5px] text-[var(--muted)]">
-                <span>Recently verified (7d): {understanding.recentlyVerifiedCount}</span>
-                <span>Not assessed: {understanding.notAssessedCount}</span>
+                <span>Recently verified (7d): <AnimatedNumber value={understanding.recentlyVerifiedCount} /></span>
+                <span>Not assessed: <AnimatedNumber value={understanding.notAssessedCount} /></span>
               </div>
             </div>
           )}

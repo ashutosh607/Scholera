@@ -1,0 +1,3 @@
+Audit fixture: AVL left-right rotation
+
+When a node is left-heavy and its left child is right-heavy, first rotate the left child to the left, then rotate the unbalanced node to the right. Recompute heights from the lower nodes upward. This restores the local binary-search-tree order and balance.

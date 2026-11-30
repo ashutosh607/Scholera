@@ -1,7 +1,7 @@
 import { scrollToElement } from "@/components/motion/scroll";
 import { AnimatedAccordion, MotionList } from "@/components/motion/MotionSystem";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   DndContext,
   DragOverlay,
@@ -113,6 +113,8 @@ export function ModulesPage() {
   } = useCourseFlow();
 
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedResourceId = searchParams.get("resource");
   const isStudent = state.role === "student";
   const courseId = activeCourse?.id;
 
@@ -134,9 +136,14 @@ export function ModulesPage() {
   const [currentModuleId, setCurrentModuleId] = useState("mod-cs201-08");
   const [composerOpen, setComposerOpen] = useState(false);
 
-  const [passportResource, setPassportResourceState] = useState(null);
+  const [selectedPassportResource, setPassportResourceState] = useState(null);
   const setPassportResource = (resource) => {
     setPassportResourceState(resource);
+    if (requestedResourceId) {
+      const next = new URLSearchParams(searchParams);
+      if (resource) next.set("resource", resource.id); else next.delete("resource");
+      setSearchParams(next, { replace: true });
+    }
     if (resource?.moduleId) setCurrentModuleId(resource.moduleId);
   };
   const [prepDrawerOpen, setPrepDrawerOpen] = useState(false);
@@ -235,6 +242,17 @@ export function ModulesPage() {
     });
   }, [state.resources, courseId, isStudent, publishedModuleIds]);
 
+  const passportResource = courseResources.find(resource => resource.id === (requestedResourceId || selectedPassportResource?.id)) || null;
+  const recordedDeepLink = useRef(null);
+  useEffect(() => {
+    const key = `${courseId}:${requestedResourceId}:${isStudent}`;
+    if (requestedResourceId && passportResource && isStudent && recordedDeepLink.current !== key) {
+      recordedDeepLink.current = key;
+      recordAccess(passportResource.id, "open");
+    }
+    if (!requestedResourceId) recordedDeepLink.current = null;
+  }, [courseId, requestedResourceId, passportResource, isStudent, recordAccess]);
+
   const moduleMap = useMemo(() => {
     const map = new Map();
     courseModules.forEach((m) => map.set(m.id, m));
@@ -243,7 +261,7 @@ export function ModulesPage() {
 
   const activePrepPack = useMemo(() => {
     if (!isStudent) return null;
-    return state.prepPacks.find((p) => p.courseId === courseId && p.status !== "draft") || null;
+    return state.prepPacks.find((p) => p.courseId === courseId && p.status !== "draft" && p.purpose !== "recovery") || null;
   }, [state.prepPacks, courseId, isStudent]);
 
   const drawerPrepPack = useMemo(() => {
@@ -921,6 +939,7 @@ export function ModulesPage() {
       </div>
 
       {/* Prominent Universal Course Search */}
+      {requestedResourceId && !passportResource && <p role="status" className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-3 text-sm text-[var(--muted)]">This material is unavailable in the selected course. Choose its course or browse the materials below.</p>}
       <SearchField
         value={searchQuery}
         onChange={setSearchQuery}

@@ -1,0 +1,109 @@
+{
+  "results": [
+    {
+      "name": "click Professor",
+      "pass": true
+    },
+    {
+      "name": "click Replace file",
+      "pass": true
+    },
+    {
+      "name": "input #replace-note",
+      "pass": true
+    },
+    {
+      "name": "input #replace-review-instructions",
+      "pass": true
+    },
+    {
+      "name": "click Publish Version 3",
+      "pass": true
+    },
+    {
+      "name": "conceptual replacement persisted",
+      "pass": true
+    },
+    {
+      "name": "historical attempts preserved",
+      "pass": true
+    },
+    {
+      "name": "targeted recheck created",
+      "pass": true
+    },
+    {
+      "name": "click Student",
+      "pass": true
+    },
+    {
+      "name": "student has correction action",
+      "pass": true
+    },
+    {
+      "name": "click Check answer",
+      "pass": true
+    },
+    {
+      "name": "current version recheck completed",
+      "pass": true
+    },
+    {
+      "name": "current version evidence retained",
+      "pass": true
+    },
+    {
+      "name": "completed recheck recommendation disappears",
+      "pass": true
+    },
+    {
+      "name": "click Professor",
+      "pass": true
+    },
+    {
+      "name": "click Edit deadline",
+      "pass": true
+    },
+    {
+      "name": "input #correction-new-date",
+      "pass": true
+    },
+    {
+      "name": "input #correction-note",
+      "pass": true
+    },
+    {
+      "name": "input #correction-reason",
+      "pass": true
+    },
+    {
+      "name": "click Publish correction and announcement",
+      "pass": true
+    },
+    {
+      "name": "click Student",
+      "pass": true
+    },
+    {
+      "name": "deadline proposal leaves study date unchanged",
+      "pass": true
+    },
+    {
+      "name": "deadline proposal shown to student",
+      "pass": true
+    },
+    {
+      "name": "click Accept new date",
+      "pass": true
+    },
+    {
+      "name": "accepting proposal moves only selected task",
+      "pass": true
+    },
+    {
+      "name": "completed task preserved",
+      "pass": true
+    }
+  ],
+  "errors": []
+}

@@ -28,7 +28,7 @@ describe("Intelligent Student Learning Engine", () => {
     const summary = getUnderstandingSummary(state, "cs201", "demo-student", DEMO_TODAY);
 
     expect(summary.totalConcepts).toBe(8);
-    expect(summary.demonstratedCount).toBe(2); // asymptotics + linear
+    expect(summary.demonstratedCount).toBe(1); // asymptotics; linear's second answer was assisted
     expect(summary.notAssessedCount).toBeGreaterThan(0);
 
     // Self-assessed external learning must NOT mark concept as demonstrated
@@ -122,7 +122,7 @@ describe("Intelligent Student Learning Engine", () => {
     );
 
     expect(screen.getByRole("heading", { name: "My Learning" })).toBeInTheDocument();
-    expect(screen.getByText(/Demonstrated understanding/i)).toBeInTheDocument();
+    expect(screen.getByText(/^Demonstrated understanding$/i)).toBeInTheDocument();
   });
 
   it("supports Think-First 4-stage progressive hints and Confidence Calibration in Practice & Recall", () => {

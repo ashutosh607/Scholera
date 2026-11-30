@@ -77,8 +77,6 @@ function UploadWorkspaceBody({
       )
     );
 
-    await new Promise((r) => setTimeout(r, 220));
-
     if (shouldFail) {
       setQueue((prev) =>
         prev.map((q) =>

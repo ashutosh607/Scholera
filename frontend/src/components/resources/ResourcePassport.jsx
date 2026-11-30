@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { AnimatedAccordion } from "@/components/motion/MotionSystem";
 import {
   Bookmark,
   CalendarDays,
@@ -368,7 +369,7 @@ function ResourcePassportBody({
 
         {/* Version update & Revision Delta notice if file was replaced */}
         {(resource.version > 1 || revisionDelta.hasCumulativeDelta) && (
-          <div className="rounded-[var(--radius-md)] border border-[var(--success)]/25 bg-[var(--success-bg)] p-3.5 text-sm space-y-2.5">
+          <div data-freshness-reveal="" className="rounded-[var(--radius-md)] border border-[var(--success)]/25 bg-[var(--success-bg)] p-3.5 text-sm space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2 font-semibold text-[var(--success)]">
               <span className="flex items-center gap-1.5">
                 <History className="h-4 w-4" aria-hidden="true" />
@@ -415,7 +416,7 @@ function ResourcePassportBody({
                   )}
                 </div>
 
-                {deltaExpanded && (
+                <AnimatedAccordion open={deltaExpanded}>
                   <div className="space-y-2">
                     {revisionDelta.changedSections.length > 0 && (
                       <div>
@@ -460,7 +461,7 @@ function ResourcePassportBody({
                       </div>
                     )}
                   </div>
-                )}
+                </AnimatedAccordion>
               </div>
             )}
 

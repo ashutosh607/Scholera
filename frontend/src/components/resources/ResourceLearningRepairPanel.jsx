@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { AnimatedAccordion } from "@/components/motion/MotionSystem";
 import { useNavigate } from "react-router-dom";
 import { CheckCircle2, HelpCircle, Lock, MessageSquarePlus, Pencil, Sparkles, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -51,7 +52,8 @@ export function ResourceLearningRepairPanel({ resource, mod }) {
   const [editLocation, setEditLocation] = useState("");
   const [editNote, setEditNote] = useState("");
   const [selectedAnswers, setSelectedAnswers] = useState({});
-  const [confusionTopicNote, setConfusionTopicNote] = useState("");
+  const [confusionTopicNote, setConfusionTopicNote] = useState(() => state.confusionReports?.find(r => r.studentId === "demo-student" && r.resourceId === resource.id)?.topicNote || "");
+  const [confusionCategory, setConfusionCategory] = useState(() => state.confusionReports?.find(r => r.studentId === "demo-student" && r.resourceId === resource.id)?.difficultyCategory || "");
   const [confusionSavedMsg, setConfusionSavedMsg] = useState("");
   const [showConceptCheck, setShowConceptCheck] = useState(false);
 
@@ -74,6 +76,7 @@ export function ResourceLearningRepairPanel({ resource, mod }) {
           (rec.resourceId === resource.id || linkedConceptIds.includes(rec.conceptId))
       )
     : null;
+  const completedRecheck = !activeRecheck && isStudent && (state.knowledgeRechecks || []).find(rec => rec.courseId === resource.courseId && rec.completedByStudentIds?.includes("demo-student") && (rec.resourceId === resource.id || linkedConceptIds.includes(rec.conceptId)));
 
   const anchorGuide = getAnchorGuideForFormat(resource.formatKey || resource.fileType || "pdf");
 
@@ -477,8 +480,9 @@ export function ResourceLearningRepairPanel({ resource, mod }) {
                       moduleId: resource.moduleId,
                       rating: opt.key,
                       topicNote: confusionTopicNote,
+                      difficultyCategory: confusionCategory,
                     });
-                    setConfusionSavedMsg("Feedback shared anonymously with your instructor.");
+                    setConfusionSavedMsg("Feedback saved. Only privacy-protected aggregates are shown to your instructor.");
                   }}
                   aria-pressed={myConfusionReport?.rating === opt.key}
                   className={`rounded-full border px-3 py-1 text-[12px] font-medium transition-colors ${
@@ -491,6 +495,11 @@ export function ResourceLearningRepairPanel({ resource, mod }) {
                 </button>
               ))}
             </div>
+            <AnimatedAccordion open={Boolean(myConfusionReport && myConfusionReport.rating !== "clear")}>
+            <div className="space-y-2">
+            <select aria-label="Optional difficulty category" value={confusionCategory} onChange={e => setConfusionCategory(e.target.value)} className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-2 text-[12px]">
+              <option value="">Difficulty category (optional)</option><option value="concept">Concept</option><option value="example">Worked example</option><option value="notation">Notation</option><option value="prerequisite">Prerequisite knowledge</option><option value="instructions">Instructions</option>
+            </select>
             <input
               type="text"
               value={confusionTopicNote}
@@ -499,8 +508,11 @@ export function ResourceLearningRepairPanel({ resource, mod }) {
               aria-label="Confusing section or topic note"
               className="w-full rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5 text-[12.5px] text-[var(--ink)]"
             />
+            <Button size="xs" variant="outline" onClick={() => { submitConfusionReport({courseId:resource.courseId,resourceId:resource.id,moduleId:resource.moduleId,rating:myConfusionReport.rating,topicNote:confusionTopicNote,difficultyCategory:confusionCategory}); setConfusionSavedMsg("Feedback details updated."); }}>Save feedback details</Button>
+            </div>
+            </AnimatedAccordion>
             {confusionSavedMsg && (
-              <p className="text-[11.5px] text-[var(--success)]">{confusionSavedMsg}</p>
+              <p role="status" className="text-[11.5px] text-[var(--success)]">{confusionSavedMsg}</p>
             )}
           </div>
 
@@ -518,6 +530,7 @@ export function ResourceLearningRepairPanel({ resource, mod }) {
           )}
 
           {/* Think-First Guided Concept Check */}
+          {completedRecheck && <p role="status" className="rounded-lg bg-[var(--success-bg)] p-3 text-[12.5px] text-[var(--success)]"><CheckCircle2 className="mr-1.5 inline h-4 w-4" aria-hidden="true" />Current-version understanding checked independently. Your earlier attempts remain in learning history.</p>}
           {linkedQuestions.length > 0 && (
             <div className="space-y-2 border-t border-[var(--border)] pt-3">
               <div className="flex items-center justify-between gap-2">
