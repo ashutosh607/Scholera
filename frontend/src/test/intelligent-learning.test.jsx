@@ -12,6 +12,7 @@ import {
   getConfusionRadar,
   getNextBestActions,
   getPrerequisiteRescue,
+  getProfessorLearningInsights,
   getRetentionQueue,
   getUnderstandingSummary,
   recalculateStudyPlanOnDeadlineChange,
@@ -166,5 +167,20 @@ describe("Intelligent Student Learning Engine", () => {
     );
     expect(screen.getByRole("heading", { name: "Learning Insights" })).toBeInTheDocument();
     expect(screen.getByText(/hidden to protect student anonymity/i)).toBeInTheDocument();
+    expect(document.querySelectorAll(".action-disclosure").length).toBe(0);
+
+    // Expand full-width DAG & Hint editors cleanly
+    const dagToggle = screen.getByRole("button", { name: /Manage Concept Prerequisites \(DAG\)/i });
+    const hintsToggle = screen.getByRole("button", { name: /Manage 4-Stage Guided Practice Hints/i });
+    expect(dagToggle).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(hintsToggle);
+    expect(hintsToggle).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByLabelText(/Select question to edit hints/i)).toBeInTheDocument();
+
+    // Unassessed concepts show Not assessed / Insufficient evidence instead of 0% gap
+    const insights = getProfessorLearningInsights(profState, "cs201");
+    const heaps = insights.conceptInsights.find((c) => c.concept.id === "cpt-cs201-heaps");
+    expect(heaps.assessmentState).toBe("not_assessed");
+    expect(heaps.gap).toBeNull();
   });
 });

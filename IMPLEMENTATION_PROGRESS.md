@@ -1,5 +1,15 @@
 # Implementation Progress — Scholera CourseFlow
 
+## Learning Insights Fix (2026-11-30)
+- **Root Causes Identified:**
+  1. `LearningInsightsPage.jsx` used `ActionDisclosure` (a `w-56`, `absolute right-0 top-full` `MoreHorizontal` `...` row menu) for the DAG Prerequisite and 4-Stage Hint editors, rendering two unexplained `...` triggers and a bottom-right clipped dropdown.
+  2. The 12-column grid lacked `lg:items-start`, stretching the right-hand `Confusion Radar` card to match the full height of the 8-concept left column.
+  3. `getProfessorLearningInsights` in `learningEngine.js` reported `0%` demonstrated understanding and `Gap: 60 pts` for concepts with `0` assessed students instead of distinguishing `not_assessed` / `insufficient_evidence` from verified mastery.
+- **Fixes Applied & Verified:**
+  - Replaced both `ActionDisclosure` wrappers with full-width `AnimatedAccordion` cards (`Manage Concept Prerequisites (DAG)` and `Manage 4-Stage Guided Practice Hints`) with rotating chevrons and full-width controls.
+  - Added `lg:items-start` and `lg:sticky lg:top-6` to `Confusion Radar` (`leftH: 1120px`, `rightH: 313px`, `independentHeights: true`).
+  - Added `MIN_ASSESSMENT_THRESHOLD = 5`, `assessmentState` (`not_assessed`, `insufficient_evidence`, `sufficient`), and comparable assessed-cohort denominators in `learningEngine.js` and `LearningInsightsPage.jsx`.
+
 ## Status Summary
 - **Baseline Commit:** `81e2619`
 - **Current State:** Complete & Verified

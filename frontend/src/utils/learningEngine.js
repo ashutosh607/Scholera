@@ -8,6 +8,7 @@ import { getCourseProgressSummary, getCourseStudents, getEligibleCourseResources
 export const DEMO_TODAY = "2026-11-28";
 export const RETENTION_INTERVALS_DAYS = [1, 3, 7, 14, 30];
 export const CONFUSION_MIN_SAMPLE = 5;
+export const MIN_ASSESSMENT_THRESHOLD = 5;
 
 // Seed dates remain deterministic, while live scheduling follows the local calendar.
 export function getLearningToday() {
@@ -679,40 +680,86 @@ export function getAnnouncementImpact(state, announcement, studentId = "demo-stu
 /**
  * Computes Professor Learning Insights aggregates across the course cohort.
  */
-export function getProfessorLearningInsights(state, courseId) {
+export function getProfessorLearningInsights(
+  state,
+  courseId,
+  { minAssessed = MIN_ASSESSMENT_THRESHOLD } = {}
+) {
   const concepts = (state.concepts || []).filter((c) => c.courseId === courseId);
   const confusion = getConfusionRadar(state, courseId);
   const demoUnderstanding = getUnderstandingSummary(state, courseId, "demo-student");
   const resources = getEligibleCourseResources(state, courseId).publishedResources;
   const links = state.materialConceptLinks || {};
   const students = getCourseStudents(state, courseId);
-  const studentIds = new Set(students.map(s => s.id));
-  const attempts = (state.learningAttempts || []).filter(a => a.courseId === courseId && studentIds.has(a.studentId));
-  const assessedIds = new Set(attempts.map(a => a.studentId));
+  const studentIds = new Set(students.map((s) => s.id));
+  const studentById = new Map(students.map((s) => [s.id, s]));
+  const attempts = (state.learningAttempts || []).filter(
+    (a) => a.courseId === courseId && studentIds.has(a.studentId)
+  );
+  const assessedIds = new Set(attempts.map((a) => a.studentId));
   // Only students with recorded evidence need expensive concept evaluation.
-  const summaries = new Map([...assessedIds].map(id => [id, getUnderstandingSummary(state, courseId, id)]));
+  const summaries = new Map(
+    [...assessedIds].map((id) => [id, getUnderstandingSummary(state, courseId, id)])
+  );
 
   const conceptInsights = concepts.map((concept) => {
     const linkedResources = resources.filter((r) => (links[r.id] || []).includes(concept.id));
     const demoStatus = demoUnderstanding.conceptStatuses.find((c) => c.concept.id === concept.id);
     const hotspot = confusion.visibleHotspots.find((h) => h.conceptId === concept.id);
     const materialDenominator = linkedResources.length * students.length;
-    const completedCount = students.reduce((sum, student) => sum + linkedResources.filter(r => student.completedIds.includes(r.id)).length, 0);
-    const completionRate = materialDenominator ? Math.round(completedCount / materialDenominator * 100) : 0;
-    const assessedStudents = new Set(attempts.filter(a => a.conceptId === concept.id).map(a => a.studentId)).size;
-    const demonstratedStudents = [...summaries.values()].filter(summary => summary.conceptStatuses.some(s => s.concept.id === concept.id && s.status === "demonstrated")).length;
-    const demonstratedRate = students.length ? Math.round(demonstratedStudents / students.length * 100) : 0;
+    const completedCount = students.reduce(
+      (sum, student) => sum + linkedResources.filter((r) => student.completedIds.includes(r.id)).length,
+      0
+    );
+    const completionRate = materialDenominator ? Math.round((completedCount / materialDenominator) * 100) : 0;
+
+    const conceptAssessedIds = Array.from(
+      new Set(attempts.filter((a) => a.conceptId === concept.id).map((a) => a.studentId))
+    );
+    const assessedStudents = conceptAssessedIds.length;
+    const demonstratedStudents = [...summaries.values()].filter((summary) =>
+      summary.conceptStatuses.some((s) => s.concept.id === concept.id && s.status === "demonstrated")
+    ).length;
+
+    const assessmentState =
+      assessedStudents === 0
+        ? "not_assessed"
+        : assessedStudents < minAssessed
+        ? "insufficient_evidence"
+        : "sufficient";
+    const hasSufficientEvidence = assessmentState === "sufficient";
+
+    // Comparable population: when sufficient evidence exists, compute demonstratedRate
+    // and completionRate over the SAME assessed cohort so denominators are compatible.
+    const assessedCohortDenominator = linkedResources.length * assessedStudents;
+    const assessedCompletedCount = conceptAssessedIds.reduce((sum, id) => {
+      const stu = studentById.get(id);
+      if (!stu) return sum;
+      return sum + linkedResources.filter((r) => stu.completedIds.includes(r.id)).length;
+    }, 0);
+    const assessedCompletionRate = assessedCohortDenominator
+      ? Math.round((assessedCompletedCount / assessedCohortDenominator) * 100)
+      : 0;
+
+    const demonstratedRate = hasSufficientEvidence
+      ? Math.round((demonstratedStudents / assessedStudents) * 100)
+      : 0;
+    const gap = hasSufficientEvidence ? assessedCompletionRate - demonstratedRate : null;
 
     return {
       concept,
       linkedResourcesCount: linkedResources.length,
       completionRate,
+      assessedCompletionRate: hasSufficientEvidence ? assessedCompletionRate : null,
       demonstratedRate,
       demonstratedStudents,
       assessedStudents,
       totalStudents: students.length,
-      assessmentCoverage: students.length ? Math.round(assessedStudents / students.length * 100) : 0,
-      gap: completionRate - demonstratedRate,
+      assessmentCoverage: students.length ? Math.round((assessedStudents / students.length) * 100) : 0,
+      assessmentState,
+      hasSufficientEvidence,
+      minAssessmentThreshold: minAssessed,
+      gap,
       confusingRate: hotspot?.confusingRate || 0,
       demoStudentStatus: demoStatus?.status || "not_assessed",
     };
@@ -722,20 +769,31 @@ export function getProfessorLearningInsights(state, courseId) {
     conceptInsights.length > 0
       ? Math.round(conceptInsights.reduce((s, c) => s + c.completionRate, 0) / conceptInsights.length)
       : 0;
-  const avgUnderstanding =
-    conceptInsights.length > 0
-      ? Math.round(conceptInsights.reduce((s, c) => s + c.demonstratedRate, 0) / conceptInsights.length)
-      : 0;
+  const sufficientConcepts = conceptInsights.filter((c) => c.hasSufficientEvidence);
+  const hasSufficientCourseEvidence = sufficientConcepts.length > 0;
+  const avgUnderstanding = hasSufficientCourseEvidence
+    ? Math.round(
+        sufficientConcepts.reduce((s, c) => s + c.demonstratedRate, 0) / sufficientConcepts.length
+      )
+    : 0;
+  const completionUnderstandingGap = hasSufficientCourseEvidence
+    ? Math.round(
+        sufficientConcepts.reduce((s, c) => s + (c.gap ?? 0), 0) / sufficientConcepts.length
+      )
+    : null;
 
   return {
     avgCompletion,
     avgUnderstanding,
+    hasSufficientCourseEvidence,
+    sufficientConceptCount: sufficientConcepts.length,
+    minAssessmentThreshold: minAssessed,
     totalStudents: students.length,
     assessedStudents: assessedIds.size,
-    assessmentCoverage: students.length ? Math.round(assessedIds.size / students.length * 100) : 0,
-    simulatedStudents: students.filter(s => !s.isDemoUser).length,
-    hasSimulatedData: students.some(s => !s.isDemoUser),
-    completionUnderstandingGap: avgCompletion - avgUnderstanding,
+    assessmentCoverage: students.length ? Math.round((assessedIds.size / students.length) * 100) : 0,
+    simulatedStudents: students.filter((s) => !s.isDemoUser).length,
+    hasSimulatedData: students.some((s) => !s.isDemoUser),
+    completionUnderstandingGap,
     activeHotspotsCount: confusion.visibleHotspots.length,
     interventionsCount: (state.professorInterventions || []).filter((i) => i.courseId === courseId).length,
     conceptInsights,
