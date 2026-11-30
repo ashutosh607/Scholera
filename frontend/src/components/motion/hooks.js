@@ -59,10 +59,11 @@ export function useListMotion(ref, identity) {
     const next = new Map(); const animations = [];
     nodes.forEach((node, index) => {
       const id = node.dataset.motionItem; const rect = node.getBoundingClientRect();
-      next.set(id, rect);
+      const top = rect.top + window.scrollY;
+      next.set(id, { top });
       if (reduced || index > 19 || rect.bottom < 0 || rect.top > innerHeight) return;
       const old = previous.current.get(id);
-      if (old && Math.abs(old.top - rect.top) > 1) animations.push(animate(node, { y: [old.top - rect.top, 0] }, { duration: timing.content, ease: easing.standard }));
+      if (old && Math.abs(old.top - top) > 1) animations.push(animate(node, { y: [old.top - top, 0] }, { duration: timing.content, ease: easing.standard }));
       else if (!old) animations.push(animate(node, { opacity: [0, 1], y: [4, 0] }, { duration: timing.content, delay: Math.min(index * .03, .12), ease: easing.entrance }));
     });
     previous.current = next;

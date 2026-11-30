@@ -38,7 +38,7 @@ function DrawerBody({
         ref={panelRef}
         tabIndex={-1}
         className={cn(
-          "overlay-panel flex h-dvh w-full flex-col border-l border-[var(--border)] bg-[var(--surface)] outline-none transition-transform duration-200",
+          "overlay-panel flex h-dvh w-full flex-col border-l border-[var(--border)] bg-[var(--surface)] outline-none",
           widthClass,
           className
         )}

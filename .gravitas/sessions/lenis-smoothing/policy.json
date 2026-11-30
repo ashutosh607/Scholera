@@ -1,0 +1,10 @@
+{
+  "planning": "compact",
+  "context_depth": "dependency",
+  "verification_depth": "impact",
+  "delegation": "none",
+  "reason_codes": ["shared-motion", "scroll-lifecycle"],
+  "allowed_write_scope": ["frontend/", ".gravitas/sessions/lenis-smoothing/"],
+  "decision": "Integrate one document Lenis instance, respect body scroll locks and reduced motion, route explicit jumps through it, and measure list motion in document coordinates.",
+  "validators": ["frontend lint", "frontend build", "frontend tests"]
+}

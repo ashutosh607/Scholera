@@ -1,3 +1,4 @@
+import { scrollToElement } from "@/components/motion/scroll";
 import { MotionList } from "@/components/motion/MotionSystem";
 import { useMemo, useState } from "react";
 import { Plus } from "lucide-react";
@@ -166,7 +167,7 @@ export function AnnouncementsPage() {
       typeof window !== "undefined" &&
       window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     setTimeout(() => {
-      document.getElementById(`announcement-${annId}`)?.scrollIntoView({
+      scrollToElement(document.getElementById(`announcement-${annId}`), {
         behavior: prefersReduced ? "auto" : "smooth",
         block: "start",
       });

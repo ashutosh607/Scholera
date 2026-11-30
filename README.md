@@ -23,8 +23,8 @@ npm run lint    # oxlint check
 npm test        # Vitest integration & acceptance suite
 ```
 
-### Optional Backend Scaffold (`D:/Scholera/backend`)
-An Express + Mongoose + Cloudinary + Multer starter exists in `backend/` (`npm run dev`), though the CourseFlow prototype persists all course state and uploaded file blobs locally in the browser (`localStorage` + `IndexedDB`) so reviewers can test all workflows immediately without external server dependencies.
+### Local Prototype Persistence (`localStorage` + `IndexedDB`)
+CourseFlow runs as a standalone frontend prototype with zero backend dependencies — all course state, announcements, clarifications, progress, and uploaded file blobs persist locally in the browser (`localStorage` + `IndexedDB`).
 
 ---
 

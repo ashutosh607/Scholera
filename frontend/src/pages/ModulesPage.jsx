@@ -1,3 +1,4 @@
+import { scrollToElement } from "@/components/motion/scroll";
 import { AnimatedAccordion, MotionList } from "@/components/motion/MotionSystem";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -554,7 +555,7 @@ export function ModulesPage() {
       window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     if (topBefore < 72 && el) {
       setTimeout(() => {
-        el.scrollIntoView({
+        scrollToElement(el, {
           behavior: prefersReduced ? "auto" : "smooth",
           block: "nearest",
         });
@@ -572,7 +573,7 @@ export function ModulesPage() {
       typeof window !== "undefined" &&
       window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     setTimeout(() => {
-      moduleRefs.current[modId]?.scrollIntoView({
+      scrollToElement(moduleRefs.current[modId], {
         behavior: prefersReduced ? "auto" : "smooth",
         block: "start",
       });

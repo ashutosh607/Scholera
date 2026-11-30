@@ -5,10 +5,12 @@ import { ModulesPage } from "@/pages/ModulesPage";
 import { AnnouncementsPage } from "@/pages/AnnouncementsPage";
 import { ClarificationsPage } from "@/pages/ClarificationsPage";
 import { DesignRationalePage } from "@/pages/DesignRationalePage";
+import { SmoothScroll } from "@/components/motion/SmoothScroll";
 
 export function App() {
   return (
     <BrowserRouter>
+      <SmoothScroll />
       <CourseFlowProvider>
         <AppShell>
           <Routes>
