@@ -1,12 +1,14 @@
-import { useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useEffect, useRef } from 'react';
+import { useLocation, useNavigationType } from 'react-router-dom';
 import Lenis from 'lenis';
 import { gsap } from 'gsap';
 
-import { scrollController } from './scroll';
+import { scrollController, scrollToTop } from './scroll';
 
 export function SmoothScroll() {
   const { pathname } = useLocation();
+  const navigationType = useNavigationType();
+  const prevPathRef = useRef(pathname);
 
   useEffect(() => {
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -78,9 +80,15 @@ export function SmoothScroll() {
   }, []);
 
   useEffect(() => {
-    // Cancel old momentum without overriding the browser's restored position.
-    scrollController.current?.scrollTo(window.scrollY, { immediate: true });
-  }, [pathname]);
+    if (prevPathRef.current === pathname) return;
+    prevPathRef.current = pathname;
+    if (navigationType === 'POP') {
+      // Cancel old momentum without overriding the browser's restored position on Back/Forward.
+      scrollController.current?.scrollTo(window.scrollY, { immediate: true });
+      return;
+    }
+    scrollToTop();
+  }, [pathname, navigationType]);
 
   return null;
 }

@@ -2,6 +2,7 @@ import { useMotionReduced } from "@/components/motion/preferences";
 import { AnimatePresence, motion } from "motion/react";
 import { useDialogFocus } from "@/components/common/useDialogFocus";
 import { ContentTransition, AnimatedNumber, NavigationSurface } from "@/components/motion/MotionSystem";
+import { scrollToTop } from "@/components/motion/scroll";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
@@ -96,6 +97,7 @@ export function AppShell({ children }) {
     if (location.pathname !== "/modules") {
       navigate("/modules");
     }
+    scrollToTop();
   };
 
   const handleReset = () => {

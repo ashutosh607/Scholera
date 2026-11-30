@@ -4,7 +4,7 @@ import { gsap } from 'gsap';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SmoothScroll } from '@/components/motion/SmoothScroll';
-import { scrollController, scrollToElement } from '@/components/motion/scroll';
+import { scrollController, scrollToElement, scrollToTop } from '@/components/motion/scroll';
 
 afterEach(() => {
   cleanup();
@@ -70,5 +70,14 @@ describe('Lenis scroll lifecycle', () => {
     expect(jump).toHaveBeenCalledWith({ block: 'start', behavior: 'auto' });
     act(() => { preference.matches = false; preference.dispatchEvent(new Event('change')); });
     expect(scrollController.current).not.toBeNull();
+  });
+
+  it('resets scroll position to top when scrollToTop is called', () => {
+    const winScroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    mount();
+    const lenisScroll = vi.spyOn(scrollController.current, 'scrollTo');
+    scrollToTop();
+    expect(lenisScroll).toHaveBeenCalledWith(0, { immediate: true, force: true });
+    expect(winScroll).toHaveBeenCalledWith({ top: 0, left: 0, behavior: 'auto' });
   });
 });
