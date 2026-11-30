@@ -395,11 +395,80 @@ export const CS201_CONCEPT_QUESTIONS = [
   },
 ];
 
+export const CS201_ASSESSMENTS = [
+  {
+    id: "asmt-cs201-midterm-check",
+    courseId: "cs201",
+    title: "Midterm Concept Readiness Check",
+    description: "Timed assessment testing core foundations in Asymptotic Complexity, Linear Structures, Recursion, and Binary Search Trees.",
+    type: "formal",
+    status: "published",
+    questionIds: ["q-asym-1", "q-lin-1", "q-rec-1", "q-bst-1"],
+    totalMarks: 4,
+    timeLimitMinutes: 20,
+    dueDate: "2026-12-08",
+    allowedAttempts: 2,
+    passingPercentage: 75,
+    shuffleQuestions: false,
+    shuffleOptions: false,
+    resultsVisibility: "immediate",
+    createdAt: "2026-11-25T10:00:00Z",
+    updatedAt: "2026-11-25T10:00:00Z",
+    version: 1,
+  },
+  {
+    id: "asmt-cs201-tree-practice",
+    courseId: "cs201",
+    title: "AVL Trees & Heaps Mastery Quiz",
+    description: "Self-paced diagnostic quiz covering balancing rotations and heapify invariants.",
+    type: "practice_pool",
+    status: "draft",
+    questionIds: ["q-avl-1", "q-avl-2", "q-heap-1", "q-heap-2"],
+    totalMarks: 4,
+    timeLimitMinutes: null,
+    dueDate: "2026-12-15",
+    allowedAttempts: 5,
+    passingPercentage: 70,
+    shuffleQuestions: true,
+    shuffleOptions: true,
+    resultsVisibility: "immediate",
+    createdAt: "2026-11-28T10:00:00Z",
+    updatedAt: "2026-11-28T10:00:00Z",
+    version: 1,
+  },
+];
+
 export function createInitialLearningSeedState() {
+  const normalizedQuestions = CS201_CONCEPT_QUESTIONS.map((q) => {
+    const rawOpts = q.options || [];
+    const options = rawOpts.map((opt, idx) =>
+      typeof opt === "string"
+        ? { id: `opt-${idx + 1}`, label: String.fromCharCode(65 + idx), text: opt }
+        : opt
+    );
+    const correctOptionIds = q.correctOptionIds || (q.correctIndex != null && options[q.correctIndex] ? [options[q.correctIndex].id] : [options[0]?.id]);
+    return {
+      ...q,
+      type: q.type || "single_choice",
+      difficulty: q.difficulty || (q.isPrerequisiteDiagnostic ? "medium" : "easy"),
+      marks: q.marks || 1,
+      options,
+      correctOptionIds,
+      explanation: q.explanation || q.hints?.find((h) => h.stage === 4)?.text || "",
+      status: q.status || "published",
+      source: q.source || "seed",
+      createdAt: q.createdAt || "2026-11-20T10:00:00Z",
+      updatedAt: q.updatedAt || "2026-11-20T10:00:00Z",
+      version: q.version || 1,
+    };
+  });
+
   return {
     concepts: CS201_CONCEPTS,
     materialConceptLinks: MATERIAL_CONCEPT_LINKS,
-    conceptQuestions: CS201_CONCEPT_QUESTIONS,
+    conceptQuestions: normalizedQuestions,
+    assessments: CS201_ASSESSMENTS,
+    assessmentAttempts: [],
     learningAttempts: [
       // Asymptotics: 2/2 demonstrated understanding, verified 7 days ago -> due for retention recall
       {

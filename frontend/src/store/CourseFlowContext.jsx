@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createInitialSeedState } from "@/data/seed";
-import { createInitialLearningSeedState } from "@/data/learningSeed";
+import { createInitialLearningSeedState, CS201_CONCEPTS } from "@/data/learningSeed";
 import { clearAllFileBlobs, deleteFileBlob } from "@/services/fileStorage";
 import { isDateFactKind } from "@/utils/format";
 import {
@@ -114,6 +114,34 @@ function migrateV4ToV5(v4State) {
   };
 }
 
+function normalizeQuestions(questions = [], defaultPool = []) {
+  const base = Array.isArray(questions) && questions.length > 0 ? questions : defaultPool;
+  return base.map((q) => {
+    const rawOpts = q.options || [];
+    const options = rawOpts.map((opt, idx) =>
+      typeof opt === "string"
+        ? { id: `opt-${idx + 1}`, label: String.fromCharCode(65 + idx), text: opt }
+        : opt
+    );
+    const correctOptionIds = q.correctOptionIds || (q.correctIndex != null && options[q.correctIndex] ? [options[q.correctIndex].id] : [options[0]?.id]);
+    return {
+      ...q,
+      type: q.type || "single_choice",
+      difficulty: q.difficulty || (q.isPrerequisiteDiagnostic ? "medium" : "easy"),
+      marks: q.marks || 1,
+      options,
+      correctOptionIds,
+      correctIndex: options.findIndex((o) => correctOptionIds.includes(o.id)),
+      explanation: q.explanation || q.hints?.find((h) => h.stage === 4)?.text || "",
+      status: q.status || "published",
+      source: q.source || "seed",
+      createdAt: q.createdAt || "2026-11-20T10:00:00Z",
+      updatedAt: q.updatedAt || "2026-11-20T10:00:00Z",
+      version: q.version || 1,
+    };
+  });
+}
+
 function migrateV5ToV6(v5State) {
   const learningDefaults = createInitialLearningSeedState();
   return {
@@ -121,9 +149,9 @@ function migrateV5ToV6(v5State) {
     version: 6,
     concepts: Array.isArray(v5State.concepts) ? v5State.concepts : learningDefaults.concepts,
     materialConceptLinks: v5State.materialConceptLinks || learningDefaults.materialConceptLinks,
-    conceptQuestions: Array.isArray(v5State.conceptQuestions)
-      ? v5State.conceptQuestions
-      : learningDefaults.conceptQuestions,
+    conceptQuestions: normalizeQuestions(v5State.conceptQuestions, learningDefaults.conceptQuestions),
+    assessments: Array.isArray(v5State.assessments) ? v5State.assessments : learningDefaults.assessments,
+    assessmentAttempts: Array.isArray(v5State.assessmentAttempts) ? v5State.assessmentAttempts : [],
     learningAttempts: Array.isArray(v5State.learningAttempts)
       ? v5State.learningAttempts
       : learningDefaults.learningAttempts,
@@ -2184,9 +2212,21 @@ export function CourseFlowProvider({ children }) {
     }) => {
       const question = (stateRef.current.conceptQuestions || []).find((q) => q.id === questionId);
       if (!question) throw new Error("Question not found.");
-      if ((courseId && courseId !== question.courseId) || (conceptId && conceptId !== question.conceptId) || (resourceId && resourceId !== question.resourceId)) throw new Error("Question does not belong to the selected learning resource.");
-      if (selectedIndex === null || selectedIndex === undefined || !Number.isInteger(Number(selectedIndex)) || Number(selectedIndex) < 0 || Number(selectedIndex) >= question.options.length) throw new Error("Select a valid answer.");
-      const isCorrect = Number(selectedIndex) === Number(question.correctIndex);
+      if ((courseId && courseId !== question.courseId) || (conceptId && conceptId !== question.conceptId) || (resourceId && question.resourceId && resourceId !== question.resourceId)) throw new Error("Question does not belong to the selected learning resource.");
+
+      let isCorrect = false;
+      let effectiveIndex = selectedIndex;
+      if (typeof selectedIndex === "number" && Number.isInteger(selectedIndex)) {
+        if (selectedIndex < 0 || selectedIndex >= question.options.length) throw new Error("Select a valid answer.");
+        isCorrect = Number(selectedIndex) === Number(question.correctIndex);
+      } else if (typeof selectedIndex === "string") {
+        const correctIds = question.correctOptionIds || (question.options[question.correctIndex] ? [question.options[question.correctIndex].id] : []);
+        isCorrect = correctIds.includes(selectedIndex);
+        effectiveIndex = question.options.findIndex((o) => (typeof o === "object" ? o.id === selectedIndex : false));
+        if (effectiveIndex === -1) effectiveIndex = 0;
+      } else {
+        throw new Error("Select a valid answer.");
+      }
       const now = new Date().toISOString();
       const attemptId = `att-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
       const res = question.resourceId
@@ -2204,7 +2244,7 @@ export function CourseFlowProvider({ children }) {
           conceptId: question.conceptId,
           resourceId: question.resourceId || null,
           questionId,
-          selectedIndex: Number(selectedIndex),
+          selectedIndex: Number(effectiveIndex),
           isCorrect,
           confidence: !answerRevealed && !immediateRetry && confidence != null && Number.isFinite(Number(confidence)) && Number(confidence) >= 0 && Number(confidence) <= 100 ? Number(confidence) : null,
           hintsUsed: Math.max(0, Number(hintsUsed) || 0),
@@ -2457,19 +2497,249 @@ export function CourseFlowProvider({ children }) {
   }, [setState]);
 
   const updateConceptPrerequisites = useCallback((conceptId, prerequisiteIds) => {
+    const cleanPrereqs = Array.from(new Set(prerequisiteIds || [])).filter((id) => id !== conceptId);
+    const prevConcept = (stateRef.current.concepts || []).find((c) => c.id === conceptId);
+    const prevPrereqs = prevConcept?.prerequisiteIds || [];
+    const isStrictSubset = cleanPrereqs.every((id) => prevPrereqs.includes(id)) && cleanPrereqs.length < prevPrereqs.length;
+
     const nextConcepts = (stateRef.current.concepts || []).map((c) =>
-      c.id === conceptId ? { ...c, prerequisiteIds } : c
+      c.id === conceptId ? { ...c, prerequisiteIds: cleanPrereqs } : c
     );
-    const check = validateConceptDag(nextConcepts);
-    if (!check.valid) {
-      throw new Error(check.reason || "Circular prerequisite dependency detected. Prerequisite graphs must remain acyclic.");
+
+    if (!isStrictSubset) {
+      const check = validateConceptDag(nextConcepts, prevConcept?.courseId);
+      if (!check.valid) {
+        throw new Error(check.reason || "Circular prerequisite dependency detected. Prerequisite graphs must remain acyclic.");
+      }
     }
     setState((prev) => ({
       ...prev,
       concepts: (prev.concepts || []).map((c) =>
-        c.id === conceptId ? { ...c, prerequisiteIds } : c
+        c.id === conceptId ? { ...c, prerequisiteIds: cleanPrereqs } : c
       ),
     }));
+  }, [setState]);
+
+  const resetCourseLearningPath = useCallback((courseId) => {
+    const selectedCourse = courseId || stateRef.current.activeCourseId;
+    if (selectedCourse === "cs201") {
+      setState((prev) => ({
+        ...prev,
+        concepts: (prev.concepts || []).map((c) => {
+          if (c.courseId !== "cs201") return c;
+          const original = CS201_CONCEPTS.find((sc) => sc.id === c.id);
+          return original ? { ...c, prerequisiteIds: original.prerequisiteIds } : c;
+        }),
+      }));
+    }
+  }, [setState]);
+
+  // --- Question Bank Actions ---
+
+  const createQuestion = useCallback((questionData) => {
+    const id = questionData.id || `q-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    const now = new Date().toISOString();
+    const newQuestion = {
+      ...questionData,
+      id,
+      courseId: questionData.courseId || stateRef.current.activeCourseId,
+      status: questionData.status || "draft",
+      type: questionData.type || "single_choice",
+      difficulty: questionData.difficulty || "medium",
+      marks: Number(questionData.marks) || 1,
+      createdAt: now,
+      updatedAt: now,
+      version: 1,
+    };
+    setState((prev) => ({
+      ...prev,
+      conceptQuestions: [newQuestion, ...(prev.conceptQuestions || [])],
+    }));
+    return newQuestion;
+  }, [setState]);
+
+  const updateQuestion = useCallback((questionId, updates) => {
+    const now = new Date().toISOString();
+    setState((prev) => ({
+      ...prev,
+      conceptQuestions: (prev.conceptQuestions || []).map((q) =>
+        q.id === questionId
+          ? { ...q, ...updates, updatedAt: now, version: (q.version || 1) + 1 }
+          : q
+      ),
+    }));
+  }, [setState]);
+
+  const duplicateQuestion = useCallback((questionId) => {
+    const source = (stateRef.current.conceptQuestions || []).find((q) => q.id === questionId);
+    if (!source) return;
+    const now = new Date().toISOString();
+    const copy = {
+      ...source,
+      id: `q-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      prompt: `${source.prompt} (Copy)`,
+      status: "draft",
+      createdAt: now,
+      updatedAt: now,
+      version: 1,
+    };
+    setState((prev) => ({
+      ...prev,
+      conceptQuestions: [copy, ...(prev.conceptQuestions || [])],
+    }));
+    return copy;
+  }, [setState]);
+
+  const publishQuestion = useCallback((questionId) => {
+    updateQuestion(questionId, { status: "published" });
+  }, [updateQuestion]);
+
+  const unpublishQuestion = useCallback((questionId) => {
+    updateQuestion(questionId, { status: "draft" });
+  }, [updateQuestion]);
+
+  const archiveQuestion = useCallback((questionId) => {
+    updateQuestion(questionId, { status: "archived" });
+  }, [updateQuestion]);
+
+  const deleteQuestion = useCallback((questionId) => {
+    setState((prev) => ({
+      ...prev,
+      conceptQuestions: (prev.conceptQuestions || []).filter((q) => q.id !== questionId),
+    }));
+  }, [setState]);
+
+  const bulkPublishQuestions = useCallback((questionIds) => {
+    const now = new Date().toISOString();
+    const idSet = new Set(questionIds);
+    setState((prev) => ({
+      ...prev,
+      conceptQuestions: (prev.conceptQuestions || []).map((q) =>
+        idSet.has(q.id) ? { ...q, status: "published", updatedAt: now } : q
+      ),
+    }));
+  }, [setState]);
+
+  const bulkArchiveQuestions = useCallback((questionIds) => {
+    const now = new Date().toISOString();
+    const idSet = new Set(questionIds);
+    setState((prev) => ({
+      ...prev,
+      conceptQuestions: (prev.conceptQuestions || []).map((q) =>
+        idSet.has(q.id) ? { ...q, status: "archived", updatedAt: now } : q
+      ),
+    }));
+  }, [setState]);
+
+  const bulkAssignTopic = useCallback((questionIds, conceptId) => {
+    const now = new Date().toISOString();
+    const idSet = new Set(questionIds);
+    setState((prev) => ({
+      ...prev,
+      conceptQuestions: (prev.conceptQuestions || []).map((q) =>
+        idSet.has(q.id) ? { ...q, conceptId, updatedAt: now } : q
+      ),
+    }));
+  }, [setState]);
+
+  const createQuestionBatch = useCallback((questionsArray) => {
+    if (!Array.isArray(questionsArray) || questionsArray.length === 0) return;
+    setState((prev) => ({
+      ...prev,
+      conceptQuestions: [...questionsArray, ...(prev.conceptQuestions || [])],
+    }));
+  }, [setState]);
+
+  // --- Formal Assessment Actions ---
+
+  const createAssessment = useCallback((assessmentData) => {
+    const id = assessmentData.id || `asmt-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    const now = new Date().toISOString();
+    const newAssessment = {
+      ...assessmentData,
+      id,
+      courseId: assessmentData.courseId || stateRef.current.activeCourseId,
+      status: assessmentData.status || "draft",
+      type: assessmentData.type || "formal",
+      createdAt: now,
+      updatedAt: now,
+      version: 1,
+    };
+    setState((prev) => ({
+      ...prev,
+      assessments: [newAssessment, ...(prev.assessments || [])],
+    }));
+    return newAssessment;
+  }, [setState]);
+
+  const updateAssessment = useCallback((assessmentId, updates) => {
+    const now = new Date().toISOString();
+    setState((prev) => ({
+      ...prev,
+      assessments: (prev.assessments || []).map((a) =>
+        a.id === assessmentId ? { ...a, ...updates, updatedAt: now, version: (a.version || 1) + 1 } : a
+      ),
+    }));
+  }, [setState]);
+
+  const publishAssessment = useCallback((assessmentId) => {
+    updateAssessment(assessmentId, { status: "published" });
+  }, [updateAssessment]);
+
+  const archiveAssessment = useCallback((assessmentId) => {
+    updateAssessment(assessmentId, { status: "archived" });
+  }, [updateAssessment]);
+
+  const deleteAssessment = useCallback((assessmentId) => {
+    setState((prev) => ({
+      ...prev,
+      assessments: (prev.assessments || []).filter((a) => a.id !== assessmentId),
+    }));
+  }, [setState]);
+
+  const submitAssessmentAttempt = useCallback(({ assessmentId, answers, timeSpentSeconds = 0 }) => {
+    const assessment = (stateRef.current.assessments || []).find((a) => a.id === assessmentId);
+    if (!assessment) throw new Error("Assessment not found.");
+    const questions = (stateRef.current.conceptQuestions || []).filter((q) => (assessment.questionIds || []).includes(q.id));
+    let score = 0;
+    let totalMarks = 0;
+    const evaluatedAnswers = {};
+
+    questions.forEach((q) => {
+      const marks = q.marks || 1;
+      totalMarks += marks;
+      const studentSelected = answers[q.id];
+      const correctOptionIds = q.correctOptionIds || (q.options[q.correctIndex] ? [q.options[q.correctIndex].id] : []);
+      const isCorrect = Array.isArray(studentSelected)
+        ? studentSelected.length === correctOptionIds.length && studentSelected.every((id) => correctOptionIds.includes(id))
+        : correctOptionIds.includes(studentSelected);
+      if (isCorrect) score += marks;
+      evaluatedAnswers[q.id] = { selected: studentSelected, isCorrect, marksEarned: isCorrect ? marks : 0 };
+    });
+
+    const percentage = totalMarks > 0 ? Math.round((score / totalMarks) * 100) : 0;
+    const passed = percentage >= (assessment.passingPercentage || 70);
+    const now = new Date().toISOString();
+    const attempt = {
+      id: `asmt-att-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      assessmentId,
+      courseId: assessment.courseId,
+      studentId: "demo-student",
+      score,
+      totalMarks,
+      percentage,
+      passed,
+      timeSpentSeconds,
+      answers: evaluatedAnswers,
+      submittedAt: now,
+    };
+
+    setState((prev) => ({
+      ...prev,
+      assessmentAttempts: [attempt, ...(prev.assessmentAttempts || [])],
+    }));
+
+    return attempt;
   }, [setState]);
 
   const updateQuestionHints = useCallback((questionId, hints) => {
@@ -2590,8 +2860,26 @@ export function CourseFlowProvider({ children }) {
     applyStudySchedule,
     dismissStudyProposal,
     updateConceptPrerequisites,
+    resetCourseLearningPath,
     updateQuestionHints,
     recordProfessorIntervention,
+    createQuestion,
+    updateQuestion,
+    duplicateQuestion,
+    publishQuestion,
+    unpublishQuestion,
+    archiveQuestion,
+    deleteQuestion,
+    bulkPublishQuestions,
+    bulkArchiveQuestions,
+    bulkAssignTopic,
+    createQuestionBatch,
+    createAssessment,
+    updateAssessment,
+    publishAssessment,
+    archiveAssessment,
+    deleteAssessment,
+    submitAssessmentAttempt,
   };
 
   return (

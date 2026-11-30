@@ -31,6 +31,7 @@ import {
   Eye,
   EyeOff,
   FolderPlus,
+  GitBranch,
   GripVertical,
   Megaphone,
   Plus,
@@ -43,6 +44,7 @@ import {
 import { SortableModuleItem, SortableResourceItem } from "@/components/modules/DndCourseWrappers";
 import { ActionDisclosure } from "@/components/common/ActionDisclosure";
 import { MaterialSection } from "@/components/modules/MaterialSection";
+import { LearningPathView } from "@/components/learning/LearningPathView";
 import { HorizontalProgressBar } from "@/components/common/HorizontalProgressBar";
 import { SearchField } from "@/components/common/SearchField";
 import { Tabs } from "@/components/common/Tabs";
@@ -127,6 +129,7 @@ export function ModulesPage() {
   const [groupSearchByType, setGroupSearchByType] = useState(true);
   const [moduleViewModes, setModuleViewModes] = useState({});
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [learningPathOpen, setLearningPathOpen] = useState(false);
   const filterPopoverRef = useRef(null);
 
   const [expandedModuleIds, setExpandedModuleIds] = useState(
@@ -1104,6 +1107,17 @@ export function ModulesPage() {
                           ? "Collapse all"
                           : "Expand all"}
                       </button>
+                      {!isStudent && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setLearningPathOpen(true)}
+                          className="text-[12.5px] font-semibold gap-1.5 h-8 text-[var(--accent)]"
+                        >
+                          <GitBranch className="h-3.5 w-3.5" />
+                          <span>Learning Path</span>
+                        </Button>
+                      )}
                     </>
                   )}
 
@@ -2421,6 +2435,15 @@ export function ModulesPage() {
           >
             <X className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
+        </div>
+      )}
+
+      {/* Learning Path Management Modal */}
+      {learningPathOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 overflow-y-auto">
+          <div className="w-full max-w-4xl my-8">
+            <LearningPathView onClose={() => setLearningPathOpen(false)} />
+          </div>
         </div>
       )}
     </div>

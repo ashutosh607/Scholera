@@ -2,24 +2,22 @@ import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Activity,
-  AlertCircle,
   BarChart3,
-  CheckCircle2,
-  ChevronDown,
   EyeOff,
   GitBranch,
+  Info,
   Lightbulb,
   MessageSquareWarning,
   Plus,
 } from "lucide-react";
-import { AnimatedAccordion, AnimatedNumber, MotionList } from "@/components/motion/MotionSystem";
+import { LearningPathView } from "@/components/learning/LearningPathView";
+import { AnimatedNumber, MotionList } from "@/components/motion/MotionSystem";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/common/EmptyState";
 import { HorizontalProgressBar } from "@/components/common/HorizontalProgressBar";
 import { useCourseFlow } from "@/store/useCourseFlow";
 import { getProfessorLearningInsights } from "@/utils/learningEngine";
 import { formatDateTime } from "@/utils/format";
-import { cn } from "@/lib/utils";
 
 export function LearningInsightsPage() {
   const { state } = useCourseFlow();
@@ -31,8 +29,6 @@ function InsightsWorkspace() {
     state,
     activeCourse,
     recordProfessorIntervention,
-    updateConceptPrerequisites,
-    updateQuestionHints,
   } = useCourseFlow();
   const navigate = useNavigate();
 
@@ -46,22 +42,12 @@ function InsightsWorkspace() {
     () => (state.concepts || []).filter((c) => c.courseId === courseId),
     [state.concepts, courseId]
   );
-  const courseQuestions = useMemo(
-    () => (state.conceptQuestions || []).filter((q) => q.courseId === courseId),
-    [state.conceptQuestions, courseId]
-  );
 
   const [interventionNote, setInterventionNote] = useState("");
   const [interventionTargetId, setInterventionTargetId] = useState("");
   const [interventionType, setInterventionType] = useState("in_class_recap");
   const [interventionError, setInterventionError] = useState("");
-  const [dagError, setDagError] = useState("");
-  const [dagSuccess, setDagSuccess] = useState("");
-  const [dagOpen, setDagOpen] = useState(false);
-  const [hintsOpen, setHintsOpen] = useState(false);
-  const [hintsSavedMsg, setHintsSavedMsg] = useState("");
-  const [editingQuestionId, setEditingQuestionId] = useState(courseQuestions[0]?.id || "");
-  const [hintDrafts, setHintDrafts] = useState({});
+  const [learningPathModalOpen, setLearningPathModalOpen] = useState(false);
 
   const handleAddIntervention = (e) => {
     e.preventDefault();
@@ -71,34 +57,18 @@ function InsightsWorkspace() {
     setInterventionError("");
     try {
       recordProfessorIntervention({
-      courseId,
-      targetType: "concept",
-      targetId: targetConcept?.id || "course",
-      targetLabel: targetConcept?.title || activeCourse?.title || "Course",
-      actionType: interventionType,
-      note: interventionNote.trim(),
-    });
-    setInterventionNote("");
-    } catch (err) { setInterventionError(err.message || "Unable to save this teaching action."); }
-  };
-
-  const handleTogglePrereq = (concept, prereqId) => {
-    setDagError("");
-    setDagSuccess("");
-    const current = concept.prerequisiteIds || [];
-    const next = current.includes(prereqId)
-      ? current.filter((id) => id !== prereqId)
-      : [...current, prereqId];
-    try {
-      updateConceptPrerequisites(concept.id, next);
-      setDagSuccess(`Updated prerequisites for ${concept.shortLabel}.`);
+        courseId,
+        targetType: "concept",
+        targetId: targetConcept?.id || "course",
+        targetLabel: targetConcept?.title || activeCourse?.title || "Course",
+        actionType: interventionType,
+        note: interventionNote.trim(),
+      });
+      setInterventionNote("");
     } catch (err) {
-      setDagError(err.message || "Unable to update prerequisites.");
+      setInterventionError(err.message || "Unable to save this teaching action.");
     }
   };
-
-  const selectedQuestion =
-    courseQuestions.find((q) => q.id === editingQuestionId) || courseQuestions[0] || null;
 
   if (state.role === "student") {
     return (
@@ -125,12 +95,32 @@ function InsightsWorkspace() {
             Learning Insights
           </h1>
           <p className="mt-1 text-[14px] text-[var(--body)]">
-            Compare material completion against demonstrated understanding and act on anonymized confusion hotspots.
+            Compare material completion against verified understanding, inspect learning gaps, and act on anonymized confusion hotspots.
           </p>
         </div>
-        <Button variant="outline" size="sm" onClick={() => navigate("/clarifications")}>
-          Open Clarifications
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setLearningPathModalOpen(true)}
+            className="text-xs gap-1.5"
+          >
+            <GitBranch className="h-3.5 w-3.5 text-[var(--accent)]" />
+            <span>Learning Path</span>
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => navigate("/assessments")}
+            className="text-xs gap-1.5"
+          >
+            <Lightbulb className="h-3.5 w-3.5 text-amber-500" />
+            <span>Question Bank</span>
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => navigate("/clarifications")}>
+            Clarifications
+          </Button>
+        </div>
       </header>
 
       {insights.conceptInsights.length === 0 ? (
@@ -141,9 +131,14 @@ function InsightsWorkspace() {
         />
       ) : (
         <>
-          <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] px-4 py-3 text-[13px] text-[var(--body)]">
-            <strong>Assessment coverage: <AnimatedNumber value={insights.assessmentCoverage || 0} suffix="%" /></strong> · {insights.assessedStudents || 0} of {insights.totalStudents || 0} students have recorded checks.
-            {insights.hasSimulatedData && <p className="mt-1 text-[12px] text-[var(--muted)]">Demo cohort: completion records include {insights.simulatedStudents} simulated students. Understanding uses recorded assessment evidence only.</p>}
+          <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] px-4 py-3 text-[13px] text-[var(--body)] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <strong>Students Assessed: <AnimatedNumber value={insights.assessmentCoverage || 0} suffix="%" /></strong> · {insights.assessedStudents || 0} of {insights.totalStudents || 0} unique students have recorded checks.
+              {insights.hasSimulatedData && <p className="mt-0.5 text-[12px] text-[var(--muted)]">Demo cohort: completion records include {insights.simulatedStudents} simulated students. Verified understanding uses recorded assessment evidence only.</p>}
+            </div>
+            <span className="text-xs text-[var(--muted)] shrink-0 font-medium">
+              Threshold: ≥{insights.minAssessmentThreshold} students/topic
+            </span>
           </div>
           {/* 4 Summary Cards */}
           <section
@@ -152,9 +147,14 @@ function InsightsWorkspace() {
             className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
           >
             <div className="rounded-[var(--radius-feature)] border border-[var(--border)] bg-[var(--surface)] p-4 space-y-1">
-              <span className="text-[12px] font-medium text-[var(--muted)]">
-                Avg material completion
-              </span>
+              <div className="flex items-center justify-between">
+                <span className="text-[12px] font-medium text-[var(--muted)]">
+                  Avg Material Completion
+                </span>
+                <span title="Average percentage of learning resources opened and completed" className="text-[var(--muted)] cursor-help">
+                  <Info className="h-3.5 w-3.5" />
+                </span>
+              </div>
               <div className="text-[24px] font-bold tabular-nums text-[var(--ink)]">
                 <AnimatedNumber value={insights.avgCompletion} suffix="%" />
               </div>
@@ -162,9 +162,14 @@ function InsightsWorkspace() {
             </div>
 
             <div className="rounded-[var(--radius-feature)] border border-[var(--border)] bg-[var(--surface)] p-4 space-y-1">
-              <span className="text-[12px] font-medium text-[var(--muted)]">
-                Demonstrated understanding
-              </span>
+              <div className="flex items-center justify-between">
+                <span className="text-[12px] font-medium text-[var(--muted)]">
+                  Verified Understanding
+                </span>
+                <span title="Percentage of students who answered practice questions independently without hint assistance" className="text-[var(--muted)] cursor-help">
+                  <Info className="h-3.5 w-3.5" />
+                </span>
+              </div>
               {insights.hasSufficientCourseEvidence ? (
                 <>
                   <div className="text-[24px] font-bold tabular-nums text-[var(--success)]">
@@ -176,8 +181,8 @@ function InsightsWorkspace() {
                 </>
               ) : (
                 <>
-                  <div className="text-[18px] font-bold text-[var(--ink)] pt-1">
-                    Insufficient evidence
+                  <div className="text-[16px] font-bold text-[var(--ink)] pt-1">
+                    Not Enough Assessment Data
                   </div>
                   <p className="text-[12px] text-[var(--muted)]">
                     {insights.assessedStudents} of {insights.totalStudents} assessed · min {insights.minAssessmentThreshold}/concept
@@ -187,20 +192,25 @@ function InsightsWorkspace() {
             </div>
 
             <div className="rounded-[var(--radius-feature)] border border-[var(--border)] bg-[var(--surface)] p-4 space-y-1">
-              <span className="text-[12px] font-medium text-[var(--muted)]">
-                Completion–understanding gap
-              </span>
+              <div className="flex items-center justify-between">
+                <span className="text-[12px] font-medium text-[var(--muted)]">
+                  Learning Gap
+                </span>
+                <span title="The difference between material completion and verified mastery — highlights passive reading without retention" className="text-[var(--muted)] cursor-help">
+                  <Info className="h-3.5 w-3.5" />
+                </span>
+              </div>
               {insights.hasSufficientCourseEvidence && insights.completionUnderstandingGap !== null ? (
                 <>
                   <div className="text-[24px] font-bold tabular-nums text-[var(--correction)]">
                     <AnimatedNumber value={insights.completionUnderstandingGap} suffix=" pts" />
                   </div>
-                  <p className="text-[12px] text-[var(--muted)]">Assessed cohort completion vs. mastery</p>
+                  <p className="text-[12px] text-[var(--muted)]">Assessed cohort completion vs. verified mastery</p>
                 </>
               ) : (
                 <>
-                  <div className="text-[18px] font-bold text-[var(--ink)] pt-1">
-                    Insufficient evidence
+                  <div className="text-[16px] font-bold text-[var(--ink)] pt-1">
+                    Not Enough Assessment Data
                   </div>
                   <p className="text-[12px] text-[var(--muted)]">Requires ≥{insights.minAssessmentThreshold} assessed students</p>
                 </>
@@ -208,14 +218,19 @@ function InsightsWorkspace() {
             </div>
 
             <div className="rounded-[var(--radius-feature)] border border-[var(--border)] bg-[var(--surface)] p-4 space-y-1">
-              <span className="text-[12px] font-medium text-[var(--muted)]">
-                Active confusion hotspots
-              </span>
+              <div className="flex items-center justify-between">
+                <span className="text-[12px] font-medium text-[var(--muted)]">
+                  Active Confusion Hotspots
+                </span>
+                <span title="Number of course materials reported as confusing by at least 5 students (anonymous privacy threshold)" className="text-[var(--muted)] cursor-help">
+                  <Info className="h-3.5 w-3.5" />
+                </span>
+              </div>
               <div className="text-[24px] font-bold tabular-nums text-[var(--accent)]">
                 <AnimatedNumber value={insights.activeHotspotsCount} />
               </div>
               <p className="text-[12px] text-[var(--muted)]">
-                {insights.interventionsCount} teaching intervention{insights.interventionsCount === 1 ? "" : "s"} logged
+                {insights.interventionsCount} teaching improvement{insights.interventionsCount === 1 ? "" : "s"} logged
               </p>
             </div>
           </section>
@@ -225,7 +240,7 @@ function InsightsWorkspace() {
             <section className="rounded-[var(--radius-feature)] border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4 lg:col-span-7 min-w-0">
               <h2 className="text-[16px] font-bold text-[var(--ink)] flex items-center gap-2">
                 <Activity className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
-                <span>Completion vs. Demonstrated Understanding</span>
+                <span>Completion vs. Verified Understanding</span>
               </h2>
               <div className="space-y-3.5">
                 {insights.conceptInsights.map((row) => (
@@ -359,14 +374,14 @@ function InsightsWorkspace() {
             </section>
           </div>
 
-          {/* Teaching Actions & Intervention Tracking */}
+          {/* Teaching Improvements Tracking */}
           <section className="rounded-[var(--radius-feature)] border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-[16px] font-bold text-[var(--ink)]">
-                Teaching Actions & Intervention Log
+                Teaching Improvements
               </h2>
               <span className="text-[12px] text-[var(--muted)]">
-                <AnimatedNumber value={insights.interventions.length} /> logged action{insights.interventions.length === 1 ? "" : "s"}
+                <AnimatedNumber value={insights.interventions.length} /> recorded improvement{insights.interventions.length === 1 ? "" : "s"}
               </span>
             </div>
             <form onSubmit={handleAddIntervention} className="grid grid-cols-1 gap-3 md:grid-cols-12">
@@ -432,195 +447,14 @@ function InsightsWorkspace() {
             )}
           </section>
 
-          {/* Expandable Concept Prerequisite & Hint Management */}
-          <div className="space-y-4">
-            <section className="rounded-[var(--radius-feature)] border border-[var(--border)] bg-[var(--surface)] p-5">
-              <button
-                type="button"
-                aria-expanded={dagOpen}
-                onClick={() => setDagOpen((v) => !v)}
-                className="flex w-full items-center justify-between gap-3 text-left cursor-pointer"
-              >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <GitBranch className="h-4 w-4 shrink-0 text-[var(--accent)]" aria-hidden="true" />
-                  <div className="min-w-0">
-                    <h2 className="text-[15.5px] font-bold text-[var(--ink)]">
-                      Manage Concept Prerequisites (DAG)
-                    </h2>
-                    <p className="text-[12.5px] text-[var(--muted)]">
-                      Configure prerequisite links across {courseConcepts.length} course concepts (cycle-protected).
-                    </p>
-                  </div>
-                </div>
-                <ChevronDown
-                  className={cn(
-                    "h-4 w-4 shrink-0 text-[var(--muted)] transition-transform duration-200",
-                    dagOpen && "rotate-180"
-                  )}
-                  aria-hidden="true"
-                />
-              </button>
-
-              <AnimatedAccordion open={dagOpen}>
-                <div className="space-y-3 pt-4 border-t border-[var(--border)] mt-4">
-                  {dagError && (
-                    <div
-                      role="alert"
-                      className="flex items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--error)]/40 bg-[var(--error-bg)] p-3 text-[13px] text-[var(--error)]"
-                    >
-                      <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-                      <span>{dagError}</span>
-                    </div>
-                  )}
-                  {dagSuccess && (
-                    <div
-                      role="status"
-                      className="flex items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--success)]/40 bg-[var(--success-bg)] p-3 text-[13px] text-[var(--success)]"
-                    >
-                      <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-                      <span>{dagSuccess}</span>
-                    </div>
-                  )}
-                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                    {courseConcepts.map((concept) => (
-                      <div
-                        key={concept.id}
-                        className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-muted)]/30 p-3 space-y-2"
-                      >
-                        <div className="text-[13.5px] font-semibold text-[var(--ink)]">
-                          {concept.title}
-                        </div>
-                        <div className="flex flex-wrap gap-1.5">
-                          {courseConcepts
-                            .filter((other) => other.id !== concept.id)
-                            .map((other) => {
-                              const active = (concept.prerequisiteIds || []).includes(other.id);
-                              return (
-                                <button
-                                  key={other.id}
-                                  type="button"
-                                  onClick={() => handleTogglePrereq(concept, other.id)}
-                                  aria-pressed={active}
-                                  className={`rounded-full border px-2.5 py-0.5 text-[11.5px] font-medium transition-colors cursor-pointer ${
-                                    active
-                                      ? "border-[var(--accent)] bg-[var(--soft-blue)] text-[var(--accent)]"
-                                      : "border-[var(--border)] bg-[var(--surface)] text-[var(--muted)]"
-                                  }`}
-                                >
-                                  {other.shortLabel}
-                                </button>
-                              );
-                            })}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </AnimatedAccordion>
-            </section>
-
-            {selectedQuestion && (
-              <section className="rounded-[var(--radius-feature)] border border-[var(--border)] bg-[var(--surface)] p-5">
-                <button
-                  type="button"
-                  aria-expanded={hintsOpen}
-                  onClick={() => setHintsOpen((v) => !v)}
-                  className="flex w-full items-center justify-between gap-3 text-left cursor-pointer"
-                >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <Lightbulb className="h-4 w-4 shrink-0 text-[var(--correction)]" aria-hidden="true" />
-                    <div className="min-w-0">
-                      <h2 className="text-[15.5px] font-bold text-[var(--ink)]">
-                        Manage 4-Stage Guided Practice Hints
-                      </h2>
-                      <p className="text-[12.5px] text-[var(--muted)]">
-                        Edit Nudge, Concept hint, Worked step, and Full explanation for {courseQuestions.length} practice questions.
-                      </p>
-                    </div>
-                  </div>
-                  <ChevronDown
-                    className={cn(
-                      "h-4 w-4 shrink-0 text-[var(--muted)] transition-transform duration-200",
-                      hintsOpen && "rotate-180"
-                    )}
-                    aria-hidden="true"
-                  />
-                </button>
-
-                <AnimatedAccordion open={hintsOpen}>
-                  <div className="space-y-3 pt-4 border-t border-[var(--border)] mt-4">
-                    <div className="space-y-1">
-                      <label htmlFor="insights-hint-question" className="text-[12px] font-medium text-[var(--muted)]">
-                        Question
-                      </label>
-                      <select
-                        id="insights-hint-question"
-                        aria-label="Select question to edit hints"
-                        value={selectedQuestion.id}
-                        onChange={(e) => {
-                          setEditingQuestionId(e.target.value);
-                          setHintsSavedMsg("");
-                        }}
-                        className="w-full min-w-0 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-[13px] text-[var(--ink)]"
-                      >
-                        {courseQuestions.map((q) => (
-                          <option key={q.id} value={q.id}>
-                            {q.prompt}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                    <div className="space-y-2.5">
-                      {(selectedQuestion.hints || []).map((h) => {
-                        const key = `${selectedQuestion.id}-${h.stage}`;
-                        const val = hintDrafts[key] !== undefined ? hintDrafts[key] : h.text;
-                        return (
-                          <div key={h.stage} className="space-y-1">
-                            <label className="text-[12px] font-medium text-[var(--muted)]">
-                              Stage {h.stage}: {h.label}
-                            </label>
-                            <input
-                              type="text"
-                              value={val}
-                              onChange={(e) => {
-                                setHintDrafts((prev) => ({ ...prev, [key]: e.target.value }));
-                                setHintsSavedMsg("");
-                              }}
-                              className="w-full min-w-0 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-[13px] text-[var(--ink)]"
-                            />
-                          </div>
-                        );
-                      })}
-                      <div className="flex flex-wrap items-center gap-3 pt-1">
-                        <Button
-                          variant="accent"
-                          size="sm"
-                          onClick={() => {
-                            const updatedHints = (selectedQuestion.hints || []).map((h) => {
-                              const key = `${selectedQuestion.id}-${h.stage}`;
-                              return {
-                                ...h,
-                                text: hintDrafts[key] !== undefined ? hintDrafts[key] : h.text,
-                              };
-                            });
-                            updateQuestionHints(selectedQuestion.id, updatedHints);
-                            setHintsSavedMsg("Saved 4-stage hints for this question.");
-                          }}
-                        >
-                          Save hints
-                        </Button>
-                        {hintsSavedMsg && (
-                          <span role="status" className="text-[12.5px] font-medium text-[var(--success)]">
-                            {hintsSavedMsg}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                </AnimatedAccordion>
-              </section>
-            )}
-          </div>
+          {/* Learning Path Modal */}
+          {learningPathModalOpen && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 overflow-y-auto">
+              <div className="w-full max-w-4xl my-8">
+                <LearningPathView onClose={() => setLearningPathModalOpen(false)} />
+              </div>
+            </div>
+          )}
         </>
       )}
     </div>

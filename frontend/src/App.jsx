@@ -5,6 +5,7 @@ import { ModulesPage } from "@/pages/ModulesPage";
 import { MyLearningPage } from "@/pages/MyLearningPage";
 import { StudyPlanPage } from "@/pages/StudyPlanPage";
 import { LearningInsightsPage } from "@/pages/LearningInsightsPage";
+import { AssessmentsPage } from "@/pages/AssessmentsPage";
 import { AnnouncementsPage } from "@/pages/AnnouncementsPage";
 import { ClarificationsPage } from "@/pages/ClarificationsPage";
 import { DesignRationalePage } from "@/pages/DesignRationalePage";
@@ -22,6 +23,7 @@ export function App() {
             <Route path="/my-learning" element={<MyLearningPage />} />
             <Route path="/study-plan" element={<StudyPlanPage />} />
             <Route path="/learning-insights" element={<LearningInsightsPage />} />
+            <Route path="/assessments" element={<AssessmentsPage />} />
             <Route path="/announcements" element={<AnnouncementsPage />} />
             <Route path="/clarifications" element={<ClarificationsPage />} />
             <Route path="/design-rationale" element={<DesignRationalePage />} />

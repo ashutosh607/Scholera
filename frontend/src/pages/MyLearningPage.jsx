@@ -776,7 +776,11 @@ function LearningWorkspace() {
                           <div className="space-y-1">
                             <p className="text-[14px] font-semibold text-[var(--ink)]">{q.prompt}</p>
                             <p className="text-[12.5px] text-[var(--error)]">
-                              Your earlier choice: {q.options?.[mistake.selectedIndex] || "Unknown"}
+                              Your earlier choice: {(() => {
+                                const opt = q.options?.[mistake.selectedIndex];
+                                if (!opt) return "Unknown";
+                                return typeof opt === "object" ? (opt.text || opt.label || JSON.stringify(opt)) : String(opt);
+                              })()}
                             </p>
                           </div>
                         )}

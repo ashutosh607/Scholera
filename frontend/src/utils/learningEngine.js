@@ -80,41 +80,122 @@ export function addDaysIso(dateStr, deltaDays) {
 }
 
 /**
- * Validates that a concept prerequisite graph is a valid DAG (no cycles).
+ * Validates that a concept prerequisite graph is a valid DAG (no cycles or self-references).
+ * Returns { valid: boolean, cyclePath: string[], reason?: string, details?: { fromTitle: string, toTitle: string, chain: string[] } }
  */
-export function validateConceptDag(concepts = []) {
-  const byId = new Map(concepts.map((c) => [c.id, c]));
-  const visiting = new Set();
-  const visited = new Set();
+export function validateConceptDag(concepts = [], courseId = null) {
+  const scopedConcepts = courseId ? concepts.filter((c) => c.courseId === courseId) : concepts;
+  const byId = new Map(scopedConcepts.map((c) => [c.id, c]));
+
+  // Check self-references and missing / cross-course references
+  for (const c of scopedConcepts) {
+    const prereqs = c.prerequisiteIds || [];
+    for (const prereqId of prereqs) {
+      if (prereqId === c.id) {
+        return {
+          valid: false,
+          cyclePath: [c.id, c.id],
+          reason: `A topic cannot require itself as prior knowledge ("${c.title || c.shortLabel || c.id}").`,
+          details: { fromTitle: c.title, toTitle: c.title, chain: [c.title, c.title] },
+        };
+      }
+      const target = byId.get(prereqId);
+      if (!target) {
+        return {
+          valid: false,
+          cyclePath: [c.id, prereqId],
+          reason: `Prerequisite "${prereqId}" does not exist in ${c.courseId ? `course ${c.courseId}` : "the curriculum"}.`,
+        };
+      }
+      if (target.courseId !== c.courseId) {
+        return {
+          valid: false,
+          cyclePath: [c.id, prereqId],
+          reason: `Prerequisites must refer to concepts in the same course ("${c.title}" cannot depend on "${target.title}").`,
+        };
+      }
+    }
+  }
+
+  // Three-state DFS cycle detection: 0 = unvisited, 1 = visiting (recursion stack), 2 = visited
+  const state = new Map(); // id -> 0 | 1 | 2
+  for (const c of scopedConcepts) state.set(c.id, 0);
 
   function dfs(id, stack) {
-    if (visiting.has(id)) {
-      const idx = stack.indexOf(id);
-      return [...stack.slice(idx), id];
-    }
-    if (visited.has(id)) return null;
-    visiting.add(id);
+    state.set(id, 1); // visiting
     const node = byId.get(id);
     for (const prereqId of node?.prerequisiteIds || []) {
       if (!byId.has(prereqId)) continue;
-      const cycle = dfs(prereqId, [...stack, prereqId]);
-      if (cycle) return cycle;
+      const s = state.get(prereqId);
+      if (s === 1) {
+        // Cycle detected!
+        const idx = stack.indexOf(prereqId);
+        const cycle = idx !== -1 ? [...stack.slice(idx), prereqId] : [...stack, prereqId];
+        return cycle;
+      }
+      if (s === 0) {
+        const cycle = dfs(prereqId, [...stack, prereqId]);
+        if (cycle) return cycle;
+      }
     }
-    visiting.delete(id);
-    visited.add(id);
+    state.set(id, 2); // visited
     return null;
   }
 
-  for (const c of concepts) {
-    if ((c.prerequisiteIds || []).some(id => !byId.has(id) || byId.get(id).courseId !== c.courseId)) {
-      return { valid: false, cyclePath: [], reason: "Prerequisites must refer to concepts in the same course." };
-    }
-    const cycle = dfs(c.id, [c.id]);
-    if (cycle) {
-      return { valid: false, cyclePath: cycle };
+  for (const c of scopedConcepts) {
+    if (state.get(c.id) === 0) {
+      const cycle = dfs(c.id, [c.id]);
+      if (cycle) {
+        const titles = cycle.map((id) => byId.get(id)?.title || byId.get(id)?.shortLabel || id);
+        const chainStr = titles.join(" → ");
+        const first = titles[0];
+        const second = titles[1] || titles[0];
+        const reason = `Circular dependency detected: ${chainStr}. You cannot set "${second}" as a prerequisite for "${first}" because "${second}" already requires "${first}".`;
+        return {
+          valid: false,
+          cyclePath: cycle,
+          reason,
+          details: { fromTitle: first, toTitle: second, chain: titles },
+        };
+      }
     }
   }
+
   return { valid: true, cyclePath: [] };
+}
+
+/**
+ * Checks if adding proposedPrereqId to conceptId would cause a cycle or error without mutating state.
+ * Returns { allowed: boolean, reason?: string, chain?: string[] }
+ */
+export function checkPrerequisiteAllowed(concepts = [], conceptId, proposedPrereqId) {
+  if (conceptId === proposedPrereqId) {
+    return { allowed: false, reason: "A topic cannot require itself as prior knowledge." };
+  }
+  const byId = new Map(concepts.map((c) => [c.id, c]));
+  const concept = byId.get(conceptId);
+  const prereq = byId.get(proposedPrereqId);
+  if (!concept || !prereq) {
+    return { allowed: false, reason: "One of the selected concepts was not found." };
+  }
+  const currentPrereqs = concept.prerequisiteIds || [];
+  if (currentPrereqs.includes(proposedPrereqId)) {
+    return { allowed: true, reason: "Already a prerequisite." };
+  }
+
+  // Construct hypothetical graph
+  const candidate = concepts.map((c) =>
+    c.id === conceptId ? { ...c, prerequisiteIds: [...(c.prerequisiteIds || []), proposedPrereqId] } : c
+  );
+  const result = validateConceptDag(candidate, concept.courseId);
+  if (!result.valid) {
+    return {
+      allowed: false,
+      reason: result.reason || `Adding "${prereq.title}" creates a circular dependency with "${concept.title}".`,
+      chain: result.details?.chain,
+    };
+  }
+  return { allowed: true };
 }
 
 /**

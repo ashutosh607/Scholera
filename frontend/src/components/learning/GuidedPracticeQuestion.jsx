@@ -149,10 +149,12 @@ function QuestionAttempt({
           const isSelected = selectedIndex === idx;
           const isCorrectOption = result && idx === result.correctIndex;
           const isWrongSelected = result && isSelected && !result.isCorrect;
+          const optText = typeof opt === "object" ? opt?.text || "" : String(opt);
+          const optKey = typeof opt === "object" ? opt?.id || `opt-${idx}` : `${opt}-${idx}`;
 
           return (
             <label
-              key={opt}
+              key={optKey}
               className={cn(
                 "flex cursor-pointer items-start gap-2.5 rounded-[var(--radius-sm)] border px-3.5 py-2.5 text-[13.5px] transition-colors",
                 isCorrectOption
@@ -171,7 +173,7 @@ function QuestionAttempt({
                 onChange={() => setSelectedIndex(idx)}
                 className="mt-1 h-4 w-4 accent-[var(--accent)]"
               />
-              <span className="flex-1">{opt}</span>
+              <span className="flex-1">{optText}</span>
             </label>
           );
         })}

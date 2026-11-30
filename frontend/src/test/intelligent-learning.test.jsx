@@ -169,13 +169,11 @@ describe("Intelligent Student Learning Engine", () => {
     expect(screen.getByText(/hidden to protect student anonymity/i)).toBeInTheDocument();
     expect(document.querySelectorAll(".action-disclosure").length).toBe(0);
 
-    // Expand full-width DAG & Hint editors cleanly
-    const dagToggle = screen.getByRole("button", { name: /Manage Concept Prerequisites \(DAG\)/i });
-    const hintsToggle = screen.getByRole("button", { name: /Manage 4-Stage Guided Practice Hints/i });
-    expect(dagToggle).toHaveAttribute("aria-expanded", "false");
-    fireEvent.click(hintsToggle);
-    expect(hintsToggle).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getByLabelText(/Select question to edit hints/i)).toBeInTheDocument();
+    // Access dedicated Learning Path and Question Bank workspaces
+    const learningPathBtn = screen.getByRole("button", { name: /Learning Path/i });
+    const questionBankBtn = screen.getByRole("button", { name: /Question Bank/i });
+    expect(learningPathBtn).toBeInTheDocument();
+    expect(questionBankBtn).toBeInTheDocument();
 
     // Unassessed concepts show Not assessed / Insufficient evidence instead of 0% gap
     const insights = getProfessorLearningInsights(profState, "cs201");
