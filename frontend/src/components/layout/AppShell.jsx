@@ -112,7 +112,7 @@ export function AppShell({ children }) {
       </a>
 
       {/* Mobile Top Header */}
-      <header className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--sidebar)] px-3.5 py-2 lg:hidden">
+      <header className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--sidebar)] px-2.5 py-2 sm:px-4 lg:hidden">
         <div className="flex min-w-0 flex-1 items-center gap-2">
           <button
             type="button"
@@ -123,11 +123,11 @@ export function AppShell({ children }) {
           >
             <Menu className="h-5 w-5" aria-hidden="true" />
           </button>
-          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-sm)] bg-[var(--primary)] text-[var(--on-primary)]">
+          <span className="hidden min-[360px]:inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-sm)] bg-[var(--primary)] text-[var(--on-primary)]">
             <GraduationCap className="h-4 w-4" aria-hidden="true" />
           </span>
           <div className="min-w-0 flex-1">
-            <span className="block text-[14.5px] font-semibold leading-none text-[var(--ink)]">
+            <span className="block truncate text-[14.5px] font-semibold leading-none text-[var(--ink)]">
               Scholera
             </span>
             <CourseSwitcher
@@ -143,14 +143,14 @@ export function AppShell({ children }) {
         <div
           role="group"
           aria-label="Demo role switch"
-          className="inline-flex rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] p-0.5 text-[13px]"
+          className="inline-flex shrink-0 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] p-0.5 text-[12px] sm:text-[13px]"
         >
           <button
             type="button"
             onClick={() => setRole("student")}
             aria-pressed={isStudent}
             className={cn(
-              "min-h-9 rounded-[6px] px-2.5 font-medium cursor-pointer transition-colors duration-150",
+              "min-h-9 rounded-[6px] px-2 sm:px-2.5 font-medium cursor-pointer transition-colors duration-150",
               isStudent
                 ? "bg-[var(--primary)] text-[var(--on-primary)]"
                 : "text-[var(--body)]"
@@ -163,7 +163,7 @@ export function AppShell({ children }) {
             onClick={() => setRole("professor")}
             aria-pressed={!isStudent}
             className={cn(
-              "min-h-9 rounded-[6px] px-2.5 font-medium cursor-pointer transition-colors duration-150",
+              "min-h-9 rounded-[6px] px-2 sm:px-2.5 font-medium cursor-pointer transition-colors duration-150",
               !isStudent
                 ? "bg-[var(--primary)] text-[var(--on-primary)]"
                 : "text-[var(--body)]"

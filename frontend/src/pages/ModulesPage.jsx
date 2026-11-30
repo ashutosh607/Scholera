@@ -896,7 +896,7 @@ export function ModulesPage() {
           </div>
 
           {!isStudent && (
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2.5 sm:shrink-0">
               <Button
                 variant="outline"
                 onClick={() => setModuleModalState({ open: true, mode: "create", module: null })}
