@@ -1,2 +1,0 @@
-Isolated CourseFlow regression fixture.
-Graph reading for testing persistent bytes.

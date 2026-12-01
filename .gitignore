@@ -22,14 +22,3 @@ Thumbs.db
 !.vscode/extensions.json
 .idea/
 
-# Local docs / blueprints
-Scholera_CourseFlow_Master_Blueprint_v2_Freshness.md
-
-# Audit ephemeral runtimes & browser profiles
-audit/quality-review/chrome-profile/
-audit/quality-review/research/
-audit/quality-review/baseline/
-audit/quality-review/baseline.zip
-audit/motion-refinement/workspace/
-audit/motion-refinement/original-src/
-
